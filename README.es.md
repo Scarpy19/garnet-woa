@@ -15,7 +15,7 @@ prueba para controladores, lo que reduce la seguridad.
 
 En G80 se observaron funcionando Wi-Fi, Bluetooth, batería y táctil con el
 conjunto de controladores del proyecto. La aceleración GPU está pendiente y el
-audio, aparcado. La estabilidad prolongada de Wi-Fi sigue sin confirmar.
+audio, aparcado.
 Consulta [estado](docs/STATUS.md).
 
 ## Inicio rápido

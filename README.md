@@ -28,12 +28,11 @@ See [current status](docs/STATUS.md) for evidence and limitations.
 | Touch and buttons | Working | G48 |
 | Battery and ADSP | Working | G57; clean G59 |
 | Bluetooth | Working, including LE and PAN | G63; recipe G65 |
-| Wi-Fi | Automatic startup and connection observed | G79; clean G80 |
+| Wi-Fi | Working (automatic startup, connection, standby, reconnect) | G79; clean G80 |
 | GPU acceleration | Investigation pending | — |
 | Audio | Parked | — |
 
-Wi-Fi startup time varied on one observed boot; long-run stability remains
-unconfirmed. G80 also reconfirmed Bluetooth, battery and touch.
+G80 also reconfirmed Bluetooth, battery and touch.
 
 ## Requirements
 

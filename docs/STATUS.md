@@ -37,7 +37,7 @@ ADSP in UEFI; qcipcc oem15 (`0x0ED10000`), qcrpen oem13, qcGLINK oem14, QcPmicGl
 
 1. DONE: qcGLINK boot-order race fix (`WIN_BATTERY.md`), clean recipe G59, VBUS via ADSP (`docs/archive/informes/VBUS_OTG.md`), BT.
 2. DONE 2026-12-09: v1 published (github.com/Scarpy19/garnet-woa, `f8c0db5`; UEFI as `uefi/` series, G82 = G80 verified boot). **NOW: Qualcomm driver kit** (commit 2; ADR 0003, `informes/QC_DRIVER_PROVENANCE.md`).
-3. Then GPU: G81 read-only DIAG built and reviewed, not booted; active routes R4 accel / R2 KMDOD; staged power backend and R4 design need validation (`GPU.md` §§8,10–12). Wi-Fi DONE (MAC source confirmed; connect-time watch item; BDF evidence at next independently needed reboot; long-run stability deferred); cleanup DONE; audio PARKED.
+3. Then GPU: G81 read-only DIAG built and reviewed, not booted; active routes R4 accel / R2 KMDOD; staged power backend and R4 design need validation (`GPU.md` §§8,10–12). Wi-Fi DONE (MAC source, startup time and long-run stability confirmed by user 2026-12-10); cleanup DONE; audio PARKED.
 
 Optional performance tweaks (local, not recipe; detail `collect/offtopic/README.md`): Windows Update paused by policy (KB5032190 downloaded, not installed), Defender partly off, SysMain disabled.
 
