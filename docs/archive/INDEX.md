@@ -210,3 +210,6 @@ Stale identifier dropped from STATUS: snapshot tag `4692d633…` (BT-edit) was a
 
 # 2026-12-09 GPU static study
 `2026-12-09-docs-snapshot-gpu-study.tar.xz` SHA-256 `213a3a55030a7d5a3c6a46931994f4a540fc9cd5e724f6d3cbf55dbcad2e87e9` (xz verified) — before GPU owner/STATUS update.
+
+# 2026-12-10 Wi-Fi startup/stability confirmed
+`2026-12-10-wifi-startup-stability-confirmed.tar.xz` SHA-256 `ccce6224bf4c18932c61bec1745c6b7b8c698245f31974805da671519ee78538` (xz tested, 2 entries) — pre-edit snapshot of WIFI_WCN399X_PLAN, WIFI_BRINGUP_HISTORY before closing the startup-time watch item and long-run stability.
