@@ -53,10 +53,11 @@ def main():
     ap.add_argument("output", help="patched sys, under drivers/qcwlan7180-garnet-4406/")
     ap.add_argument("--expect-sha256", required=True,
                     help="expected sha256 of the ORIGINAL sys (refuse otherwise)")
+    ap.add_argument("--output-dir", help="explicit allowed output directory")
     a = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    outdir = os.path.realpath(os.path.join(root, "drivers", "qcwlan7180-garnet-4406"))
+    outdir = os.path.realpath(a.output_dir or os.path.join(root, "drivers", "qcwlan7180-garnet-4406"))
     out = os.path.realpath(os.path.abspath(a.output))
     if os.path.commonpath((out, outdir)) != outdir:
         sys.exit("ERROR: output must be under %s" % outdir)

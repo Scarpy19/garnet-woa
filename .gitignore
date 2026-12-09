@@ -23,6 +23,14 @@
 /drivers/qc*/**
 !/drivers/qc*/README.md
 /tools/local.env
+/tools/qc-drivers/*
+!/tools/qc-drivers/
+!/tools/qc-drivers/build.py
+!/tools/qc-drivers/recipes.json
+!/tools/qc-drivers/sources.json
+/tools/qc-drivers/cache/
+/tools/qc-drivers/out/
+/tools/qc-drivers/PROGRESS.md
 /tools/kmdf_toolchain/sdk/
 /tools/kmdf_toolchain/wdk/
 /tools/kmdf_toolchain/osslsigncode-pkg/

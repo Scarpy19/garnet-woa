@@ -49,7 +49,8 @@ unconfirmed. G80 also reconfirmed Bluetooth, battery and touch.
 
 Read the [replication guide](docs/REPLICATION_GUIDE.md) and
 [UEFI instructions](uefi/README.md) first. Prepare the Windows USB before booting;
-the guide documents known gaps in reproducing it from scratch.
+see the guide's [Windows USB preparation](docs/REPLICATION_GUIDE.md#windows-usb)
+section.
 
 ```bash
 ./uefi/setup.sh /path/to/new-checkout
@@ -61,7 +62,8 @@ Connect the Windows USB through the hub before booting. After each Windows
 restart, repeat `fastboot boot`. Install the project's own drivers following
 their instructions, including [miniPEP](drivers/minipep/INSTALL.md) and
 [touch](drivers/ft3683touch/INSTALL.md). Test-signing and additional setup are
-required. Qualcomm driver kit coming; no Qualcomm binaries are distributed.
+required. The [Qualcomm driver kit](docs/DRIVER_KIT.md) is experimental (GLINK
+packaging pending; not yet deployable); no Qualcomm binaries are distributed.
 Wi-Fi, Bluetooth and battery require additional Qualcomm drivers and
 configuration; see the [replication guide](docs/REPLICATION_GUIDE.md).
 

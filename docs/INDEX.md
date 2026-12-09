@@ -7,6 +7,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 - `docs/REPLICATION_GUIDE.md` — replication (G8b minimal, G48/G59/G65 recipes, peripherals, test-signing, BT PAN/SSH, safety).
 - `docs/PUBLISH_PLAN.md` — release package and approval gate (publish last).
 - `docs/DOCS_PROCESS.md` — write/curate/archive docs.
+- `docs/DRIVER_KIT.md` — build and install reproducible Qualcomm driver packages without redistributing vendor binaries.
 - Drivers: `drivers/*/README.md|INSTALL.md`. Tools: `tools/win/`, `tools/pc/`, `tools/android/README.md`, `tools/docs_ident_diff.py`.
 - Driver dirs (`drivers/`):
   - `minipep` — PEP/miniPEP power-state driver (BT clocks).

@@ -1,0 +1,66 @@
+{
+  "_status": "INCOMPLETE: provenance inventory only; not a build recipe",
+  "_revision": "ad6e472836d40d6ba81855e57bbd3c7c0522735f",
+  "_base_url": "https://raw.githubusercontent.com/WOA-Project/Qualcomm-Reference-Drivers/ad6e472836d40d6ba81855e57bbd3c7c0522735f/",
+  "qcpmic": {
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcpmic7280.cab",
+    "sha256": "4e912ac998171d5ab208254627e40ad6fd4987b268917439a89453ac93e16f4c",
+    "files": {"qcpmic7280.inf": "eb8a58fc82ca630468eddc2c83304a578f595d394eea4b71cc6c336e406b4362", "qcpmic7280.sys": "541b974b313654458e38c052a2c98b2fb26d646d08cf6843c3f95383483aaabd"}
+  },
+  "qcipcc": {
+    "cab": "8280_QRD/200.0.68.0/qcipcc8280.cab",
+    "sha256": "3532083d4e3842627ffa73bc822eff1ac0ce9f131ba2e173c0e6f6e924394377",
+    "files": {"qcipcc8280.inf": "803b4dbb02af13b1b364b4b6ab7c90dfe01d002981ee8ef4de7c2d2f39168f96", "qcipcc8280.sys": "bce9d92de4e0af4e3fbe80f66d3d8e2be4191bac5d165e273408212aa30b3502"},
+    "fallbacks": [{"url": "https://download.microsoft.com/download/9ba185b4-fd54-44da-9c54-adb8b2bc6c09/SurfacePro9-5G_Win11_22631_26.062.19189.0.msi", "note": "different version; not interchangeable"}]
+  },
+  "qcglink8280": {
+    "cab": "8280_QRD/200.0.68.0/qcglink8280.cab",
+    "sha256": "0130bfcb2e2c3c60f63deeb75ab12b6af7b2a9c528d2e0b4a17f5876fa1bcf8b",
+    "files": {
+      "qcglink8280.inf": "854d5f339126f27135d37a5120ea2529d4639c66be3616a2ad3bdce3a673959f",
+      "qcglink8280.cat": "ba688bb494bb48ab9d1f70b5d774d43a1a109b33a71d5492e59e721af6a787ec",
+      "qcglink8280.sys": "6a52408f765d3c261353ab15430f8a7298a5d1d50d0d9ade24a4b26f65fe5cb0"
+    },
+    "g7_source": "https://raw.githubusercontent.com/Project-Aloha/windows_silicon_qcom_yupik/7fb2696f2337d3fa49a6bfd1adc526aa4cc2ebd4/Drivers/SOC/Buses/GLINK/qcglink7280.sys",
+    "g7_sha256": "f5310c867ac725f7d7c167b8e2f23df3e8539cc2654ba7eb6eb65f9a5974f416",
+    "g7_patched_sha256": "817bd5d2bb8f27cb44f63a26e3cba6c224579d5fce6eb999d11d0e423f0459ff"
+  },
+  "_historical_qcglink7280": {
+    "source": "https://raw.githubusercontent.com/Project-Aloha/windows_silicon_qcom_yupik/7fb2696f2337d3fa49a6bfd1adc526aa4cc2ebd4/Drivers/SOC/Buses/GLINK/qcglink7280.sys",
+    "sha256": "f5310c867ac725f7d7c167b8e2f23df3e8539cc2654ba7eb6eb65f9a5974f416",
+    "inf_source": "https://raw.githubusercontent.com/Project-Aloha/windows_silicon_qcom_yupik/7fb2696f2337d3fa49a6bfd1adc526aa4cc2ebd4/Drivers/SOC/Buses/GLINK/qcglink7280.inf",
+    "inf_sha256": "92caf4dcb7ec4cff14a2b79efff94229b9d37a8de7b6a262dd40ed96fccdd0d4",
+    "note": "Loose upstream SYS; 7280_WINDOWS_CLS CAB contains a different SYS."
+  },
+  "qcsubsys7280": {
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcsubsys7280.cab",
+    "sha256": "99a809daef2d39b39843c424197ab6e36f8aeb916e641dddc96c05d8fb8010be",
+    "files": {"qcsubsys7280.inf": "99896b4123dadaee1e77e846eeded40dfcc393145ff32c6dfc0c3740042af01d", "qcsubsys7280.sys": "a53897d4aa0f95223dd5db253bfe054629144e20c81386ec545672b9fd6305e8"},
+    "resource_cab": "7280_WINDOWS_CLS/200.0.15.0/qcsubsys_ext_wpss7280.cab",
+    "resource_cab_sha256": "0064d8262599a16826441c292124f3a1970a8b63ecff5e54af3a177a3aa5e0ed",
+    "resource_sha256": "57ad99542c57c62cca204b52c71bd80e413c92130088382824929376c7ac4dc4"
+  },
+  "qcpdsr": {
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcpdsr.cab",
+    "sha256": "99f604276cad41011a88b9b2eae6cc607d17e0894bb9b44a4714927d54d7fa7c",
+    "files": {"qcpdsr.inf": "d784c58fb3788f77933325e19a36e6d3f3f3f749d55a22e844c59277442f35bf", "qcpdsr.sys": "7f3ba03911e10a9d19c0b0454efd1bb84b06a2867330f60dcfa3924217a200be"},
+    "config_cab": "7280_WINDOWS_CLS/200.0.15.0/qcwlan_ext_wpss7280.cab",
+    "config_cab_sha256": "2bfcbc12a648736d84b853c4145c658ae34dd938c77f5e3a127242dbc48063d5",
+    "config_sha256": "b1a844455e1fe871f9b83cd5846f71fb00ca5a76788e472a54aa0efbce560148"
+  },
+  "qcipcrouter7280": {
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcipcrouter7280.cab",
+    "sha256": "5b2138be96ce1d07579c6577190718edb8b892c19ee159b8f574d8b9df41c849",
+    "files": {"qcipcrouter7280.inf": "f9802ba7ba8bcd3cbbcfcb3fb441f4be57842e2ed2529f901002fa191139b403", "qcipcrouter7280.sys": "1caebff3d82073c41eec9cff144b0d35e9168f9f9125a7fbd5c2201cb6dd33e6", "qsocketipcrum.dll": "4538560dfcbd71dd010ce13476cf13cfc643f9b29a33a3a582b3cb571ef5540d"}
+  },
+  "qcwlan7180": {
+    "cab": "7180_CLS/200.0.32.0/qcwlan7180.cab",
+    "sha256": "d2ef86453cbefa5301b4ac85b992c0f7a28f4de4cd059a1af5ed8c1726d59f62",
+    "files": {"qcwlan7180.inf": "b05cfb085797a3ea296a989a25310823fd1b663db2605899e3a22ffef45749bd", "qcwlan7180.sys": "17aa64242ab11c69c0248f432a90b5ec1e6f8f0c32186c6160bf2e370a0357a5", "Data.msc": "dd69bc626a566918914260a0fd65129c51b740ed2ad69cec21a7706edbcbcfc5"}
+  },
+  "qcbt7180": {
+    "cab": "7180_CLS/200.0.32.0/qcbtfmuart7180.cab",
+    "sha256": "26e6958f0ae9863f55ac5a27f39a96931473e983dbd0e27ffe661f7bbe3fb886",
+    "files": {"qcbtfmuart7180.inf": "66b031e4dcc051fccf83903f4a928831568eb78560f6232ffef79cfe16133298", "qcbtfmuart7180.sys": "2610f59eaff1cbe62d173d8099163d4429a62baaa31dfde645f867ec13e63a5f", "crbtfw32.tlv": "002e985837a54430ad7d1d7023f8a86c69b4ea7f4f5a27e0ff156e33bbffd0af"}
+  }
+}
