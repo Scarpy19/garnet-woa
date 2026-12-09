@@ -1,0 +1,308 @@
+# Live tree classification
+
+Snapshot of `git status --porcelain --untracked-files=all`; ignored build outputs excluded. Mixed files use configured G81 exclusions from the live tree. Historical files are retained, not deleted. Other nested submodules were clean.
+
+## .
+
+- `Binaries` — submodule: see below
+- `Common/Mu` — submodule: see below
+- `Mu_Basecore` — submodule: see below
+- `Platforms/Xiaomi/garnetPkg/Include/DXE.inc` — recipe
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c` — recipe + G81 DIAG; configured exclusion
+- `Platforms/Xiaomi/garnetPkg/garnet.dsc` — recipe
+- `Platforms/Xiaomi/garnetPkg/garnet.fdf` — recipe
+- `Silicium-ACPI` — submodule: see below
+- `Silicon/Qualcomm/QcomPkg/Library/ErrataPatchesLib/ErrataPatchesLib.c` — recipe
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c` — recipe
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf` — recipe
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c` — recipe + G81 DIAG; configured exclusion
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h` — recipe
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf` — recipe + G81 DIAG; configured exclusion
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/MemoryAttribute.c` — recipe
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/Winload.c` — recipe
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc` — recipe
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.alias.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.beamtest.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.cpuvec.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.lowpage.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.nocache.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.premte.bak` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c.winbase.orig` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/RamManagerUsbFixLib/RamManager.c` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/RamManagerUsbFixLib/RamManager.c.usbfix.bak` — historical/unused
+- `Platforms/Xiaomi/garnetPkg/Library/RamManagerUsbFixLib/RamManagerLib.inf` — historical/unused
+- `Resources/DTBs/garnet.dtb.orig` — historical/unused
+- `Resources/DTBs/garnet.dtb.recipe.bak` — historical/unused
+- `Resources/DTBs/garnet.dts.orig` — historical/unused
+- `Resources/DTBs/garnet.dts.recipe.bak` — historical/unused
+- `Silicon/Qualcomm/NetraniPkg/NetraniPkg.dsc.inc.psci.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Include/Library/KernelErrataPatcherLib.h` — recipe new source
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c.preg59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.c.preclean.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.c.pretext.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/GpuDiagG81.inc` — DIAG G81 only
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g29.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g30.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g31.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g32.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g33.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g34.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g34b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g35.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g35b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g37.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g38.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g39.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g40.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g41.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g41pre.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g42.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g42b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g42c.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g42d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g42e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g44.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g45.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g47.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g48.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g50.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g51.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g52.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g53.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g54b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g54c.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g55.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56c.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.kep.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.noalias.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56c.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.preg59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.prepause.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h.preg59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56c.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.preg59.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf.prepause.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/MemoryInitPeiLib/MemoryInitPei.c.alias.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/MemoryInitPeiLib/MemoryInitPei.c.lowpage.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/MemoryInitPeiLib/MemoryInitPei.c.mmu.orig` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/Library/MemoryInitPeiLib/MemoryInitPei.c.preclean.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg54.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg56.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg56b.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg56d.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg56e.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg56f.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg57.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg58.bak` — historical/unused
+- `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc.preg59.bak` — historical/unused
+
+## Binaries
+
+- `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi` — recipe
+- `garnet/RawFiles/uefipil.cfg` — recipe
+- `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.forcedhost.bak` — historical/unused
+- `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.orig` — historical/unused
+- `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.preebs.bak` — historical/unused
+- `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.recipe-9382.bak` — historical/unused
+- `garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi.orig` — historical/unused
+- `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.dmafix` — historical/unused
+- `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.orig` — historical/unused
+- `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.recipe-e04b.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg56.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg56b.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg56d.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg56e.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg56f.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg57.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg58.bak` — historical/unused
+- `garnet/RawFiles/uefipil.cfg.preg59.bak` — historical/unused
+- `garnet/RawFiles/uefiplat.cfg.cpuvec.orig` — historical/unused
+- `garnet/RawFiles/uefiplat.cfg.imgbase.orig` — historical/unused
+- `garnet/RawFiles/uefiplat.cfg.memfix.orig` — historical/unused
+- `garnet/RawFiles/uefiplat.cfg.recipe.bak` — historical/unused
+- `garnet/RawFiles/uefiplat.cfg.unusable0.orig` — historical/unused
+
+## Common/Mu
+
+- `PcBdsPkg/MsBootPolicy/MsBootPolicy.c.altboot.orig` — historical/unused
+- `PcBdsPkg/MsBootPolicy/MsBootPolicy.c.filterusb.orig` — historical/unused
+
+## Mu_Basecore
+
+- `ArmPkg/Library/ArmGenericTimerPhyCounterLib/ArmGenericTimerPhyCounterLib.c` — recipe
+- `ArmPkg/Library/ArmGenericTimerPhyCounterLib/ArmGenericTimerPhyCounterLib.inf` — recipe
+- `ArmPkg/Library/ArmGenericTimerVirtCounterLib/ArmGenericTimerVirtCounterLib.c` — recipe
+- `ArmPkg/Library/ArmGenericTimerVirtCounterLib/ArmGenericTimerVirtCounterLib.inf` — recipe
+- `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.c` — recipe
+- `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.h` — recipe
+- `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe
+- `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c` — DIAG G81 only
+- `SecurityPkg/Library/AuthVariableLib/AuthService.c` — recipe
+- `SecurityPkg/Library/AuthVariableLib/AuthVariableLib.inf` — recipe
+- `ArmPkg/Drivers/TimerDxe/TimerDxe.c.pctrace.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain.h.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain.h.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.diag.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/DxeMain/GpuDiagG81.inc` — DIAG G81 only
+- `MdeModulePkg/Core/Dxe/Event/Event.c.callertrace.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Event/Event.c.diag.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Event/Event.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Event/Event.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Hand/Handle.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Hand/Handle.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Hand/Locate.c.diag.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Hand/Locate.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Hand/Locate.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Image/Image.c.counter.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Image/Image.c.diagpause.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Image/Image.c.nx.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Image/Image.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Image/Image.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Mem/Page.c.allocdiag.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Mem/Page.c.callertrace.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Mem/Page.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Mem/Pool.c.callertrace.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Misc/Stall.c.callertrace.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Misc/Stall.c.diag.orig` — historical/unused
+- `MdeModulePkg/Core/Dxe/Misc/Stall.c.preclean` — historical/unused
+- `MdeModulePkg/Core/Dxe/Misc/Stall.c.robust2.orig` — historical/unused
+- `MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c.diag.orig` — historical/unused
+- `MdeModulePkg/Library/UefiBootManagerLib/BmBoot.c.pathorig` — historical/unused
+- `MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystem.c.diag.orig` — historical/unused
+- `MdeModulePkg/Universal/SecurityStubDxe/SecurityStub.c.auth.orig` — historical/unused
+- `UefiCpuPkg/Library/ArmMmuLib/AArch64/ArmMmuLibCore.c.cca.orig` — historical/unused
+- `UefiCpuPkg/Library/CpuExceptionHandlerLib/AArch64/CpuExceptionHandlerLib.c.diagpause.orig` — historical/unused
+
+## Silicium-ACPI
+
+- `Platforms/Xiaomi/garnet/APIC.aml` — recipe source/table
+- `Platforms/Xiaomi/garnet/APIC.aml.noalias.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/APIC.aml.topo.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/APIC.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/APIC.dsl.noalias.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/APIC.dsl.topo.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf` — recipe source/table
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.iort.orig` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.noalias.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.preinit.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.preusb3.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.preusb4.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.preusb5.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.usb2.orig` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.usbfix.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/AcpiTables.inf.withiort.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DBG2.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DBG2.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb2.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb2.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb3.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb3.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb3.dsl.withhid.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb4.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb4.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb4.dsl.revcheck.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml` — recipe source/table
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.g16.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.g45.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.preg57.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.preg58.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.preg59.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.preg67.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.aml.prelpi.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl` — recipe source/table
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.g16.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.g28.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.g29.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.preg57.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.preg58.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.preg59.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.dsl.prelpi.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g36b.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g37.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g43.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g44.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g45.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g46.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g47.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g48.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g57.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g57.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g59.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g61.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g62.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g63.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.g67.src` — historical/unused
+- `Platforms/Xiaomi/garnet/DSDT.usb5.hex` — historical/unused
+- `Platforms/Xiaomi/garnet/FACP.aml` — recipe source/table
+- `Platforms/Xiaomi/garnet/FACP.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/GTDT.aml` — recipe source/table
+- `Platforms/Xiaomi/garnet/GTDT.aml.noalias.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/GTDT.dsl` — recipe source/table
+- `Platforms/Xiaomi/garnet/GTDT.dsl.noalias.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/IORT.aml` — historical/unused
+- `Platforms/Xiaomi/garnet/IORT.dsl` — historical/unused
+- `Platforms/Xiaomi/garnet/PPTT.aml` — recipe source/table
+- `Platforms/Xiaomi/garnet/PPTT.aml.cache.g7` — historical/unused
+- `Platforms/Xiaomi/garnet/PPTT.aml.precache.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/PPTT.aml.topo.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/PPTT.dsl` — recipe source/table
+- `Platforms/Xiaomi/garnet/PPTT.dsl.precache.bak` — historical/unused
+- `Platforms/Xiaomi/garnet/PPTT.dsl.topo.bak` — historical/unused
+- `Platforms/Xiaomi/pipa/DSDT.dsl` — historical/unused
+

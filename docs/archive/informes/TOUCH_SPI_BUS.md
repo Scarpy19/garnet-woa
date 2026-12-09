@@ -1,0 +1,45 @@
+# Touch SPI bus — garnet
+
+State: [`docs/STATUS.md`](../../STATUS.md); boot log: `the per-boot image history`. Power: `TOUCH_POWER.md`; IC: `TOUCH_FT3683.md`.
+
+## Hardware and UEFI (OBSERVED)
+
+- Touch = QUPv3 wrapper1 local **SE3** (Linux global SE9): MMIO `0x00A8C000/0x4000` (`0x00A80000+3*0x4000`), wrapper core `0x00AC0000`, phandle `0x1ca`; DT clock index `0x54` = `gcc_qupv3_wrap1_s3_clk`; `SE9VER` `0x00A8CE00`, `FWREV` `0x00A8C068` (`0x102`).
+- `GENI_IF_DISABLE_RO` `0x00A8C064` = 1 (G27) ⇒ FIFO impossible, **GPI DMA mandatory**; qcspi FIFO gate `MMIO+0x64`, RVA `0x1b46c`, no registry/`_DSD`/`_DSM` override. `SE_HW_PARAM_0/1` `0x00A8CE24/0x00A8CE28`; G27 `HWP0=0x20102864`, `HWP1=0x20104800`, `SE9VER=0`. Upstream-Linux FIFO register model is not local; donor munch SE4 `0x990000` (`downloads/pdf_leads_2026-11-27/SOURCES.txt:30-33`).
+- `KepTouchClocks()` votes five clocks pre-EBS: `gcc_qupv3_wrap_1_{m,s}_ahb_clk`, `gcc_qupv3_wrap1_{core,core_2x,s3}_clk`; only s3 asks 12 MHz, ClockDxe picked 19.2 MHz (G27; `KernelErrataPatcherLib.c:33-48,93-148`). G37 12→1 MHz (AML `6841b77a…`) left RX `ff` ⇒ clock not causal.
+- G30 `KepTouchPins()`: TLMM `CFG=0x0F100000+pin*0x1000`; PULL `[1:0]`, FUNC `[5:2]`, drive `[8:6]`, OE bit 9, `IN_OUT+4` bit 1. GPIO10–13 func1 `qup1_se3_l0..l3`, no pull, 6/4/4/6 mA; GPIO96 reset output-high/pull-up/8 mA (high before OE); GPIO98 IRQ input/pull-up/2 mA. `TPIN: n cfg old->new io=` pending observation; G30 booted (`KernelErrataPatcherLib.c:50-89`).
+
+## ACPI / DT / GPI (OBSERVED)
+
+- `PEP0` `GRNT0001`; `QGP1` `QCOM0A88` UID 1 `0x00A04000/0x00050000`, GSIV 311–316/325–330; `SP12` `QCOM0C0E` UID `0x0C`, `_DEP {PEP0,QGP1}`, `_STR "QUP_1_SE_3"`, `0x00A8C000/0x4000`, IRQ 388; `GIO0` `QCOM0A0C` `0x0F100000/0x00300000`, IRQ 240 (`DSDT.usb5.dsl:325-406`).
+- `TCH0` `FTTS3683` depends on SP12/GIO0; live `_CRS` = `SpiSerialBus` **V1/RevisionId 1**, CS0, 12 MHz, mode 0; GPIO98 `GpioInt` level/low/pull-up (`0x0062`), GPIO96 `GpioIo` reset (`0x0060`). `SpiSerialBusV2` rejected by qcspi RVA `0x7890` with `0xC0000001` (G29 fix). DT `spi@a8c000/n16-touch@0`: `interrupts=<0x62 0x08>`, `focaltech,irq-gpio=0x2008`, reset GPIO96; `dmas` GPII3/proto1/64-B TRE/flags 2, IRQ `<0,0x164,4>`=388. Later dmesg edge flag `0x2002` conflicting (UNKNOWN). DT ceiling 50 MHz.
+- Android `gpi_dma1` `0xa00000/0x60000`, SID `0x416`, `ee-offset=0x10000`, `gpii-mask=0x3e`, 12 GPIIs, `ev-factor=2`, static mask 1, pool `<0x100000 0x100000>`; wrapper `0xac0000/0x2000`, SID `0x403`, `fastmap`, geometry `<0x40000000 0x10000000>`. Only SE3 uses GPII3 with flags=2. Runtime: GPI group 9, wrapper group 2; only GPII0 active at GSIV 311, touch SPI 388 with 0 counts.
+- Windows QGP1 base `0xA04000` = DT `0xa00000+0x4000` (Windows convention; X1E QGP2 `0x804000` vs DT `0x800000`), not an EE window; qcgpi's `0xc000` gives slot `base+0xc000+n*0x4000`, GPII3 at `0xA1C000–0xA1FFFF` = EE0 slot 3. `qcgpi7280.sys` SHA-256 `d6c1e8ca66d6073fefef711843cc5e79c9e08a0ad0978b9823547488e550e266`, base `0x140000000`: CRS mapped verbatim (no EE add), per-GPII `base+n*0x4000`, per-channel `(n*0x80+k)*0x80`, GPII mask at `0x2d70-0x2db0`, EE bits `[23:20]` at `0x2e00`. qcgpi8380 publishes GPI interface at RVA `0x1526c`; qcspi requires `{8574A19C-C3C0-4818-9C71-175657A5A9BC}`; positional GPII3/GSIV 314 interpretation UNKNOWN.
+
+## qcspi8380 static RE (OBSERVED)
+
+- Package 1.0.4458.2600, base `0x140000000`, SHA-256 `a369438cd5d37689cad7c7c6e8d38ae64e5176b3cef5fd5ce1b5dc262a86fbaa`. `EvtDeviceAdd` RVA `0xfa70`, `EvtPrepareHardware` `0x9a50` (GPI failure `0x11024`); no SE-version gate. Parser `0x7890` rejects V2 with `0xC0000001` (Tag `0x8E`, RevisionId); converter `0x8e88` rejects bad mode/width/phase with `0xC000000D`; perf path `0x12368` returns `0xC00002D3` on state mismatch. `EvtSpbTargetConnect=0xa670`; ctx+`0x198` POHANDLE writer UNKNOWN. Anchors: SpbCx `0x21440`, perf selector `0x8d28`, GPI `IoGetDeviceInterfaces` `0x10f28` → open `0x10ab0` (`0x001f01ff`), `IoGetDevicePropertyData` caller `0x5094` (key UNKNOWN). Direct load `ZwCreateFile` `0x1be84`; provider `IoGetDeviceObjectPointer` `0x1c34c` after `{55BECA03-BA2C-4FBC-9EFC-EE8ECA56F0C7}` (`IoGetDeviceInterfaces` `0x202f0`); `IOCTL 0x41848` INFERRED full-duplex.
+- BSRC blobs start `AeoB`, entries `\_SB.SPI1`–`\_SB.SPI9`, `\_SB.SP10`–`\_SB.SP24` (24); SP12 names `gcc_qupv3_wrap1_s3_clk`, core/core_2x, m/s AHB, BUSARB `ICBID_MASTER_QUP_1→SLAVE_EBI1`, `ICBID_MASTER_APPSS_PROC→SLAVE_QUP_1`, TLMMGPIO `0x20`–`0x23`. Source-only remap `32→10,33→11,34→12,35→13` (SHA `573aff9a…`); not deployed (WHQL catalog).
+- minipep 0.2.2.0: one 19.2-MHz state, rejects non-current indices, no hardware clock change (`drivers/minipep/minipep.c:279-285,588-615`). Wrapper1 bases `0xA80000`–`0xA94000` (SE0–5), header IDs `0x4e,0x50,0x52,0x54,0x58,0x5d,0x5e`; donor MMU0 `0x15000000/0x100000`, PEP0 `QCOM0A17` — no real garnet MMU0 (`PEP_MINIPEP.md`).
+
+## Apps-SMMU handoff (OBSERVED / INFERRED / UNKNOWN)
+
+Owner of SMMU facts. Android: QUP1 SID `0x403` (phandle `0x28`, `fastmap`) and GPI SID `0x416` (mask 0) → apps-smmu `0x15000000/0x100000` (+`0x151da000/0x20`), `qcom,qsmmu-v500` (`71636f6d2c71736d6d752d7635303000`), `skip-init`, `handoff-smrs={0x800,0x402}`; only DT `iommu-dma=bypass` is `tmc@10048000`. Garnet IORT (0 mappings) disabled, no `QCOM0A09`/`qcsmmu7280`. SEC detach skip list `{0x800,0x801,0x804,0xC01}` faults others; USB SID `0x80` is firmware bypass (`SCTLR.M=0`). GR0 `SMR(n)=0x800+4n`, `S2CR(n)=0xc00+4n`, `SMR_VALID=bit31`, SID `[15:0]`, `CBNDX=[7:0]`, `TYPE=[17:16]`, `TYPE_FAULT=2` (`SmmuV2.h:38-39,52-64,75-82`).
+- HALIOMMUDxe.efi SHA-256 `3581b894f190b32cb691da72cc9e44719456a3ea14f3b650395361bda678c8cb` (stock sm8450): GUID `54b6d3b4-5d33-4f91-8600-6c41d5deb19a` RVA `0xd068`, rev `0x10002`, GetOps `0x16e8`; ops `0x1928` CreateDomain, `0x1b40` Attach, `0x31c0` iterate, `0x3028` Configure (type 0 → SCTLR `0xE0`, type 1 → `0xA9F0E0`); SMR scan `0x3828`/`0x37e8`, S2CR `0x37a8`, CBAR `base+0x1000+4n`. UsbConfigDxe `0x4080-0x4248` passes `"USB3"`, `w2=0x03000000` = Arid (not SID), DT RVA `0xd198`. No `hvc`/EBS callback; 3 `smc #0` sites.
+- G33 screen: `sCR0=0x00230406` (USFCFG=1), `ID0=0x4C017E7E`, `ID1=0x6000004D`, `ID2=0x00005111`, `nSMR=126`; SID `0x080` matched SMR0 `0x80000080`, `S2CR=0`, CB0 `SCTLR=0xE0` (M=0); `0x403`/`0x416` NOMATCH. Dump `ramdump_g33smmu_ft106_5ee7d01a_20261128_130333` (50/50, RST `0x03`): `SpiSubmit`/st `0x103`, heartbeat stops 140.833 µs before breadcrumb (G30 #3 332.604 µs); no `TSMU:`/`TPIN:` text or fault record in RAM (`0xA7600000` is Android residue). No dump covers SMMU/GPI/QUP1/SE3/GIC MMIO; no captured SMR/S2CR/CB-FSR.
+- G34 `b4886c0a…` (built, never booted, **NO-GO**): BYPASS-only design rejected; rollback/multimatch fixes required. G34b `b4d35a94…` (**fix, OBSERVED**): pre-EBS `SMR[2]=0x80000403`/`S2CR[2]=0`, `SMR[4]=0x80000416`/`S2CR[4]=0` → CB0, `ok=1`; screen `TCLK: 5 votes st=ok s3=19200000`, `TSMU: cb0 sctlr=000000E0 M=0`, `TSMU: map sid=403 n=2 … ok=1`, `TSMU: map sid=416 n=4 … ok=1`. Windows desktop + BT/SSH OK; first GPI-DMA transfer no longer freezes. Root cause (INFERRED): `USFCFG=1` faults/stalls unmatched streams.
+- Why not S2CR BYPASS (INFERRED): hyp traps `TYPE=BYPASS`→`FAULT`, stall-on-fault hangs the TBU/NOC; Linux `arm-smmu-qcom` uses a CB with `SCTLR.M=0` as bypass (USB CB0 state). `S2CR=0` is the safe bypass-equivalent. UNKNOWN: hyp ownership of `0x416`, stage-2 (Gunyah) mapping, stall vs terminate.
+
+## Clean bus recipe and diagnostic boundary (G42e)
+
+- Bus half (OBSERVED): apps-SMMU SMR/S2CR for `0x403`/`0x416` → CB0; TLMM GPIO10–13 func1, GPIO96 reset low then high after rails, GPIO98 IRQ pull-up; wrap1 s3 19.2 MHz; IOVDD SID4 GPIO3 out-high (`WriteLong(Bus 0,SID 4,…)`). AVDD ReadyToBoot ACTIVE vote: `TOUCH_POWER.md`/`TOUCH_FT3683.md`.
+- Clean image: drop `TBB`, `TPWR`, `TSMU`/`TIOV`, 3 s pause; keep ReadyToBoot vote.
+
+## Boundaries
+
+- GSI/web research (not local evidence): `ee_offset=0x10000`, `gpii-mask`, qup-core/config/memory ICC votes, BYPASS→FAULT, first-full-duplex-stall (GO 7, scratch `0x16010092`/`0x17000092`), `_CCA=0`. Sources: `downloads/research_2026-11-28_woa/SOURCES.txt`.
+- G30 dump (`dumps/ramdump_g30_tpin_a018f1da_20261128_110546`): eight current-thread contexts in `KiIdleLoop` (`ntoskrnl+0x50b328`), no qcspi/qcgpi ISR/DPC, no captured GIC/GPI/QUP MMIO → watchdog/lost-progress, not in-flight MMIO. Superseded by G34b/G42e.
+- Superseded: FIFO test; SID5 rail ownership; raw S2CR BYPASS; "no recovered LDO-vote ABI" (`TOUCH_POWER.md`). APPS RSC `17a00000.rsc`, not munch `0x18220000`. Upstream-only refs in snapshot.
+
+Sources merged (archived 2026-11-28): `OWN_SPI_TOUCH_PATH.md`, `QCSPI8380_CONFIG.md`, `QCSPI8380_TARGET_CONNECT.md`, `QCSPI8380_UNSUCCESSFUL.md`, `SPI_NODE_COMPARE.md`, `TOUCH_CLOCKS_UEFI.md`, `TOUCH_NEXT_STEPS.md`, `TOUCH_SE_INDEX.md`.
+Sources merged (to archive 2026-11-28): `_research_smmu.md`, `_research_haliommu.md`, `_g34_review.md`, `_research_dump_g33.md`, `_research_dump_gpi.md`, `_research_local_gpi.md`, `_research_web_gpi.md`, `_research_web_woa.md`, `_research_qcgpi.md`, `_g30_hang.md`.

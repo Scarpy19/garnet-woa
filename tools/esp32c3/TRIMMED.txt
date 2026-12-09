@@ -1,0 +1,1 @@
+2026-12-07: removed .pio build dirs (regenerable: pio run); built sshbridge firmware kept as sshbridge/firmware-flashed.bin

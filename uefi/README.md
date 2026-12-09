@@ -1,0 +1,44 @@
+# Garnet UEFI series
+
+G80 clean Wi-Fi recipe; G81 GPU diagnostics are excluded. The patches target
+Mu-Silicium `6b3d90b79e191e08171bfedd3980234a7e49d340` and its recursively
+pinned submodules. See `CLASSIFICATION.md` for the live-tree inventory.
+
+Develop in the live Mu tree. Before a public commit run `uefi/export.sh` and
+review the resulting changes. The default `--diag g81` removes only the
+configured G81 fragments; `--diag none` requires a clean non-DIAG tree.
+`export-diag.json` pins excluded files and reviewed clean mixed-file hashes.
+Review and update it and `CLASSIFICATION.md` when inputs change; unknown
+changes fail closed. Export regenerates the series, ACPI sources and small
+USB/table reconstruction inputs without distributing proprietary binaries.
+
+On Linux, install the upstream build prerequisites described in Mu-Silicium
+`Building.md`, Python dependencies from `pip-requirements.txt`, and ACPICA
+`iasl` version 20251212. Use a virtual environment with those dependencies.
+
+```bash
+./uefi/setup.sh /path/to/new-checkout
+UEFI_PYTHON=/path/to/venv/bin/python ./uefi/build.sh /path/to/new-checkout
+```
+
+Setup refuses an existing destination, applies the series, checks the upstream
+USB binary hash and verifies the compiled DSDT hash (not the other compiled
+tables); it reconstructs G80 host-mode edits locally. It never
+distributes a patched Qualcomm executable. It compiles `DSDT.usb5.dsl` and
+the other table sources, verifies their hashes, and installs them through
+`Silicium-ACPI/Platforms/Xiaomi/garnet/AcpiTables.inf`. DSDT is a project-authored
+small-table reconstruction informed by the Android device tree and the pinned
+Silicium-ACPI examples for similar Qualcomm SoCs; no Qualcomm DSDT text is
+copied. APIC is derived by a
+checked delta from the pinned Kona table; FACP is identical to Kona.
+
+Output: `Mu-garnet.img` in the checkout. RAM boot only; do not flash. This
+firmware keeps emulated UEFI NV variables enabled and does not use Qualcomm
+VariableDxe. Wi-Fi additionally requires the corresponding Windows drivers and
+configuration; firmware alone does not establish Wi-Fi functionality.
+
+The clean verification build used a private mount namespace to present the
+checkout at the G80 build path: debug paths are embedded in DEBUG binaries.
+Its complete FV and linked BDS/KEP EFI matched G80 byte-for-byte; the overall
+boot image differed because build-time data and gzip metadata are not fixed.
+Do not assume another build is identical without checking it.

@@ -1,0 +1,87 @@
+# Rules for the AI updating this file
+
+- Update only when the user asks. Never on your own.
+- Table content in Spanish, plain words; these rules stay English, terse.
+- Sources, in order: `docs/STATUS.md`, tail of `the per-boot image history`, topic owner doc. Evidence only; unknown = `—`. Never invent boots or times. Never ✅ from "driver loaded" or "image built".
+- Keep sections and columns. Bump `Actualizado`.
+- `Principal`: roadmap blocks. `Aparcado`: working solution exists, better one not pursued. `Sin investigar`: no working solution. `Descartado`: below tables, bullets, one-line reason.
+- Parked list excludes security-forbidden items (see `AGENTS.md`).
+- Only the user discards or removes items. Unsure about an item → ask.
+- Never re-propose anything under `Descartado`.
+- Finished item → move to `Principal` as ✅.
+- Private project: no names, emails, serials.
+
+---
+
+# Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
+
+Actualizado: 2026-12-09 · Detalle técnico: `docs/STATUS.md`
+
+## Principal
+
+| Bloque | Pasos | Arranques | Tiempo | Estado | Pendiente | Esfuerzo / probabilidad |
+|---|---|---|---|---|---|---|
+| Imagen limpia y receta mínima | 1–2 | G1–G5, G80 | ~4 h | ✅ Hecho; imagen limpia final con BT y Wi-Fi: G80 (arranque probado) | — | Bajo / alta |
+| Núcleos (4+4, PPTT) | 3 | G7 | ~1 h | ✅ Hecho | — | — |
+| RAM reservada | 4 | G8, G8b | ~2 h | ✅ 512 MB de MTE recuperados | Ver aparcados | — |
+| Apagado, reinicio, suspensión | 5 | — | ~1 h | ✅ Hecho | — | — |
+| Pantalla y rotación | 6 | — | ~1 h | ✅ Hecho | Ver aparcados | — |
+| Táctil (Ft3683Touch 1.0.16.2) | 7 | G28–G48 | días | ✅ Pruebas P1–P7 e inactividad OK | Empaquetar para publicar | Bajo / alta |
+| Botones volumen y encendido | 7 | G44–G48 | días | ✅ Los tres (pin `0xC1` + parche `qcpmic7280`) | — | — |
+| Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
+| BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
+| Wi-Fi nativo | 7 | G66–G80 | — | ✅ Hecho en G80 (`qcwlan` .4406): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario) | Vigilar tiempo de conexión | Medio / alta |
+| GPU acelerada | 7 | — | semanas–meses | ⏳ Siguiente; estudio estático hecho | Todo | Muy alto / muy baja |
+| Documentar y cerrar | 8 | 0 | ~1 h | ⏳ Pendiente | Guía e índice | Bajo / alta |
+| Publicación | 9 | 0 | 2–3 h | ⏳ Lo último, con tu OK | Commits, README, PR | Bajo / alta |
+
+## Aparcado: ya hay algo que funciona
+
+| Mejora | Hoy | Objetivo | Esfuerzo | Notas |
+|---|---|---|---|---|
+| Brillo ajustable | Fijo, heredado del arranque | Control desde Windows | Medio | Exige otro driver de pantalla en UEFI; riesgo de arranque |
+| 120 Hz | 60 Hz | 120 Hz | Medio | Sin probar |
+| Frecuencia de CPU | Fija (grandes a 1 901 MHz) | Escalado por Windows (CPPC) | Alto | Borrador nunca arrancado |
+| Más RAM | 1,5 GB reservados | Recuperar parte (~220 MB) | Medio-alto | No se sabe quién usa esas zonas |
+| Altavoces internos | Audio por BT | Ruta B: Windows maneja LPASS directo | Alto | Sin probar |
+| Velocidad BT | 3 Mbaud | 3,2 Mbaud y probar DMA | Medio | Falta reloj de 51,2 MHz; ganancia pequeña |
+| BT con pantalla apagada | Latencia y algún timeout | Ajustar reposo IBS | Medio | Aceptado por ahora |
+| Límite de carga | El ADSP carga al máximo | Límite configurable | Medio-alto | Alarga vida de la batería |
+| Táctil más rápido | Bus a 1 MHz | 12 MHz | Bajo-medio | Ganancia sin demostrar |
+| Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
+| Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
+| Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
+| Carrera GLINK (batería) | Tarea de inicio de respaldo | Parchear qcGLINK para que reintente | Medio | Prioridad muy baja: 1 fallo, 25 arranques OK después |
+| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor |
+| Recuperación del firmware Wi-Fi | Si el WPSS se cae, sin Wi-Fi hasta reiniciar | Reinicio automático del subsistema (SSR) | Alto | Prioridad baja; sin fallos vistos; riesgo de watchdog al probar |
+| Dominio regulatorio Wi-Fi | Canales y potencia por defecto del firmware | Datos regulatorios de Xiaomi (`regdb_xiaomi.bin`, país ES) | Medio | Sin comprobar qué aplica hoy |
+| Calibración del cristal Wi-Fi (DPP) | Calibración por defecto del firmware | Calibración de fábrica como en Android | Medio-alto | Prioridad baja; ganancia sin demostrar |
+| Consumo en reposo con Wi-Fi | Suspensión OK, consumo sin medir | Medir gasto y ajustar ahorro de energía | Bajo-medio | `powercfg /sleepstudy` |
+| Rendimiento Wi-Fi | ~124 Mbps descarga, enlace 866 Mbps | Medir con iperf y subir si se puede | Bajo | Límite puede ser conexión, disco USB o CPU |
+| Aviso de versión de firmware Wi-Fi | Evento 5006 en cada arranque, saltado con `enableFwVerValidation=0` | Entender el aviso o usar par driver/firmware coherente | Medio | Sin efecto visible |
+| Lentitud y apagados lentos | Sin síntomas con Defender desactivado | Confirmar la causa | — | Aplazado; causa probable: Defender |
+
+## Sin investigar
+
+| Tema | Estado | Esfuerzo |
+|---|---|---|
+| Windows 10 | Se cuelga en "Preparando" | Desconocido |
+| Sensores, cámaras, módem | Sin ninguna vía funcional | Casi imposible |
+
+## Descartado
+
+No volver a proponer.
+
+- **Reposo C3 de CPU:** cuelgues a los 10–24 min.
+- **Driver Verifier:** cuelga el arranque.
+- **Filtro de palma en el táctil:** descartado por el usuario.
+- **Despertar tocando la pantalla:** descartado (sin soporte de wake).
+- **USB 3 y salida de vídeo (DP):** el puerto no lo soporta.
+- **Altavoces ruta A (grafo ADSP propio):** demasiado esfuerzo.
+- **Conexión PAN iniciada por Windows:** descartado por el usuario.
+- **Cambio de cargador en caliente:** descartado por el usuario (queda la mitigación).
+- **Reactivar la comprobación del disco C:** descartado por el usuario.
+- **Sonda de tensión de carga G50 (`fv=0x83`):** el ADSP gestiona el cargador.
+- **Pila ADSP desde Windows:** sin mejora sobre la carga por UEFI.
+- **Wi-Fi con ath10k:** rechazado por el usuario.
+- **Wi-Fi ruta G (pila stock con QcTrEE):** descartada de forma permanente.

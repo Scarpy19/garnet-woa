@@ -1,0 +1,38 @@
+{
+  "profile": "g81",
+  "remove_exact_blocks": {
+    "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c": [
+      "#include \"GpuDiagG81.inc\"\n",
+      "  STATIC BOOLEAN GdArmed;\n",
+      "  if (!GdArmed) {\n    GdArmed = TRUE;\n    DEBUG ((EFI_D_WARN, \"GD:ARMED EBS_TAIL\\n\"));\n  }\n",
+      "  mGdPhase = 3; // RAM metadata only; not a third MMIO snapshot.\n  GdMetadata ();\n",
+      "  GdInit ();\n"
+    ],
+    "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c": [
+      "  // G81 DIAG only: mapping does not authorize loads outside the exact allowlist.\n  {\"GCC_VOTE\",     0x00162000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"GCC_DISP\",     0x00137000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"GCC_GPU\",      0x00181000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"GPU_CC_DIAG\",  0x03d97000, 0x3000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"DISP_CC_DIAG\", 0x0af08000, 0x8000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"MDSS_TOP\",     0x0ae00000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"MDSS_CTL0\",    0x0ae16000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n  {\"DSI0_DIAG\",    0x0ae94000, 0x1000, AddDev, MMAP_IO, UNCACHEABLE, MmIO, NS_DEVICE},\n\n"
+    ],
+    "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf": [
+      "  gEfiGraphicsOutputProtocolGuid\n",
+      "  gEfiEndOfDxeEventGroupGuid\n"
+    ]
+  },
+  "exclude_exact_sha256": {
+    "Mu_Basecore/MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c": "0b7b29ab8e14298e55bd89e1b9567738bf2c6a65a677b8cf2c2ffe20a4ea40c3",
+    "Mu_Basecore/MdeModulePkg/Core/Dxe/DxeMain/GpuDiagG81.inc": "e7b1c435bc784023ea56f5c7a3f58ceff85febecfc1c43c107ee251f2d105166",
+    "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/GpuDiagG81.inc": "e2a3cf05e3074f62d431cf3b3dda970bd861a5a6de676a501970a71f9a27eb6a"
+  },
+  "reject_tokens": [
+    "GpuDiagG81",
+    "GD:",
+    "G81 DIAG",
+    "GdMetadata",
+    "GdInit",
+    "GdArmed",
+    "mGdPhase"
+  ],
+  "clean_sha256": {
+    "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c": "3bafcdbd60d29ddbedf77c121dc8b0940a692cea70529a1b5d09c39f81d61e3c",
+    "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf": "70d0a94a99362e71d6bdfe113d097053295f546cae7b09d25538a568aaff2d4c",
+    "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c": "51fa271e996234ebc304632dae161a0b2c0e96bfefb6eb764e517a026d60f057"
+  }
+}
