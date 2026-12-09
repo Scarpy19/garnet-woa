@@ -1,5 +1,7 @@
 # Archive index
 
+`2026-12-10-stale-doc-audit-snapshot.tar.xz` — pre-audit documentation snapshot; xz verified; SHA256 `f54c50f49de44d7b4371b2036b10d54f6eb5d5ea06990259739697dbcd2528e9`.
+
 `2026-12-10-cleanup-manifest-round2-snapshot.tar.xz` — pre-round-2 documentation snapshot; xz verified; SHA256 `10e74258bbcac6fd39b7e516114e5ef13b27ad091524504c4203346d3e5717eb`.
 
 `2026-12-10-cleanup-manifest-snapshot.tar.xz` — pre-manifest documentation snapshot; xz verified; SHA256 `10e74258bbcac6fd39b7e516114e5ef13b27ad091524504c4203346d3e5717eb`.

@@ -78,18 +78,20 @@ Rufus ran on a separate Windows PC. Settings used:
 | USB | 64 GB SanDisk, USB ID `0781:5591` |
 | Windows User Experience | Prevent Windows To Go from accessing internal disks; remove online Microsoft account requirement; create a local account; disable data collection; set regional options same as this PC |
 
+BCD read back on the running Windows USB (2026-12-10): `{current}` winload.efi, `locale en-GB`, `testsigning Yes`, `recoveryenabled No`, `nx OptIn`, `bootmenupolicy Standard`, `isolatedcontext Yes`; `{bootmgr}` default `{current}`, `timeout 30`. Only `testsigning` was set by hand (section 4); the rest are Rufus/Windows defaults.
+
 For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on garnet: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
 
 ## 4. Test-signed driver install
 
-Drivers are KMDF, built with `drivers/<name>/build.sh` (clang-cl + lld-link + WDK NuGet, `tools/kmdf_toolchain/`) and signed with test cert `CN=GARNET TEST SIGNING 2020` (`drivers/minipep/cert/testcert2.{cer,pfx}`, back-dated 2020–2040: the device RTC lags real time). Test-signing is ON, Secure Boot off. Full step-by-step: `drivers/minipep/INSTALL.md` (imports the cert) and `drivers/ft3683touch/INSTALL.md` (reuses it, do not re-import).
+Drivers are KMDF, built with `drivers/<name>/build.sh` (clang-cl + lld-link + WDK NuGet, `tools/kmdf_toolchain/`) and test-signed with your own certificate (maintainer uses `CN=GARNET TEST SIGNING 2020`, back-dated 2020–2040 because the device RTC lags real time; never published). Create one as in `drivers/minipep/INSTALL.md`. Test-signing is ON, Secure Boot off. Full step-by-step: `drivers/minipep/INSTALL.md` (imports the cert) and `drivers/ft3683touch/INSTALL.md` (reuses it, do not re-import).
 
 ```powershell
 # once per device, then reboot:
 bcdedit /set testsigning on
-Import-Certificate -FilePath .\testcert2.cer -CertStoreLocation Cert:\LocalMachine\Root
-Import-Certificate -FilePath .\testcert2.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
-Import-PfxCertificate -FilePath .\testcert2.pfx -CertStoreLocation Cert:\LocalMachine\My -Password (Read-Host -AsSecureString 'PFX password')
+Import-Certificate -FilePath .\<your-test-cert>.cer -CertStoreLocation Cert:\LocalMachine\Root
+Import-Certificate -FilePath .\<your-test-cert>.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
+Import-PfxCertificate -FilePath .\<your-test-cert>.pfx -CertStoreLocation Cert:\LocalMachine\My -Password (Read-Host -AsSecureString 'PFX password')
 # per driver, staging folder with <name>.inf/.sys only:
 $cert = Get-ChildItem Cert:\LocalMachine\My | ? Subject -eq 'CN=GARNET TEST SIGNING 2020' | select -First 1
 New-FileCatalog -Path . -CatalogFilePath .\<name>.cat -CatalogVersion 2.0

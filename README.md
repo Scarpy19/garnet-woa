@@ -42,7 +42,8 @@ G80 also reconfirmed Bluetooth, battery and touch.
 - External USB drive with Windows 11 23H2 ARM64, a USB-C hub and input devices.
   A powered hub is recommended; the phone's USB-C connection is USB 2.0.
 - A separate Windows PC and Rufus were used to prepare the Windows To Go drive.
-  The original exact Rufus and BCD settings were not recorded.
+  Rufus settings are recorded in the [replication guide](docs/REPLICATION_GUIDE.md#windows-usb).
+  BCD settings (read back 2026-12-10) are in the same section.
 
 ## Quick start
 

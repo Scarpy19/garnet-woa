@@ -20,8 +20,19 @@
     "mode": "upstream-8280-package-plus-mutex-patched-g7-sys",
     "note": "The original catalog authenticates the original G8 SYS, not the G7 replacement. Installation is not automated."
   },
-  "_historical_qcglink7280": {
+  "qcglink7280": {
     "sections": {
+      "glink_device.nt.hw": {
+        "remove": ["addreg=glinkacl"],
+        "add": ["AddReg = GLINKACL,Garnet_Device"]
+      },
+      "garnet_device": {
+        "new": true,
+        "add": [
+          "HKR,Device Parameters,FirmwareIdentified,%REG_DWORD%,1",
+          "HKR,Device Parameters\\WDF,IdleInWorkingState,%REG_DWORD%,1"
+        ]
+      },
       "garnet_parameters": {
         "new": true,
         "add": [
@@ -32,11 +43,15 @@
           "HKR,Parameters,TZ_WONCE_Size,%REG_DWORD%,8",
           "HKR,Parameters,IPC_REGISTER_PA,%REG_DWORD%,0x0ED1800C",
           "HKR,Parameters,IPC_REGISTER_Size,%REG_DWORD%,4",
-          "HKR,Parameters\\SMP2P_interrupts,NumSmp2pInterrupts,%REG_DWORD%,1",
+          "HKR,Parameters\\SMP2P_interrupts,NumSmp2pInterrupts,%REG_DWORD%,2",
           "HKR,Parameters\\SMP2P_interrupts\\0,Host,%REG_DWORD%,2",
           "HKR,Parameters\\SMP2P_interrupts\\0,Processor,%REG_DWORD%,3",
           "HKR,Parameters\\SMP2P_interrupts\\0,irq,%REG_DWORD%,2",
-          "HKR,Parameters\\SMP2P_interrupts\\0,Reserved,%REG_DWORD%,0"
+          "HKR,Parameters\\SMP2P_interrupts\\0,Reserved,%REG_DWORD%,0",
+          "HKR,Parameters\\SMP2P_interrupts\\1,Host,%REG_DWORD%,13",
+          "HKR,Parameters\\SMP2P_interrupts\\1,Processor,%REG_DWORD%,24",
+          "HKR,Parameters\\SMP2P_interrupts\\1,irq,%REG_DWORD%,2",
+          "HKR,Parameters\\SMP2P_interrupts\\1,Reserved,%REG_DWORD%,0"
         ]
       },
       "glink_reg": {

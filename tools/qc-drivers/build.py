@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build Qualcomm driver packages from pinned sources (work in progress)."""
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -110,7 +111,7 @@ def transform_inf(src, dst, rules):
 FILES = {
     "qcpmic": ("qcpmic7280.sys", "qcpmic-patch/qcpmic7280.sys"),
     "qcipcc": ("qcipcc8280.sys", "qcipcc-patch/out/c24/qcipcc8280.sys"),
-    "qcglink8280": ("qcglink8280.sys", None),
+    "qcglink7280": ("qcglink7280.sys", None),
     "qcsubsys7280": ("qcsubsys7280.sys", "qcsubsys7280-garnet/qcsubsys7280.sys"),
     "qcpdsr": ("qcpdsr.sys", "qcpdsr-garnet/qcpdsr.sys"),
     "qcipcrouter7280": ("qcipcrouter7280.sys", "qcipcrouter7280-garnet/qcipcrouter7280.sys"),
@@ -120,10 +121,21 @@ FILES = {
 
 
 def build(package, firmware_dir=None, out_root=None):
-    spec = SOURCES[package]
+    spec = SOURCES["_historical_qcglink7280"] if package == "qcglink7280" else SOURCES[package]
     filename, _ = FILES[package]
     out = (out_root or HERE / "out") / package
     out.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if package == "qcglink7280":
+        historical = SOURCES["_historical_qcglink7280"]
+        g7 = fetch(historical["source"], filename, historical["sha256"])
+        inf = fetch(historical["inf_source"], "qcglink7280.inf", historical["inf_sha256"])
+        dst = out / filename
+        subprocess.run([sys.executable, "-I", str(ROOT / "tools/pc/patch_qcglink7280.py"),
+                        str(g7), str(dst), "--expect-sha256", historical["sha256"],
+                        "--output-dir", str(out)], check=True)
+        checked(dst, SOURCES["qcglink8280"]["g7_patched_sha256"])
+        transform_inf(inf, out / "qcglink7280.inf", RECIPES[package])
+        return dst
     wlan_mac = configured_mac("GARNET_WLAN_MAC") if package == "qcwlan7180" else None
     bt_mac = configured_mac("GARNET_BT_MAC") if package == "qcbt7180" else None
     cab = archive(package)
@@ -324,6 +336,43 @@ def verify_signed_g7(signed, unsigned):
         raise ValueError("active signed GLINK SYS differs from patched G7")
 
 
+def verify_glink_registry(inf, active_dir):
+    import re
+    expected = {}
+    for section, prefix in (("garnet_parameters", ""), ("garnet_device", "")):
+        text = inf.read_bytes().decode("utf-16" if inf.read_bytes().startswith(b"\xff\xfe") else "utf-8-sig")
+        current = ""
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith("[") and line.endswith("]"):
+                current = line[1:-1].lower()
+            elif current == section and line and not line.startswith(";"):
+                fields = next(csv.reader([line], skipinitialspace=True))
+                if len(fields) != 5 or fields[0].lower() != "hkr" or fields[3].lower() != "%reg_dword%":
+                    raise ValueError("unexpected GLINK registry directive")
+                key = (fields[1].strip().lower(), fields[2].strip().lower())
+                if key in expected:
+                    raise ValueError("duplicate GLINK registry directive")
+                expected[key] = int(fields[4], 0)
+    observed = {}
+    for name, anchor in (("qcGLINK.reg", "\\services\\qcglink\\"),
+                         ("QCOM0684-DeviceParameters.reg", "\\qcom0684\\0\\")):
+        text = (active_dir / name).read_text(encoding="utf-16")
+        current = ""
+        for line in text.splitlines():
+            if line.startswith("[") and line.endswith("]"):
+                path = line[1:-1].lower()
+                current = path.split(anchor, 1)[1] if anchor in path else ""
+            match = re.fullmatch(r'"([^"]+)"=dword:([0-9a-fA-F]{8})', line)
+            if match:
+                observed[(current, match[1].lower())] = int(match[2], 16)
+    for key, value in expected.items():
+        if observed.get(key) != value:
+            raise ValueError(f"captured GLINK registry mismatch: {key}")
+    if len(expected) != 18:
+        raise ValueError("unexpected GLINK registry directive count")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", choices=FILES)
@@ -338,14 +387,12 @@ def main():
       try:
         result = build(package, args.firmware_dir, args.out_dir)
         if args.verify_against:
-            if package == "qcglink8280":
+            if package == "qcglink7280":
                 if not args.glink_active_dir:
                     raise ValueError("active GLINK verification requires --glink-active-dir with captured INF/CAT/SYS")
-                for name in ("qcglink8280.inf", "qcglink8280.cat"):
-                    checked(args.glink_active_dir / name, digest(result.parent / name))
-                verify_signed_g7(args.glink_active_dir / "qcglink8280.sys",
-                                 result.parent / "qcglink-g7-patched.sys")
-                print("qcglink8280: PASS (active INF, CAT, signed G7 content)")
+                verify_signed_g7(args.glink_active_dir / "qcglink8280.sys", result)
+                verify_glink_registry(result.parent / "qcglink7280.inf", args.glink_active_dir)
+                print("qcglink7280: PASS (signed G7 content, captured registry values)")
                 continue
             reference = args.verify_against / FILES[package][1]
             checked(reference, digest(result))
