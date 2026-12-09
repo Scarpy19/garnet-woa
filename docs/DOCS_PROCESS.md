@@ -28,7 +28,7 @@ A fact lives in exactly one place (its owner); others link to it. State changes 
 - Dumps are private: cite paths and offsets, never copy dump contents beyond what a finding needs.
 
 ## 3. Curation procedure (safe order)
-1. **Snapshot first.** Before any rewrite/merge/delete: archive docs (excluding `docs/archive`), `AGENTS.md`, the root entry page, and driver `INSTALL.md` files; `xz -t`; record sha256 in `docs/archive/INDEX.md`. No git (user decision).
+1. **Snapshot first.** Before any rewrite/merge/delete: archive docs (excluding `docs/archive`), `AGENTS.md`, the root entry page, and driver `INSTALL.md` files; `xz -t`; record sha256 in `docs/archive/INDEX.md`. Git tracks only the public allowlist (ADR 0001); private docs/files still need snapshots.
 2. **Classify** each doc: KEEP (needed now/next or unique reusable facts) · MERGE (overlaps a topic doc) · ARCHIVE (closed, contributed) · DELETE (never contributed; duplicate/empty). Uncertain → ask the user.
 3. **Verify before rewriting.** Check claims against ground truth, in priority: source/ACPI/driver code → per-boot log → `STATUS.md` → file hashes. Findings list: `file:line | WRONG|STALE|CONTRADICTS|DEADREF|DUP | claim | evidence`.
 4. **Rewrite/merge** from the verified list: fix WRONG/STALE, resolve CONTRADICTS to the evidenced value, merge DUPs into the owner doc.

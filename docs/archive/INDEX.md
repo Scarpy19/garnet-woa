@@ -1,5 +1,13 @@
 # Archive index
 
+`2026-12-10-cleanup-manifest-round2-snapshot.tar.xz` — pre-round-2 documentation snapshot; xz verified; SHA256 `10e74258bbcac6fd39b7e516114e5ef13b27ad091524504c4203346d3e5717eb`.
+
+`2026-12-10-cleanup-manifest-snapshot.tar.xz` — pre-manifest documentation snapshot; xz verified; SHA256 `10e74258bbcac6fd39b7e516114e5ef13b27ad091524504c4203346d3e5717eb`.
+
+`REMOVED.md` — proposed removals and pending driver cleanup.
+
+`2026-12-10-replication-guide-snapshot.tar.xz` — before Windows USB replication-guide update; xz verified; SHA256 `0f72e1e90f5005bde2639c2a928a9baf304db99ccbdac5e0975bd55ee42a98f2`.
+
 `2026-12-09-docs-snapshot-public-prep.tar.xz` — before public-prep edits; xz verified; SHA256 `3cb49d05d4ff94369de3c652272b8ad362ee2f6a92e0b601009606eb8dfe7380`.
 
 `2026-12-09-docs-snapshot-agent-entry.tar.xz` — before public agent entry rewrite; xz verified; SHA256 `4239a67ca986e3f3049663af44930ed7ad50608e2722a71cd93c715eee29b6e0`. Private snapshot; do not publish.

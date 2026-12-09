@@ -1,6 +1,6 @@
 # Replication guide — Windows 11 23H2 ARM64 on `garnet` from USB
 
-Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log: `the per-boot image history`. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated).
+Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated).
 
 ## 0. Prerequisites and safety
 
@@ -59,7 +59,26 @@ Unpowered hub (G59/ADSP only): boot G59 with the PC cable, swap to the unpowered
 
 ## 3. Windows USB
 
-Windows 11 23H2 ARM64 (22631.2715) ISO written with Rufus, "Windows To Go" mode, GPT, NTFS. Exact Rufus/BCD steps and `install.wim` index were not recorded: a from-scratch USB needs a USB mouse/keyboard in the dock and repeated `fastboot boot` through each "Getting ready" restart. After the first desktop (optional, used on garnet): `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
+### Image source
+
+- Windows 11 23H2 ARM64, build 22631.2715, CLIENT ESD, English (UK, `en-gb`), Professional edition installed. ESD SHA-1 `ba1791a1d488b2b53e8d8c7737399f6b1f82da86` (verify before converting).
+- Source: official Microsoft ESD listed at [WoR Project ESD Image Downloader](https://worproject.com/esd). Converted to ISO with [abbodi1406's ESD>ISO converter](https://github.com/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib): place the ESD beside `decrypt.cmd` and run it, following [MAS Windows ARM64 download instructions](https://massgrave.dev/windows_arm_links.html).
+- We do not host or redistribute Windows ISO/ESD files; Microsoft licensing applies.
+- 24H2 was briefly tried but not fully tested. 23H2 was selected on community recommendation. **UNKNOWN:** whether 24H2 works.
+
+### Rufus
+
+Rufus ran on a separate Windows PC. Settings used:
+
+| Setting | Value |
+|---|---|
+| Rufus | 4.16 |
+| Boot selection / image option | Windows To Go |
+| Partition scheme / target filesystem | GPT / NTFS |
+| USB | 64 GB SanDisk, USB ID `0781:5591` |
+| Windows User Experience | Prevent Windows To Go from accessing internal disks; remove online Microsoft account requirement; create a local account; disable data collection; set regional options same as this PC |
+
+For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on garnet: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
 
 ## 4. Test-signed driver install
 
