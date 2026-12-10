@@ -498,7 +498,10 @@
       },
       "qcwlan.reg": {
         "add": [
-          "HKR, Parameters, waitWlfwSvcTimeout, 0x00010001, 60"
+          "HKR, Parameters, waitWlfwSvcTimeout, 0x00010001, 60",
+          "HKR, , enableSMMU, 0x00010001, 0",
+          "HKR, , ClaimACForMSA0, 0x00010001, 0",
+          "HKR, , enableFwVerValidation, 0x00010001, 0"
         ]
       },
       "qualcomm.ntarm64.10.0...16299": {
@@ -551,7 +554,7 @@
           "catalogfile=qcwlan7180.cat"
         ],
         "add": [
-          "DriverVer = 12/08/2026,1.0.4056.4406",
+          "DriverVer = 12/10/2026,1.0.4056.4407",
           "CatalogFile = qcwlan7180-garnet.cat"
         ]
       },

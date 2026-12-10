@@ -4,7 +4,7 @@ The kit stages drivers from pinned upstream sources and applies declarative INF 
 
 ## Requirements
 
-- Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads.
+- Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads. The own `amssstats` driver also needs clang-cl, lld-link and the [KMDF toolchain](informes/KMDF_TOOLCHAIN.md).
 - Windows: Windows 11 ARM64, elevated 64-bit PowerShell, test-signing enabled, and a certificate you control. Keep the private key private. The installer signs staged SYS/catalog files with your certificate.
 
 Create and trust your test certificate and enable test-signing using the
@@ -13,7 +13,7 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
 
 ## Build and install
 
-1. On Linux, optionally copy `tools/local.env.example` to `tools/local.env` and set `GARNET_WLAN_MAC` / `GARNET_BT_MAC`. Empty values leave the packages generic and use random-address behavior where supported.
+1. On Linux, optionally copy `tools/local.env.example` to `tools/local.env` and set `GARNET_WLAN_MAC` / `GARNET_BT_MAC`. Without them no Wi-Fi MAC file is written and the Bluetooth NVM files keep the address they contain ([MAC notes](informes/MAC_AUTOSOURCE.md)).
 2. Obtain firmware from your own phone using read-only ADB, for example:
 
    ```sh
@@ -28,7 +28,7 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
    ```
 
    Output is grouped under package directories. `--package NAME` builds one package; run `--help` for names and verification options.
-4. Copy the output directory and `tools/win/install-drivers.ps1` to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available. In elevated PowerShell, preview, install, then reboot:
+4. Copy the output directory, `tools/win/install-drivers.ps1`, `tools/win/Install-GarnetAmssStats.ps1` and `tools/win/Install-GarnetWlanMac.ps1` (same folder) to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available. In elevated PowerShell, preview, install, then reboot:
 
    ```powershell
    .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT -WhatIf
@@ -37,13 +37,21 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
 
    Pass exactly one of `-CertThumbprint` (LocalMachine\My) or `-PfxPath`. `-Package NAME` limits the run.
 
+## qcpmic and qcipcc
+
+These two outputs are only the patched SYS: the installer signs it and overwrites the file of the already installed service. If a service is missing, the installer warns and skips it. Install the stock `qcpmic7280` package from its CAB first; for qcipcc follow [the patch notes](../drivers/qcipcc-patch/README.md) (never start the unpatched qcipcc). Then rerun with `-Package`.
+
+## Wi-Fi extras
+
+`qcwlan7180` carries the three required adapter values in its INF ([Wi-Fi recipe](informes/WIFI_WCN399X_PLAN.md)). `amssstats` installs the `GarnetAmssStats` driver. If `GARNET_WLAN_MAC` was set at build time, the installer writes the MAC file where the driver reads it; on a fresh install it may ask for one reboot and a rerun of `Install-GarnetWlanMac.ps1`.
+
 ## GLINK
 
 `qcglink7280` is the mutex-patched G7 SYS with an edited INF carrying the registry profile and WPSS SMP2P tuple ([battery setup](informes/WIN_BATTERY.md), [WPSS SMP2P](informes/WIFI_SMP2P_PROBE.md)). The installer force-binds it to `ACPI\QCOM0684`, because a Microsoft-signed `qcglink8280` would otherwise outrank it, and deletes the previously bound package only after confirming the new binding. Do not run `Set-GarnetGlinkStage1.ps1` afterwards: it resets the SMP2P count to one.
 
 ## Rollback
 
-`-Rollback` is partial: it restores the `qcipcc` / `qcpmic` boot SYS files and, if one was saved, force-binds the previous GLINK package. It does not remove other PnP packages. Untested on-device.
+`-Rollback` is partial: it restores the `qcipcc` / `qcpmic` boot SYS files, the previous AMSSStats driver and MAC file and, if one was saved, force-binds the previous GLINK package. It does not remove other PnP packages. Untested on-device.
 
 ## Manual source downloads
 

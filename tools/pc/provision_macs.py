@@ -1,20 +1,13 @@
 #!/usr/bin/env python3
-"""Provision Wi-Fi/BT MACs from the phone's Android copy to the Windows USB install.
+"""Read this phone's Wi-Fi/BT MACs from Android (read-only adb).
 
-Run as: python3 -I tools/pc/provision_macs.py MODE [options]
+Run as: python3 -I tools/pc/provision_macs.py --from-android [options]
 
-  --from-android   Read /data/vendor/mac_addr/{wlan,bt}.mac over adb (read-only,
-                   no push, commands sent on stdin to `su -c sh`). Validate and
-                   write private 0600 files in a 0700 outdir (default
-                   collect/2026-12-08-macs/). Refuses to overwrite differing
-                   existing files unless --force.
-  --to-windows     Send the Wi-Fi MAC to the Windows install over SSH (host
-                   `garnet`) and place it at
-                   C:\\Windows\\System32\\drivers\\macaddress.txt (qcwlan
-                   MacLocation override). --format colon (default, ASCII
-                   XX:XX:XX:XX:XX:XX, no newline) or hex12 (XXXXXXXXXXXX).
-                   --networkaddress instead runs tools/win/set_wifi_mac.ps1
-                   (registry NetworkAddress fallback).
+Reads /data/vendor/mac_addr/{wlan,bt}.mac (no push, commands sent on stdin to
+`su -c sh`), validates them and writes private 0600 files in a 0700 outdir
+(default collect/2026-12-08-macs/). Refuses to overwrite differing existing
+files unless --force. To apply them: set GARNET_WLAN_MAC / GARNET_BT_MAC in
+tools/local.env and build the driver kit (docs/DRIVER_KIT.md).
 
 Reports masked values only (all octets hidden except the last). Never commits
 or prints full MACs. Stdlib only.
@@ -22,19 +15,13 @@ or prints full MACs. Stdlib only.
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = REPO / "collect" / "2026-12-08-macs"
 IGNORED_SERIALS = {"BETW7HUKAQHIBYYL"}  # AGENTS.md: never use this adb device
-WIN_MACFILE = r"C:\Windows\System32\drivers\macaddress.txt"
-WIN_TMP = "macaddress.tmp"
-SET_PS1 = REPO / "tools" / "win" / "set_wifi_mac.ps1"
-SSH_HOST = "garnet"
 HEX_RE = re.compile(r"^[0-9a-fA-F]{2}$")
 
 
@@ -166,90 +153,14 @@ def mode_from_android(args):
     print(f"verify wifi vs previous file: {verify}")
 
 
-def load_wifi(outdir: Path) -> bytes:
-    p = outdir / "wifi_mac.txt"
-    if not p.exists():
-        fail(f"{p} missing; run --from-android first")
-    if (p.stat().st_mode & 0o077):
-        fail(f"{p} is not 0600")
-    m = re.search(r"((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})", p.read_text())
-    if not m:
-        fail("no MAC in wifi_mac.txt")
-    mac = bytes(int(x, 16) for x in m.group(1).split(":"))
-    validate(mac, "wifi_mac.txt", False)
-    return mac
-
-
-def ssh_ps(script: str):
-    r = subprocess.run(["ssh", SSH_HOST, "powershell", "-NoProfile", "-Command", "-"],
-                       input=script, capture_output=True, text=True, timeout=180)
-    if r.returncode != 0:
-        fail(f"remote powershell rc={r.returncode}: {r.stderr.strip()[:300]}")
-    return r.stdout.strip()
-
-
-def mode_to_windows(args):
-    mac = load_wifi(Path(args.outdir))
-    print(f"wifi: {mask(mac)}")
-    if args.networkaddress:
-        run_networkaddress(mac, Path(args.outdir))
-        return
-    text = fmt_colon(mac) if args.format == "colon" else fmt_colon(mac).replace(":", "")
-    with tempfile.TemporaryDirectory(dir=args.outdir) as td:
-        os.chmod(td, 0o700)
-        local = Path(td) / "macaddress.txt"
-        fd = os.open(local, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(text.encode("ascii"))  # no trailing newline
-        r = run(["scp", "-q", "--", str(local), f"{SSH_HOST}:{WIN_TMP}"])
-        if r.returncode != 0:
-            fail(f"scp failed rc={r.returncode}")
-    script = f"""$ErrorActionPreference='Stop'
-$src = Join-Path $HOME '{WIN_TMP}'
-Copy-Item -LiteralPath $src -Destination '{WIN_MACFILE}' -Force
-$a = [IO.File]::ReadAllBytes($src); $b = [IO.File]::ReadAllBytes('{WIN_MACFILE}')
-if (-not [Linq.Enumerable]::SequenceEqual([byte[]]$a, [byte[]]$b)) {{ throw 'copy mismatch' }}
-Remove-Item -LiteralPath $src -Force
-'OK ' + $b.Length + ' bytes, format={args.format}'
-"""
-    print(ssh_ps(script))
-    print("NOTE: qcwlan reads this at driver load; reboot Windows, then check adapter MAC.")
-
-
-def run_networkaddress(mac: bytes, outdir: Path):
-    with tempfile.TemporaryDirectory(dir=outdir) as td:
-        os.chmod(td, 0o700)
-        local = Path(td) / "wifi_mac.txt"
-        fd = os.open(local, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write((fmt_colon(mac) + "\n").encode("ascii"))
-        for src, dst in ((SET_PS1, f"{SSH_HOST}:set_wifi_mac.ps1"), (local, f"{SSH_HOST}:wifi_mac.tmp")):
-            if run(["scp", "-q", "--", str(src), dst]).returncode != 0:
-                fail(f"scp {src.name} failed")
-    script = """Set-ExecutionPolicy -Scope Process Bypass -Force
-& (Join-Path $HOME 'set_wifi_mac.ps1') -MacFile (Join-Path $HOME 'wifi_mac.tmp')
-Remove-Item -LiteralPath (Join-Path $HOME 'wifi_mac.tmp') -Force
-"""
-    print(ssh_ps(script))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    mx = ap.add_mutually_exclusive_group(required=True)
-    mx.add_argument("--from-android", action="store_true")
-    mx.add_argument("--to-windows", action="store_true")
+    ap.add_argument("--from-android", action="store_true", required=True)
     ap.add_argument("--serial", help="adb serial (default: the single non-ignored device)")
     ap.add_argument("--outdir", default=str(DEFAULT_OUT))
     ap.add_argument("--force", action="store_true", help="replace differing existing files")
     ap.add_argument("--allow-local", action="store_true", help="accept locally administered MACs")
-    ap.add_argument("--format", choices=["colon", "hex12"], default="colon")
-    ap.add_argument("--networkaddress", action="store_true",
-                    help="--to-windows: use set_wifi_mac.ps1 NetworkAddress instead of macaddress.txt")
-    args = ap.parse_args()
-    if args.from_android:
-        mode_from_android(args)
-    else:
-        mode_to_windows(args)
+    mode_from_android(ap.parse_args())
 
 
 if __name__ == "__main__":

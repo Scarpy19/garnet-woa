@@ -4,8 +4,8 @@
 - BT BDADDR: DONE (NVM tag 2 = Android `bt.mac`; `BT_HW_FACTS.md`). Untouched by the Wi-Fi run below.
 - Wi-Fi MAC: DONE on G79. Real Android value collected (`collect/2026-12-08-macs/`, private), written to `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt`; after reboot adapter MAC = real (masked `<GARNET_WLAN_MAC>`, hash match, `PermanentAddress` too). File 17 B, mtime 21:29:16 pre-boot (not regenerated). Legacy `drivers\macaddress.txt` was also real until 2026-12-09 cleanup deletion (`WIN_CLEANUP.md`); earlier boot with only that file was generic. BT BDADDR unchanged real (masked `<GARNET_BT_MAC>`).
 - `NetworkAddress` (adapter class key): IGNORED. G78 after child restart kept generic (log 137); G79 fresh boot kept generic with it set (log 138).
-- `drivers\macaddress.txt` (colon, 17 B): WRITTEN on G79 with the real MAC via `Set-GarnetMacs.ps1 -WifiOnly` (read-back 17 B, 5 colons, no CR/LF, unicast/globally-administered). Earlier tests were INCONCLUSIVE (slow boots, WLAN up only after ~120 s; log 139–143). File absent before; BT NVM not touched (no `.garnet-orig` created).
-- Scripts: `tools/pc/provision_macs.py` exists (`--networkaddress` mode used at log 137); `tools/win/Set-GarnetMacs.ps1` now has `-WifiOnly` (skips BT) and was run on G79 with `wifi=<real>`, `bt=` empty.
+- `drivers\macaddress.txt` (colon, 17 B): WRITTEN on G79 with the real MAC via the former manual MAC script (read-back 17 B, 5 colons, no CR/LF, unicast/globally-administered). Earlier tests were INCONCLUSIVE (slow boots, WLAN up only after ~120 s; log 139–143). File absent before; BT NVM not touched (no `.garnet-orig` created).
+- Scripts: `tools/pc/provision_macs.py --from-android` extracts; the [driver kit](../DRIVER_KIT.md) applies (below).
 
 ## Source (OBSERVED, Android, read-only)
 - `/vendor/bin/nv_mac` (oneshot, init.target.rc) reads both from **modem NV over a Xiaomi extend QMI service**, writes 6 raw bytes (MSB first) to `/data/vendor/mac_addr/{wlan,bt}.mac`. Strings show a random-MAC fallback.
@@ -29,16 +29,12 @@
 
 Publish: ship the script, never values; scrub real addresses from docs and `AGENTS.md` (checklist in `STATUS.md`).
 
-## Manual MAC (Wi-Fi+BT): `tools/win/Set-GarnetMacs.ps1` (written, NOT run)
-- Elevated, Windows. Config: `C:\garnet\macs.txt` (private, never in repo).
-- First run creates the template and exits. Then set `wifi=` / `bt=` (6 bytes, unicast; `:`/`-`/none). Empty wifi = generic (file absent/removed, no random LAA); empty bt = random CSPRNG unicast locally-administered MAC, generated once and written back to macs.txt (then applied).
-- Run: `.\Set-GarnetMacs.ps1 -WhatIf` (preview), then `.\Set-GarnetMacs.ps1`. Reboot when it says REBOOT REQUIRED.
-- Wi-Fi: `drivers\macaddress.txt` (17 bytes, no newline).
-- BT: NVM tag 2 (LSB first, offset 0x14) in DriverStore `qcbtfmuart7180.inf_*\crnv32*.bin`; backup `*.garnet-orig` (first run). Same unicast/local rule for BD_ADDR.
-- Reinstalling the BT package from `C:\drivers` overwrites the patch: rerun the script.
-- `C:\QCOM\BT.PROVISION` (location UNKNOWN) would override NVM; script only warns.
-- Not done: Windows-random BT (`RandomBTAddrEnabled=1` yields a fixed-prefix address, observed `00:03:1E:..`).
-- Delete a value in macs.txt to regenerate it. 
+## Applying values (driver kit)
+Set `GARNET_WLAN_MAC` / `GARNET_BT_MAC` in `tools/local.env`, then build and install ([driver kit](../DRIVER_KIT.md)).
+- Wi-Fi: `tools/win/Install-GarnetWlanMac.ps1` writes `ServiceState\qcwlan\Data\macaddress.txt` (OBSERVED 2026-12-10: reboot OK, MAC matches). Rollback: `-Rollback`.
+- BT: the build writes the address into NVM tag 2 (offset 0x14, LSB first) of `crnv32.bin` / `crnv32u.bin`; the INF sets `RandomBTAddrEnabled=0`. Changing it means rebuild and reinstall.
+- BT without `GARNET_BT_MAC`: the NVM files are used as supplied, so their address applies; the kit generates no random one.
+- `C:\QCOM\BT.PROVISION` (location UNKNOWN) would override NVM.
 
 ## Plan B (2026-12-08): solved on G79
 Policy: the REAL Wi-Fi MAC is required; keep trying routes until it works.
@@ -68,5 +64,5 @@ Only if the real MAC is unavoidable to miss: fallback = driver generic MAC, NOT 
 
 - OBSERVED (G79, read-only): `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` exists (17 B, mtime 2026-11-28T05:10:22, owner BUILTIN\Administrators, SHA-256 `C5378A22…`) and holds the generic MAC `<generic MAC>`; `C:\Windows\System32\drivers\macaddress.txt` (17 B, mtime 2026-12-08T21:08:34, same owner, SHA-256 `2E3356DA…`) holds the real MAC. `C:\Windows\System32\DriverData` absent; `C:\Windows\System32\drivers\DriverData` empty; `C:\Windows\System32\DriverState` only `Devices`; qcwlan service key has no DriverData/macaddress values. INFERRED: ServiceState\qcwlan\Data is the `IoGetDriverDirectory(DriverDirectoryData)` target, so the driver reads the generic file.
 
-- OBSERVED (G79, approved write, no reboot): `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` backed up to `C:\garnet\macaddress.servicestate.generic.bak` (generic, SHA-256 `C5378A22…`) and overwritten with the 17 bytes of `C:\Windows\System32\drivers\macaddress.txt` (real, masked `<GARNET_WLAN_MAC>`, SHA-256 `2E3356DA…`); read-back size 17, hash match, owner and ACE list unchanged (DACL auto-inherit flag added by the restore). `tools/win/Set-GarnetMacs.ps1` now targets this path: `-LegacySystem32` off by default, `-Rollback` restores the .bak. Reboot check pending.
+- OBSERVED (G79, approved write, no reboot): `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` backed up to `C:\garnet\macaddress.servicestate.generic.bak` (generic, SHA-256 `C5378A22…`) and overwritten with the 17 bytes of `C:\Windows\System32\drivers\macaddress.txt` (real, masked `<GARNET_WLAN_MAC>`, SHA-256 `2E3356DA…`); read-back size 17, hash match, owner and ACE list unchanged (DACL auto-inherit flag added by the restore). The former manual script targeted this path. Reboot check pending.
 - 2026-12-08 doc check (no phone): qcwlan service name confirmed in `drivers/qcwlan7180-garnet-4406/qcwlan7180-garnet.inf` (`AddService = qcwlan`, `ServiceBinary = %13%\qcwlan7180.sys`). Microsoft documents `IoGetDriverDirectory` (Win10 1803+) as returning an OS-supplied per-driver directory and `DriverDirectoryData` as private driver state, but never the literal path: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdriverdirectory · https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ne-wdm-_driver_directory_type · https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/driver-isolation. `%SystemRoot%`+service name → `C:\Windows\ServiceState\qcwlan\Data` is INFERRED, not documented. winsvc docs: state dirs persist across reboots/OS updates, survive driver update/reinstall, are deleted on service uninstall, write ACL to SYSTEM + service SID: https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-getservicedirectory. Fresh install: no real MAC persists; `EnableRandomMacFile=3` (bit 1) reads/creates a generic file (`02:03:7f…`), so regeneration is INFERRED to yield a non-real address.

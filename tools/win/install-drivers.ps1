@@ -7,7 +7,7 @@ param(
     [string[]]$Package
 )
 $ErrorActionPreference = 'Stop'
-$packages = @('qcsubsys7280','qcpdsr','qcipcc','qcipcrouter7280','qcglink7280','qcpmic','qcwlan7180','qcbt7180')
+$packages = @('qcsubsys7280','qcpdsr','qcipcc','qcipcrouter7280','qcglink7280','qcpmic','amssstats','qcwlan7180','qcbt7180')
 $services = @{ qcpmic='qcpmic'; qcipcc='qcipcc' }
 $backupRoot = 'C:\drivers\garnet-driver-backup'
 
@@ -54,8 +54,23 @@ public static class GarnetNewDev {
     }
     if ($reboot) { Write-Warning 'GLINK binding requires a reboot.' }
 }
+$amssScript = Join-Path $PSScriptRoot 'Install-GarnetAmssStats.ps1'
+$macScript = Join-Path $PSScriptRoot 'Install-GarnetWlanMac.ps1'
+foreach ($helper in $amssScript, $macScript) {
+    if (-not (Test-Path -LiteralPath $helper)) { throw "Copy $helper next to this script." }
+}
+function Set-DriverStoreFile {
+    param([string]$From, [string]$To)
+    & takeown.exe /f $To | Out-Null
+    & icacls.exe $To /grant '*S-1-5-32-544:F' | Out-Null
+    Copy-Item -LiteralPath $From -Destination $To -Force
+    if ((Get-FileHash -LiteralPath $To).Hash -ne (Get-FileHash -LiteralPath $From).Hash) { throw "Copy verification failed: $To" }
+    Write-VolumeCache C
+}
 if ($Rollback) {
     foreach ($name in $packages) {
+        if ($name -eq 'amssstats') { & $amssScript -Rollback; continue }
+        if ($name -eq 'qcwlan7180') { & $macScript -Rollback; continue }
         if ($name -eq 'qcglink7280') {
             $old = Get-ChildItem -Path "$backupRoot\$name\previous\*.inf" -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $old) { Write-Warning 'No previous GLINK package saved; nothing restored.'; continue }
@@ -71,9 +86,9 @@ if ($Rollback) {
             if ($PSCmdlet.ShouldProcess($saved.Path, "Restore $($saved.Name) ImagePath")) {
                 $dest = Join-Path $env:SystemRoot ($saved.Value -replace '^\\SystemRoot\\','')
                 if (-not [IO.Path]::IsPathRooted($dest)) { $dest = Join-Path $env:SystemRoot $dest }
-                if (Test-Path -LiteralPath "$dest.garnet.orig") {
-                    Copy-Item -LiteralPath "$dest.garnet.orig" -Destination $dest -Force
-                } else { throw "Missing boot-driver backup: $dest.garnet.orig" }
+                $orig = Join-Path $backupRoot "$name\orig.sys"
+                if (-not (Test-Path -LiteralPath $orig)) { throw "Missing boot-driver backup: $orig" }
+                Set-DriverStoreFile $orig $dest
                 Set-ItemProperty -LiteralPath $saved.Path -Name ImagePath -Value $saved.Value
             }
         }
@@ -95,6 +110,46 @@ if ($CertThumbprint) {
 foreach ($name in $packages) {
     $source = Join-Path $KitDir $name
     if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing package output: $source" }
+    if ($name -eq 'amssstats') {
+        if ($PSCmdlet.ShouldProcess('GarnetAmssStats', 'Install driver')) {
+            & $amssScript -Sys (Join-Path $source 'amssstats.sys') -Certificate $cert
+        }
+        continue
+    }
+    # qcpmic / qcipcc: no INF of their own; the patched SYS replaces the installed stock one.
+    if ($services.ContainsKey($name)) {
+        $reg = "HKLM:\SYSTEM\CurrentControlSet\Services\$($services[$name])"
+        $prop = Get-ItemProperty -LiteralPath $reg -Name ImagePath -ErrorAction SilentlyContinue
+        if (-not $prop) {
+            Write-Warning "$name NOT PATCHED: service $($services[$name]) is not installed. Install its stock package first (docs/DRIVER_KIT.md), then rerun with -Package $name."
+            continue
+        }
+        $dest = Join-Path $env:SystemRoot ($prop.ImagePath -replace '^\\SystemRoot\\','')
+        if (-not [IO.Path]::IsPathRooted($dest)) { $dest = Join-Path $env:SystemRoot $dest }
+        if ($PSCmdlet.ShouldProcess($dest, "Replace with patched $name SYS")) {
+            $files = @(Get-ChildItem -LiteralPath $source -Filter '*.sys' -File)
+            if ($files.Count -ne 1) { throw "$name output must hold exactly one SYS." }
+            $state = Join-Path $backupRoot $name
+            New-Item -ItemType Directory -Force -Path $state | Out-Null
+            $signed = Join-Path $state $files[0].Name
+            Copy-Item -LiteralPath $files[0].FullName -Destination $signed -Force
+            $result = Set-AuthenticodeSignature -LiteralPath $signed -Certificate $cert -HashAlgorithm SHA256
+            if ($result.Status -ne 'Valid') { throw "Signing failed for $($files[0].Name): $($result.Status)" }
+            if ((Get-FileHash -LiteralPath $dest).Hash -eq (Get-FileHash -LiteralPath $signed).Hash) {
+                Write-Host "$name already patched."
+                continue
+            }
+            $statePath = Join-Path $state 'ImagePath.json'
+            if (-not (Test-Path -LiteralPath $statePath)) {
+                @{Name=$services[$name]; Path=$reg; Value=$prop.ImagePath} | ConvertTo-Json | Set-Content -LiteralPath $statePath
+            }
+            $orig = Join-Path $state 'orig.sys'
+            if (-not (Test-Path -LiteralPath $orig)) { Copy-Item -LiteralPath $dest -Destination $orig }
+            Set-DriverStoreFile $signed $dest
+            Write-Host "$name patched; reboot to load."
+        }
+        continue
+    }
     $glink = $name -eq 'qcglink7280'
     $stage = if ($glink) { "C:\drivers\garnet-kit\$name" } else { "C:\drivers\$name" }
     if ($PSCmdlet.ShouldProcess($stage, "Stage and install $name")) {
@@ -104,7 +159,7 @@ foreach ($name in $packages) {
             # Only INF and SYS belong in the catalog (not rollback-8280\).
             Copy-Item -LiteralPath "$source\qcglink7280.inf","$source\qcglink7280.sys" -Destination $stage
         } else {
-            Copy-Item -Path (Join-Path $source '*') -Destination $stage -Recurse -Force
+            Copy-Item -Path (Join-Path $source '*') -Destination $stage -Exclude 'macaddress.txt' -Recurse -Force
         }
         $inf = Get-ChildItem -LiteralPath $stage -Filter '*.inf' -File | Select-Object -First 1
         if (-not $inf) { Write-Warning "$name has no INF; staged only, skipped pnputil."; continue }
@@ -152,20 +207,9 @@ foreach ($name in $packages) {
             & pnputil.exe /add-driver $inf.FullName /install
             if ($LASTEXITCODE -notin @(0,3010)) { throw "pnputil failed for $name ($LASTEXITCODE)" }
         }
-        if ($services.ContainsKey($name)) {
-            $reg = "HKLM:\SYSTEM\CurrentControlSet\Services\$($services[$name])"
-            $prop = Get-ItemProperty -LiteralPath $reg -Name ImagePath
-            $sys = Get-ChildItem -LiteralPath $stage -Filter '*.sys' -File | Select-Object -First 1
-            if (-not $sys) { throw "$name boot service has no SYS to swap." }
-            $statePath = Join-Path $backupRoot "$name\ImagePath.json"
-            New-Item -ItemType Directory -Force -Path (Split-Path $statePath) | Out-Null
-            if (-not (Test-Path $statePath)) {
-                @{Name=$services[$name]; Path=$reg; Value=$prop.ImagePath} | ConvertTo-Json | Set-Content -LiteralPath $statePath
-            }
-            $dest = Join-Path $env:SystemRoot ($prop.ImagePath -replace '^\\SystemRoot\\','')
-            if (-not [IO.Path]::IsPathRooted($dest)) { $dest = Join-Path $env:SystemRoot $dest }
-            Copy-Item -LiteralPath $dest -Destination "$dest.garnet.orig" -Force
-            Copy-Item -LiteralPath $sys.FullName -Destination $dest -Force
+        if ($name -eq 'qcwlan7180') {
+            $mac = Join-Path $source 'macaddress.txt'
+            if (Test-Path -LiteralPath $mac) { & $macScript -MacFile $mac }
         }
     }
 }

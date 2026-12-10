@@ -380,9 +380,21 @@ def verify_glink_registry(inf, active_dir):
         raise ValueError("unexpected GLINK registry directive count")
 
 
+def build_amssstats(out_root=None):
+    """Own driver, built from repo source (needs the KMDF toolchain)."""
+    out = (out_root or HERE / "out") / "amssstats"
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        run = subprocess.run(["sh", str(ROOT / "drivers/garnet-amssstats/build.sh"), tmp],
+                             capture_output=True, text=True)
+        if run.returncode:
+            raise ValueError("AMSSStats build failed:\n" + run.stderr[-2000:])
+        shutil.copyfile(Path(tmp) / "amssstats.sys", out / "amssstats.sys")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", choices=FILES)
+    parser.add_argument("--package", choices=[*FILES, "amssstats"])
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--firmware-dir", type=Path)
     parser.add_argument("--out-dir", type=Path)
@@ -390,8 +402,12 @@ def main():
                         help="read-only capture containing active qcglink8280.inf/.cat/.sys")
     args = parser.parse_args()
     failed = False
-    for package in [args.package] if args.package else FILES:
+    for package in [args.package] if args.package else [*FILES, "amssstats"]:
       try:
+        if package == "amssstats":
+            build_amssstats(args.out_dir)
+            print("amssstats: built from repo source (no reference to verify)")
+            continue
         result = build(package, args.firmware_dir, args.out_dir)
         if args.verify_against:
             if package == "qcglink7280":
@@ -429,7 +445,7 @@ def main():
                 print("qcpdsr: PASS (SYS, INF, config)")
             elif package in ("qcsubsys7280", "qcipcrouter7280", "qcwlan7180"):
                 infs = {
-                    "qcsubsys7280": ("qcsubsys7280-garnet.4408.inf.bak", "qcsubsys7280-garnet.inf"),
+                    "qcsubsys7280": ("qcsubsys7280-garnet.inf", "qcsubsys7280-garnet.inf"),
                     "qcipcrouter7280": ("qcipcrouter7280-garnet.inf", "qcipcrouter7280-garnet.inf"),
                     "qcwlan7180": ("qcwlan7180-garnet.inf", "qcwlan7180-garnet.inf"),
                 }
