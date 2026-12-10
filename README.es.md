@@ -34,6 +34,6 @@ fastboot boot /path/to/new-checkout/Mu-garnet.img
 
 Conecta el USB de Windows antes de arrancar y repite `fastboot boot` tras cada
 reinicio. Instala los controladores propios según la guía. Consulta la
-[kit Qualcomm](docs/DRIVER_KIT.md) (experimental, aún no instalable); no se distribuyen binarios Qualcomm.
+[kit Qualcomm](docs/DRIVER_KIT.md) (instalación desde cero aún sin probar de principio a fin); no se distribuyen binarios Qualcomm.
 Consulta el [README en inglés](README.md) para detalles y créditos.
 Consulta también la sección de [preparación del USB de Windows](docs/REPLICATION_GUIDE.md#windows-usb).

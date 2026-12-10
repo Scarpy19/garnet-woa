@@ -1,5 +1,7 @@
 # G7 GLINK replacement — static review, 2026-12-07
 
+> Historical pre-test review. Current package and status: [WIN_BATTERY.md](../../docs/informes/WIN_BATTERY.md) §7; install: [driver kit](../../docs/DRIVER_KIT.md). Install/bootfix notes below are superseded.
+
 **Verdict: GO for one controlled GLINK-only compatibility experiment; NOT proof of battery preservation or WPSS negotiation.**
 No binary patch needed. Keep G66, client24-patched IPCC and existing ADSP-only SMP2P profile.
 No device accessed; only files in this directory written. OBSERVED below = binary/file evidence.

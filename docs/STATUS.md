@@ -16,7 +16,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands, full
 
 ## Working result (OBSERVED, G57; reconfirmed G59)
 
-ADSP in UEFI; qcipcc oem15 (`0x0ED10000`), qcrpen oem13, qcGLINK oem14, QcPmicGlink8280 oem10, qcbattminiclass8280 oem16 → five devices OK; `Win32_Battery` `N16_5100mah`, 88 %, AC, DesignVoltage 4285; no interrupt storm. Owners: `WIN_BATTERY.md`, `ADSP_LOAD_PLAN.md`.
+ADSP in UEFI; qcipcc oem15 (`0x0ED10000`), qcrpen oem13, qcGLINK oem14 (since replaced, `WIN_BATTERY.md` §7), QcPmicGlink8280 oem10, qcbattminiclass8280 oem16 → five devices OK; `Win32_Battery` `N16_5100mah`, 88 %, AC, DesignVoltage 4285; no interrupt storm. Owners: `WIN_BATTERY.md`, `ADSP_LOAD_PLAN.md`.
 
 ## BT (DONE; owner `BT_HW_FACTS.md`; evidence in recipe log)
 

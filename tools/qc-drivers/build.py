@@ -135,6 +135,13 @@ def build(package, firmware_dir=None, out_root=None):
                         "--output-dir", str(out)], check=True)
         checked(dst, SOURCES["qcglink8280"]["g7_patched_sha256"])
         transform_inf(inf, out / "qcglink7280.inf", RECIPES[package])
+        rollback = out / "rollback-8280"
+        rollback.mkdir(mode=0o700, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=HERE / "cache") as tmp:
+            subprocess.run(["cabextract", "-q", "-d", tmp, str(archive("qcglink8280"))], check=True)
+            for name, sha in SOURCES["qcglink8280"]["files"].items():
+                checked(Path(tmp) / name, sha)
+                shutil.copyfile(Path(tmp) / name, rollback / name)
         return dst
     wlan_mac = configured_mac("GARNET_WLAN_MAC") if package == "qcwlan7180" else None
     bt_mac = configured_mac("GARNET_BT_MAC") if package == "qcbt7180" else None

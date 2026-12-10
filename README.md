@@ -50,8 +50,9 @@ Connect the Windows USB through the hub before booting. After each Windows
 restart, repeat `fastboot boot`. Install the project's own drivers following
 their instructions, including [miniPEP](drivers/minipep/INSTALL.md) and
 [touch](drivers/ft3683touch/INSTALL.md). Test-signing and additional setup are
-required. The [Qualcomm driver kit](docs/DRIVER_KIT.md) is experimental (GLINK
-packaging pending; not yet deployable); no Qualcomm binaries are distributed.
+required. The [Qualcomm driver kit](docs/DRIVER_KIT.md) builds the Qualcomm
+drivers from pinned sources (fresh install not yet tested end-to-end); no
+Qualcomm binaries are distributed.
 Wi-Fi, Bluetooth and battery require additional Qualcomm drivers and
 configuration; see the [replication guide](docs/REPLICATION_GUIDE.md).
 

@@ -1,27 +1,15 @@
 # Qualcomm driver kit
 
-The experimental kit stages drivers from pinned upstream sources and applies declarative INF edits. It does not ship Qualcomm binaries or firmware. **Do not deploy:** the active GLINK replacement and its recovery are not implemented by the installer; other package installation and rollback are not fully validated.
+The kit stages drivers from pinned upstream sources and applies declarative INF edits. It does not ship Qualcomm binaries or firmware. See [verification status](#verification-status).
 
 ## Requirements
 
 - Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads.
 - Windows: Windows 11 ARM64, elevated 64-bit PowerShell, test-signing enabled, and a certificate you control. Keep the private key private. The installer signs staged SYS/catalog files with your certificate.
 
-Create and trust a local test certificate in elevated PowerShell (use your own name):
-
-```powershell
-$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Garnet Local Test' -CertStoreLocation Cert:\LocalMachine\My
-Export-Certificate -Cert $cert -FilePath "$env:TEMP\garnet-test.cer"
-Import-Certificate -FilePath "$env:TEMP\garnet-test.cer" -CertStoreLocation Cert:\LocalMachine\Root
-Import-Certificate -FilePath "$env:TEMP\garnet-test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
-$cert.Thumbprint
-```
-
-Enable test-signing separately, then reboot:
-
-```powershell
-bcdedit /set testsigning on
-```
+Create and trust your test certificate and enable test-signing using the
+[miniPEP signing setup](../drivers/minipep/INSTALL.md). The kit accepts the
+certificate thumbprint (`$cert.Thumbprint`) or a PFX.
 
 ## Build and install
 
@@ -40,19 +28,22 @@ bcdedit /set testsigning on
    ```
 
    Output is grouped under package directories. `--package NAME` builds one package; run `--help` for names and verification options.
-4. Installation is blocked for the default package set until GLINK recovery and deployment are implemented and tested. The following commands are retained as a future preview, not deployment instructions. In elevated PowerShell:
+4. Copy the output directory and `tools/win/install-drivers.ps1` to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available. In elevated PowerShell, preview, install, then reboot:
 
    ```powershell
    .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT -WhatIf
+   .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT
    ```
 
-   The installer requires exactly one of `-CertThumbprint` or `-PfxPath`; its rollback is incomplete for PnP packages and must not be relied on.
+   Pass exactly one of `-CertThumbprint` (LocalMachine\My) or `-PfxPath`. `-Package NAME` limits the run.
 
-## Active GLINK caveat
+## GLINK
 
-OBSERVED: oem14 binds the original Microsoft-signed 8280 INF/CAT, but its service ImagePath SYS is **mutex-patched G7**, not the original 8280 SYS. The kit stages both the intact 8280 CAB files and unsigned patched G7 separately. The CAT does **not** authenticate the G7 replacement. Do not sign or alter the original 8280 INF/CAT/SYS, and do not install the intact CAB as a substitute for the active configuration.
+`qcglink7280` is the mutex-patched G7 SYS with an edited INF carrying the registry profile and WPSS SMP2P tuple ([battery setup](informes/WIN_BATTERY.md), [WPSS SMP2P](informes/WIFI_SMP2P_PROBE.md)). The installer force-binds it to `ACPI\QCOM0684`, because a Microsoft-signed `qcglink8280` would otherwise outrank it, and deletes the previously bound package only after confirming the new binding. Do not run `Set-GarnetGlinkStage1.ps1` afterwards: it resets the SMP2P count to one.
 
-Reproduction also needs the Garnet GLINK registry profile, WPSS SMP2P tuple, `GarnetGlinkBootFix` startup task, and the separate `GarnetGlink7280Rescue` rollback task with its verified original G8 backup. See [battery setup](informes/WIN_BATTERY.md), [WPSS SMP2P](informes/WIFI_SMP2P_PROBE.md), and `tools/win/install_qcglink7280_boot.ps1`. The latter is a maintainer-specific historical script, not a generic installer. Do not run `Set-GarnetGlinkStage1.ps1` unchanged on the active configuration: it resets the SMP2P count to one. Task installation and rollback are not yet integrated or validated.
+## Rollback
+
+`-Rollback` is partial: it restores the `qcipcc` / `qcpmic` boot SYS files and, if one was saved, force-binds the previous GLINK package. It does not remove other PnP packages. Untested on-device.
 
 ## Manual source downloads
 
@@ -79,4 +70,8 @@ The required WLAN extension/BDF and subsystem WPSS resource CABs are also listed
 - MAC validation error: use a six-byte unicast MAC, or leave the variable blank.
 - Signing/install errors: verify test-signing, certificate trust/private-key access, elevation, and ARM64 Windows. `-WhatIf` previews actions but cannot validate signatures or device behavior.
 
-Status: IPC router reference confirmed against the active device. Active GLINK INF/CAT match the CAB, but the captured active signed SYS was not retained locally; full active-SYS content verification remains pending. File comparison is not operational validation.
+## Verification status
+
+- OBSERVED: kit outputs match the maintainer's reference files (GLINK: signed active SYS equals the generated one excluding signature/checksum; registry DWORDs match). The optional WLAN MAC file is not covered.
+- OBSERVED (2026-12-10): the GLINK package works on-device over two boots (battery, Wi-Fi, Bluetooth, `qcipcc`; no bugchecks). It was installed with the same force-bind method, not through `install-drivers.ps1`.
+- UNKNOWN: a full fresh install through `install-drivers.ps1` has not been run end-to-end; nor has its rollback.

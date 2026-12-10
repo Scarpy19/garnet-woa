@@ -28,7 +28,7 @@ Windows side, installed from the **running** Windows over SSH:
 |---|---|---|---|---|
 | 1 | `QCOM06C2` / `qcipcc8280.inf` (**oem15**, ver 1.0.4195.6501) | `qcipcc` (Boot) | original `bce9d92d`, patched+signed `c7227650` | IPCC transport; **must be the patched binary** |
 | 2 | `QCOM06E1` / `qcrpen.inf` (**oem13**) | `QCRPEN` | `eb8daa7d` | reset/power/error notifier |
-| 3 | `QCOM0684` / `qcglink8280.inf` (**oem14**) | `qcGLINK` | `6a52408f` | GLINK/SMEM transport |
+| 3 | `QCOM0684` / `qcglink7280.inf` (**oem6**; see §7) | `qcGLINK` | `42d59dc4` (signed) | GLINK/SMEM transport |
 | 4 | `QCOM068E` / `QcPmicGlink8280.inf` (**oem10**) | `qcpmicglink` | `b6ca4a48` | `PMIC_RTR_ADSP_APPS@lpass` channel |
 | 5 | `QCOM062A` (device `BAT0`) / `qcbattminiclass8280.inf` (**oem16**) | `qcbattminiclass` | `11c651ea` | Battery class miniclass |
 
@@ -175,7 +175,7 @@ qcsubsys/qcpil as recovery (restarts ADSP). No offline DISM, no restore points.
 
 ## 7. Open items
 
-- **GLINK boot-order race (mitigated):**
+- **GLINK boot-order race (workaround retired):**
   - OBSERVED (static): qcipcc creates `\Device\IPCC` in EvtDeviceAdd
     `0x1400015c8` (AssignName `0x140001768`); qcGLINK EvtDeviceAdd `0x14003a5c0`
     → `0x14000ff48` opens it by name (`WdfIoTargetOpen` `0x14001011c`), no retry
@@ -187,12 +187,14 @@ qcsubsys/qcpil as recovery (restarts ADSP). No offline DISM, no restore points.
     3/3 later clean boots (15:57:45, 16:01:03, 16:04:04) OK without action.
   - INFERRED: risk only on the first boot after qcipcc (re)install. `_DEP` does
     not order AddDevice; donors (X13s, SP12, devkit, X1E) use the same `_DEP`.
-  - Fix: startup task `tools/win/Set-GarnetGlinkBootFix.ps1 -Install`
-    (`45275710…`; SYSTEM AtStartup; restarts only `ACPI\QCOM0684\0` if
-    problem≠0, ≤2 tries; log `C:\tools\garnet-glink-bootfix.log`) + install rule:
-    after installing/changing qcipcc reboot once more or run
-    `pnputil /restart-device "ACPI\QCOM0684\0"`. UNKNOWN: task never yet
-    exercised on a failing boot. Not chosen: ACPI reparent, binary patch.
+  - Former workaround `GarnetGlinkBootFix` startup task: RETIRED 2026-12-10.
+    If QCOM0684 shows code 31 after (re)installing qcipcc, reboot once more or
+    run `pnputil /restart-device "ACPI\QCOM0684\0"`.
+- **GLINK package (current, OBSERVED 2026-12-10):** kit `qcglink7280`
+  (mutex-patched G7, DriverVer 1.0.4195.6501, signed SYS `42D59DC4…`) is a
+  normal PnP package (oem6); oem14 (8280 INF + swapped SYS) deleted, rescue task
+  removed. Boot 1: QCOM0684 bound to oem6. Boot 2, bootfix disabled: battery,
+  Wi-Fi, BT, qcipcc OK, no bugchecks. Install: [driver kit](../DRIVER_KIT.md).
 - Clean recipe G59 `27f02bc5…` DONE (G57 minus DIAG; 3 boots + 10.9-min standby,
   chain OK, ADSP charging through standby). Longer soak optional; publish pending user OK.
 - VBUS/OTG source option B parked after G53/G55.
