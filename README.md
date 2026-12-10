@@ -20,11 +20,13 @@ the project's test-signed drivers, reducing system security.
 
 | Works | Doesn't work (yet) |
 |---|---|
-| Desktop, 8 cores, sleep/restart/shutdown | GPU acceleration (in progress) |
-| Touch, power and volume buttons | Internal speakers (Bluetooth audio works) |
+| Desktop, sleep/restart/shutdown | GPU acceleration (in progress) |
+| 8 cores at fixed clocks (big cores 1.9 GHz) | CPU frequency scaling (Android reaches 2.4 GHz) |
+| Touch, 10 points at once | Touch with screen off (tap to wake) |
+| Power and volume buttons | Internal speakers (Bluetooth audio works) |
 | Battery and charging | Brightness control, 120 Hz |
 | Bluetooth (incl. PAN) | Cameras, sensors, modem |
-| Wi-Fi | USB 3 and video out (port is USB 2.0) |
+| Wi-Fi 2.4 and 5 GHz | Internal storage (UFS): no Windows driver; UEFI only reads firmware |
 | USB 2.0 (hub, storage, input) | Booting without a PC (`fastboot boot` each time) |
 
 Hardware support is not guaranteed on another installation; an image alone does
