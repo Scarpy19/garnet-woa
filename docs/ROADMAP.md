@@ -2,20 +2,20 @@
 
 - Update only when the user asks. Never on your own.
 - Table content in Spanish, plain words; these rules stay English, terse.
-- Sources, in order: `docs/STATUS.md`, tail of `the per-boot image history`, topic owner doc. Evidence only; unknown = `—`. Never invent boots or times. Never ✅ from "driver loaded" or "image built".
+- Sources, in order: `docs/STATUS.md`, tail of `patches/recipe-20261126/README.md` (private per-boot log), topic owner doc. Evidence only; unknown = `—`. Never invent boots or times. Never ✅ from "driver loaded" or "image built".
 - Keep sections and columns. Bump `Actualizado`.
 - `Principal`: roadmap blocks. `Aparcado`: working solution exists, better one not pursued. `Sin investigar`: no working solution. `Descartado`: below tables, bullets, one-line reason.
 - Parked list excludes security-forbidden items (see `AGENTS.md`).
 - Only the user discards or removes items. Unsure about an item → ask.
 - Never re-propose anything under `Descartado`.
 - Finished item → move to `Principal` as ✅.
-- Private project: no names, emails, serials.
+- Public repo: no names, emails, serials, MACs, IPs.
 
 ---
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-09 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-10 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -30,10 +30,12 @@ Actualizado: 2026-12-09 · Detalle técnico: `docs/STATUS.md`
 | Botones volumen y encendido | 7 | G44–G48 | días | ✅ Los tres (pin `0xC1` + parche `qcpmic7280`) | — | — |
 | Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
-| Wi-Fi nativo | 7 | G66–G80 | — | ✅ Hecho en G80 (`qcwlan` .4406): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario) | Vigilar tiempo de conexión | Medio / alta |
+| Wi-Fi nativo | 7 | G66–G80 | — | ✅ Hecho en G80 (`qcwlan` .4406): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
 | GPU acelerada | 7 | — | semanas–meses | ⏳ Siguiente; estudio estático hecho | Todo | Muy alto / muy baja |
-| Documentar y cerrar | 8 | 0 | ~1 h | ⏳ Pendiente | Guía e índice | Bajo / alta |
-| Publicación | 9 | 0 | 2–3 h | ⏳ Lo último, con tu OK | Commits, README, PR | Bajo / alta |
+| Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
+| Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
+| Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | — | Bajo / alta |
+| Simplificar drivers | — | G82 | — | ⏳ GLINK ✅ paquete normal sin tareas (2 arranques). En curso: Wi-Fi (3 valores al INF), MAC desde el instalador, AMSSStats propio mínimo | Después: qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 
 ## Aparcado: ya hay algo que funciona
 
@@ -51,15 +53,14 @@ Actualizado: 2026-12-09 · Detalle técnico: `docs/STATUS.md`
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
 | Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
 | Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
-| Carrera GLINK (batería) | Tarea de inicio de respaldo | Parchear qcGLINK para que reintente | Medio | Prioridad muy baja: 1 fallo, 25 arranques OK después |
-| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor |
+| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor. Primero pasan al INF (simplificación en curso) |
 | Recuperación del firmware Wi-Fi | Si el WPSS se cae, sin Wi-Fi hasta reiniciar | Reinicio automático del subsistema (SSR) | Alto | Prioridad baja; sin fallos vistos; riesgo de watchdog al probar |
 | Dominio regulatorio Wi-Fi | Canales y potencia por defecto del firmware | Datos regulatorios de Xiaomi (`regdb_xiaomi.bin`, país ES) | Medio | Sin comprobar qué aplica hoy |
 | Calibración del cristal Wi-Fi (DPP) | Calibración por defecto del firmware | Calibración de fábrica como en Android | Medio-alto | Prioridad baja; ganancia sin demostrar |
 | Consumo en reposo con Wi-Fi | Suspensión OK, consumo sin medir | Medir gasto y ajustar ahorro de energía | Bajo-medio | `powercfg /sleepstudy` |
 | Rendimiento Wi-Fi | ~124 Mbps descarga, enlace 866 Mbps | Medir con iperf y subir si se puede | Bajo | Límite puede ser conexión, disco USB o CPU |
 | Aviso de versión de firmware Wi-Fi | Evento 5006 en cada arranque, saltado con `enableFwVerValidation=0` | Entender el aviso o usar par driver/firmware coherente | Medio | Sin efecto visible |
-| Lentitud y apagados lentos | Sin síntomas con Defender desactivado | Confirmar la causa | — | Aplazado; causa probable: Defender |
+| Puente SSH por ESP32 | Tarea desactivada (2026-12-10) | Reactivar solo en emergencia | Bajo | Comando en `docs/informes/ESP32C3_SSH_TUNNEL.md` |
 
 ## Sin investigar
 
