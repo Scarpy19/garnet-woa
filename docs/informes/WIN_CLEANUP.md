@@ -6,7 +6,7 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 
 ## Applied 2026-12-09 (OBSERVED; owner of cleanup facts)
 
-- Scripts: one-off 2026-12-08 cleanup (removed) + `tools/win/cleanup_20261209_final.ps1`. Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.
+- Scripts: one-off 2026-12-08 cleanup (removed) + one-off 2026-12-09 final cleanup script (removed 2026-12-10). Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.
 - Deleted 19 unbound packages: oem0, 6, 7, 9, 12, 17, 21, 22, 24, 26–32, 35, 37 (.4404), 38 (.4405). Then oem36 qctftp + oem39 qcpil, with services `QcTftpKmdf` / `qcPILC` deleted. 184 phantom devices removed. 21 packages remain.
 - Deleted all ETL/CSV/XML in `C:\garnet` and `C:\drivers` (copies retained in `collect/`). Deleted obsolete `C:\drivers` items: diag/stage dirs, old scripts, smem/smp2p dumps, old `qcwlan7180-garnet` source. Kept `espbridge` (task `GarnetEspSshBridge`), `qcglink7280` (task `GarnetGlink7280Rescue`), `garnet-wpss` (`PDDumpPath`), active package sources + install scripts.
 - Deleted `C:\Windows\System32\drivers\macaddress.txt`; driver reads `ServiceState\qcwlan\Data`. Next boot confirms MAC source (owner `MAC_AUTOSOURCE.md`).
