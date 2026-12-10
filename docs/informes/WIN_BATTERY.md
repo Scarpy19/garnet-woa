@@ -193,9 +193,10 @@ qcsubsys/qcpil as recovery (restarts ADSP). No offline DISM, no restore points.
     run `pnputil /restart-device "ACPI\QCOM0684\0"`.
 - **GLINK package (current, OBSERVED 2026-12-10):** kit `qcglink7280`
   (mutex-patched G7, DriverVer 1.0.4195.6501, signed SYS `42D59DC4…`) is a
-  normal PnP package (oem6); oem14 (8280 INF + swapped SYS) deleted, rescue task
-  removed. Boot 1: QCOM0684 bound to oem6. Boot 2, bootfix disabled: battery,
-  Wi-Fi, BT, qcipcc OK, no bugchecks. Install: [driver kit](../DRIVER_KIT.md).
+  normal PnP package (oem6); old oem14 and both Garnet GLINK tasks were removed.
+  Two G82 boots verified GLINK, battery, Wi-Fi and BT without bugchecks. Current
+  driver inventory: [`WIN_CLEANUP.md`](WIN_CLEANUP.md); evidence: per-boot log
+  entries 202–203. Install: [driver kit](../DRIVER_KIT.md).
 - Clean recipe G59 `27f02bc5…` DONE (G57 minus DIAG; 3 boots + 10.9-min standby,
   chain OK, ADSP charging through standby). Longer soak optional; publish pending user OK.
 - VBUS/OTG source option B parked after G53/G55.

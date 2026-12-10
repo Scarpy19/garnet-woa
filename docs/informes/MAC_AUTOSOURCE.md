@@ -1,8 +1,9 @@
 # Wi-Fi MAC / BDADDR autosource (2026-12-08; no values; private data in `collect/2026-12-08-macs/`)
 
-## Status (2026-12-08)
+## Status (2026-12-10)
 - BT BDADDR: DONE (NVM tag 2 = Android `bt.mac`; `BT_HW_FACTS.md`). Untouched by the Wi-Fi run below.
 - Wi-Fi MAC: DONE on G79. Real Android value collected (`collect/2026-12-08-macs/`, private), written to `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt`; after reboot adapter MAC = real (masked `<GARNET_WLAN_MAC>`, hash match, `PermanentAddress` too). File 17 B, mtime 21:29:16 pre-boot (not regenerated). Legacy `drivers\macaddress.txt` was also real until 2026-12-09 cleanup deletion (`WIN_CLEANUP.md`); earlier boot with only that file was generic. BT BDADDR unchanged real (masked `<GARNET_BT_MAC>`).
+- **OBSERVED G82 (2026-12-10):** kit installer wrote `ServiceState\qcwlan\Data\macaddress.txt`; file content matches adapter MAC and `GARNET_WLAN_MAC` (value not recorded). Evidence: per-boot log entry 205. Installer behavior and current cleanup state: [`WIN_CLEANUP.md`](WIN_CLEANUP.md).
 - `NetworkAddress` (adapter class key): IGNORED. G78 after child restart kept generic (log 137); G79 fresh boot kept generic with it set (log 138).
 - `drivers\macaddress.txt` (colon, 17 B): WRITTEN on G79 with the real MAC via the former manual MAC script (read-back 17 B, 5 colons, no CR/LF, unicast/globally-administered). Earlier tests were INCONCLUSIVE (slow boots, WLAN up only after ~120 s; log 139–143). File absent before; BT NVM not touched (no `.garnet-orig` created).
 - Scripts: `tools/pc/provision_macs.py --from-android` extracts; the [driver kit](../DRIVER_KIT.md) applies (below).
