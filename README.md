@@ -1,5 +1,3 @@
-English | [Español](README.es.md)
-
 # Garnet Windows on ARM
 
 Experimental Windows 11 23H2 ARM64 port for the Xiaomi Redmi Note 13 Pro 5G
