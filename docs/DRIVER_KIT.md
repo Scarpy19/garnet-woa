@@ -41,21 +41,24 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
 
 These two outputs are only the patched SYS: the installer signs it and overwrites the file of the already installed service. If a service is missing, the installer warns and skips it. Install the stock `qcpmic7280` package from its CAB first; for qcipcc follow [the patch notes](../drivers/qcipcc-patch/README.md) (never start the unpatched qcipcc). Then rerun with `-Package`.
 
-## Packages the kit does not cover
+## Unmodified packages
 
-Install these yourself from the running Windows, from the CAB as published (unmodified, no re-signing). Paths are relative to `https://raw.githubusercontent.com/WOA-Project/Qualcomm-Reference-Drivers/ad6e472836d40d6ba81855e57bbd3c7c0522735f/`. Extract with `expand` or `cabextract`, then `pnputil /add-driver <inf> /install`.
+The kit also fetches these and the installer adds them as published (Microsoft-signed, no re-signing), in dependency order. Sources and evidence: [provenance](informes/QC_DRIVER_PROVENANCE.md#unmodified-packages-stock-in-sourcesjson). A fresh install of them through the script is untested.
 
-| Use | Package | CAB | `.sys` SHA-256 prefix |
-|---|---|---|---|
-| Battery | qcrpen | `8280_QRD/200.0.68.0/qcrpen.cab` | `eb8daa7d` |
-| Battery | QcPmicGlink8280 | `8280_QRD/200.0.68.0/QcPmicGlink8280.cab` | `b6ca4a48` |
-| Battery | qcbattminiclass8280 | `8280_QRD/200.0.68.0/qcbattminiclass8280.cab` | `11c651ea` |
-| GPIO | qcgpio7280 | `7280_WINDOWS_CLS/200.0.15.0/qcgpio7280.cab` | — |
-| PMIC GPIO (buttons) | qcpmicgpio7280 | `7280_WINDOWS_CLS/200.0.15.0/qcpmicgpio7280.cab` | — |
+| Use | Package |
+|---|---|
+| GPIO | `qcgpio7280` |
+| SPMI | `qcspmi8380` |
+| PMIC GPIO (buttons) | `qcpmicgpio7280` |
+| GPI DMA | `qcgpi7280` |
+| SPI (touch) | `qcspi8380` |
+| UART (Bluetooth) | `qcuart7180` |
+| Battery: reset/PDR | `qcrpen` |
+| Battery: PMIC GLINK | `qcpmicglink8280` |
+| Battery: miniclass | `qcbattminiclass8280` |
+| Bluetooth registry | `qcbtaddvscregistry7180` |
 
-Battery install order (qcipcc, qcrpen, GLINK, PMIC GLINK, miniclass) and checks: [battery setup](informes/WIN_BATTERY.md). Do not install the `qcsubsys8280` / ADSP packages.
-
-**Not documented:** the exact source packages for the other bus drivers named in the [replication guide](REPLICATION_GUIDE.md#5-peripherals) (SPMI, GPI, SPI `qcspi8380`, UART). The pinned repository has candidates, but which ones the working installation uses is not recorded here, and a fresh install of them is untested.
+SPI also needs the own [miniPEP driver](../drivers/minipep/INSTALL.md); it and the touch driver are built from `drivers/`, outside this kit. Battery checks: [battery setup](informes/WIN_BATTERY.md). Do not install the `qcsubsys8280` / ADSP packages.
 
 ## Wi-Fi extras
 

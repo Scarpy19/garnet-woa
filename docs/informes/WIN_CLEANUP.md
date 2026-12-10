@@ -21,6 +21,7 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 - No per-boot log entry for the 2026-12-10 oem40 removal: driver-store-only change, no boot image or binding change; evidence above and in `collect/2026-12-10-qcwlan-oem40/`.
 - `GarnetAmssStats`: own minimal stub, SYS SHA-256 `F6D76DCA…`, Running.
 - qcipcc and qcpmic remain patched/non-normal packages; simplifying them is pending.
+- Unmodified Qualcomm packages in this set and their sources: [provenance](QC_DRIVER_PROVENANCE.md#unmodified-packages-stock-in-sourcesjson).
 
 Fresh end-to-end driver-kit installation: **UNTESTED**. See [driver kit](../DRIVER_KIT.md); per-boot evidence is authoritative for the installed G82 state.
 

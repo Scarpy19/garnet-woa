@@ -7,7 +7,11 @@ param(
     [string[]]$Package
 )
 $ErrorActionPreference = 'Stop'
-$packages = @('qcsubsys7280','qcpdsr','qcipcc','qcipcrouter7280','qcglink7280','qcpmic','amssstats','qcwlan7180','qcbt7180')
+# Unmodified Microsoft-signed packages: installed as published, never re-signed.
+$stock = @('qcgpio7280','qcspmi8380','qcpmicgpio7280','qcgpi7280','qcspi8380','qcuart7180','qcrpen','qcpmicglink8280','qcbattminiclass8280','qcbtaddvscregistry7180')
+$packages = @('qcgpio7280','qcspmi8380','qcpmicgpio7280','qcgpi7280','qcspi8380','qcuart7180',
+    'qcsubsys7280','qcpdsr','qcipcc','qcipcrouter7280','qcrpen','qcglink7280','qcpmicglink8280','qcbattminiclass8280',
+    'qcpmic','amssstats','qcwlan7180','qcbtaddvscregistry7180','qcbt7180')
 $services = @{ qcpmic='qcpmic'; qcipcc='qcipcc' }
 $backupRoot = 'C:\drivers\garnet-driver-backup'
 
@@ -113,6 +117,14 @@ foreach ($name in $packages) {
     if ($name -eq 'amssstats') {
         if ($PSCmdlet.ShouldProcess('GarnetAmssStats', 'Install driver')) {
             & $amssScript -Sys (Join-Path $source 'amssstats.sys') -Certificate $cert
+        }
+        continue
+    }
+    if ($name -in $stock) {
+        $inf = @(Get-ChildItem -LiteralPath $source -Filter *.inf)
+        if ($inf.Count -ne 1) { throw "Expected one INF in $source" }
+        if ($PSCmdlet.ShouldProcess($name, 'Install unmodified package')) {
+            Invoke-PnpUtil @('/add-driver', $inf[0].FullName, '/install')
         }
         continue
     }

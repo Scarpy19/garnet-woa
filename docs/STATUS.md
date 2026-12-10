@@ -39,7 +39,7 @@ G82 is the latest verified image. Its 2026-12-09 boot and 2026-12-10 driver-kit 
 ## Next (one variable per boot; analyse each result before building)
 
 1. DONE: qcGLINK boot-order race fix (`WIN_BATTERY.md`), clean recipe G59, VBUS via ADSP, BT.
-2. DONE: v1 published (github.com/Scarpy19/garnet-woa, `f8c0db5`); driver kit published and its G82 install verified in the per-boot log. Fresh end-to-end kit install remains UNTESTED.
+2. DONE: v1 published (github.com/Scarpy19/garnet-woa, `f8c0db5`); driver kit published and its G82 install verified in the per-boot log. Fresh end-to-end kit install remains UNTESTED. Package sources: [driver provenance](informes/QC_DRIVER_PROVENANCE.md).
 3. **Next: user decision** — simplify qcipcc + qcpmic into normal packages (Knowledge todo), or continue GPU 7c (`GPU.md` §§8,10–12; G81 DIAG built/reviewed, not booted). Wi-Fi and cleanup DONE; audio PARKED.
 
 Optional performance tweaks (local, not recipe; detail `collect/offtopic/README.md`): Windows Update paused by policy (KB5032190 downloaded, not installed), Defender partly off, SysMain disabled.

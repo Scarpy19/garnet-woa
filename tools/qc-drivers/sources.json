@@ -1,5 +1,5 @@
 {
-  "_status": "INCOMPLETE: provenance inventory only; not a build recipe",
+  "_status": "pinned sources; entries with stock=true are installed unmodified",
   "_revision": "ad6e472836d40d6ba81855e57bbd3c7c0522735f",
   "_base_url": "https://raw.githubusercontent.com/WOA-Project/Qualcomm-Reference-Drivers/ad6e472836d40d6ba81855e57bbd3c7c0522735f/",
   "qcpmic": {
@@ -62,5 +62,65 @@
     "cab": "7180_CLS/200.0.32.0/qcbtfmuart7180.cab",
     "sha256": "26e6958f0ae9863f55ac5a27f39a96931473e983dbd0e27ffe661f7bbe3fb886",
     "files": {"qcbtfmuart7180.inf": "66b031e4dcc051fccf83903f4a928831568eb78560f6232ffef79cfe16133298", "qcbtfmuart7180.sys": "2610f59eaff1cbe62d173d8099163d4429a62baaa31dfde645f867ec13e63a5f", "crbtfw32.tlv": "002e985837a54430ad7d1d7023f8a86c69b4ea7f4f5a27e0ff156e33bbffd0af"}
+  },
+  "qcgpio7280": {
+    "stock": true,
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcgpio7280.cab",
+    "sha256": "17c56eaded1cd0529fd2b8769142f1632bf804a0963a4e5069dc3ac2b0c8db72",
+    "files": {"qcgpio.cat": "32d6d3b3cbe6b21320661367044582b449ad45d60a9bcc2962febbb0a2c74396", "qcgpio.sys": "7d0b8236aa45c4fe3dac6298ffcfb443a7121993852330d1b85963eb36b3c795", "qcgpio7280.inf": "8e560a08d790882883f3f1fd979fe07c5ba031a9abd5f5d60ee35f62bf6d8ded"}
+  },
+  "qcspmi8380": {
+    "stock": true,
+    "cab": "8380_CRD/200.0.57.0/qcspmi8380.cab",
+    "sha256": "b779a128a8a5f521fb8dd20afcecf31c66e865a77542f824bd0806b2c9cfd1cc",
+    "files": {"qcspmi8380.cat": "af9d8f097f2d7907cc21172356174fe3c21687f731b2a8cbb3ae18d348f2c416", "qcspmi8380.inf": "c27e06f42c1814601ba3d6bdb8d10982309f1a3a10f3b5acd46871d2b2d06fc5", "qcspmi8380.sys": "f9bf1ba72e7e1fd295d6ce40375f2b7d368ef29b6babaa9885ba280021aae4aa"}
+  },
+  "qcpmicgpio7280": {
+    "stock": true,
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcpmicgpio7280.cab",
+    "sha256": "d3acbbefad44c9ea0a1504dde4749be91f1e993d9dffb11ec407a845aeeb9d61",
+    "files": {"qcpmicgpio7280.cat": "f61e979286d0b624d4cf476b41988586360f8a0afbcf8311da537e32ea635a11", "qcpmicgpio7280.inf": "419adccb9ebf7619b6350a2c981a2c2eb9bc2c079da83df404fd49a13afc6344", "qcpmicgpio7280.sys": "31f485e9cf24575d4792c9b785b06073c51be11c6148bae589af056cb0f310e0"}
+  },
+  "qcgpi7280": {
+    "stock": true,
+    "cab": "7280_WINDOWS_CLS/200.0.15.0/qcgpi7280.cab",
+    "sha256": "becf05b18cde0f15007530ffe754867a3c02ff7051efc683c35ef3ac6101a8ae",
+    "files": {"qcgpi7280.cat": "48b467721a244023a787a72042584c92ec8565c0f31dd95b4340bbb1ea273cdb", "qcgpi7280.inf": "616251f62999406714ab12566fb43a847cf3ba47652875222bebe27ac4366bed", "qcgpi7280.sys": "d6c1e8ca66d6073fefef711843cc5e79c9e08a0ad0978b9823547488e550e266"}
+  },
+  "qcspi8380": {
+    "stock": true,
+    "cab": "8380PA_CRD/200.0.33.0/qcspi8380.cab",
+    "sha256": "9d6f68108e6b067e50df697282a6510d76c2d98568730ec259a407b761815235",
+    "files": {"BSRC_QSPI.bin": "b06b6f0a26652f1187bc12e347c53e8a51ef25c47b82cd403c9b73f64e48d11a", "BSRC_SPI.bin": "4ce2d0fba6560f544198bfb5de4c3c33ae9d8527a66e5468379a161524926443", "qcspi8380.cat": "7cbf99f73e43fdc0ea998666c3cece28daf30724d02246e13b969455c6d4f247", "qcspi8380.inf": "322ad654772c8dc9174ccb9b5b3982a127b61584161b4a71875bfc078e4f4746", "qcspi8380.sys": "a369438cd5d37689cad7c7c6e8d38ae64e5176b3cef5fd5ce1b5dc262a86fbaa"}
+  },
+  "qcuart7180": {
+    "stock": true,
+    "cab": "7180_CLS/200.0.32.0/qcuart7180.cab",
+    "sha256": "1d16314fe5bd89efec17ada5985c029e7b0fe2b039170b907247932bcc37959e",
+    "files": {"qcuart7180.cat": "32016793efc43f5bbdca247db150f77c2523f1e56066a2d2cddf0bc0b89d2042", "qcuart7180.inf": "380b5bff5435ad25247b9b0d20b06e77231b9e2caef7b271562b231a6beb8415", "qcuart7180.sys": "1036234402ef1641ab72540c1143dc0fba41c04e2eff1d9e78ba696cf6af39f5"}
+  },
+  "qcrpen": {
+    "stock": true,
+    "cab": "8280_QRD/200.0.68.0/qcrpen.cab",
+    "sha256": "564358f9e64137bf18a4960bd09b93b6a2ea952296f0beb136f3ce714636a23c",
+    "files": {"qcrpen.cat": "e770ab0942c5eee5073920a368df91a66304e0048e9d745d9c25c543deed895c", "qcrpen.inf": "676fbc9a6033ba0306478b50646b4f9e4e9277422fa81a96168a6c1b53d7b9f1", "qcrpen.sys": "eb8daa7d172ebfdbe6831e636ef1d6ffbb517587dd95962795acbab5d07f7e28"}
+  },
+  "qcpmicglink8280": {
+    "stock": true,
+    "cab": "8280_QRD/200.0.68.0/QcPmicGlink8280.cab",
+    "sha256": "b6d456ae0ba40b6c456fff98b1b79c39bd7e75237d706e524fbdda7ebc086908",
+    "files": {"QcPmicGlink8280.inf": "bfcf5cde1b4d64500ec98f946f7eaa7bb48fb1c80df90d6ab5b7ae940d3fffa1", "qcpmicglink8280.cat": "328d119adcb3d927ef9f68f63f75d909b7e6675d76cc34a67ff267f09d01df77", "qcpmicglink8280.sys": "b6ca4a486a8752fb5c4ac8c8a145e89e8ae6c02323fcfe3619defd7f46af0aa2"}
+  },
+  "qcbattminiclass8280": {
+    "stock": true,
+    "cab": "8280_QRD/200.0.68.0/qcbattminiclass8280.cab",
+    "sha256": "37ddd0cf4bd0c693d64fde925c0e0fc9e79e0aba868ae2198bf4c39845ff72f9",
+    "files": {"qcbattminiclass8280.cat": "fb9a018a02786800cbfe5b4bcf061ae79c97f35cb596c25d6f3c1d9b922f6e2d", "qcbattminiclass8280.inf": "d43d4ef6a795bbfd9b85f974bd0b7ac3765f513445c93ee70079b2110061aea6", "qcbattminiclass8280.sys": "11c651ea0fbc431d044984287744c857a96440a2fb375bc36b657dbbc766b366"}
+  },
+  "qcbtaddvscregistry7180": {
+    "stock": true,
+    "cab": "7180_CLS/200.0.32.0/qcbtaddvscregistry7180.cab",
+    "sha256": "31577c786ee684ed541a3462c3bb696fbc31e410bed865b685db4e0dfb831f9d",
+    "files": {"qcbtaddvscregistry7180.cat": "8904b8551d3604e7ec2bac6e72242c2006a5ffbbf74d0a4fe41745f707c5cdec", "qcbtaddvscregistry7180.inf": "3b95a4bcb05ee99735cb1e3a410271cf0e88e8313f622eabbff8ba815d2321e8"}
   }
 }

@@ -108,6 +108,35 @@ def transform_inf(src, dst, rules):
     dst.write_text("\n".join(result) + "\n", encoding=encoding)
 
 
+# Unmodified, Microsoft-signed packages: every CAB file is copied out as published.
+STOCK = [name for name, spec in SOURCES.items() if isinstance(spec, dict) and spec.get("stock")]
+
+def build_stock(package, out_root=None):
+    out = (out_root or HERE / "out") / package
+    out.mkdir(parents=True, exist_ok=True)
+    cab = archive(package)
+    with tempfile.TemporaryDirectory(dir=HERE / "cache") as tmp:
+        subprocess.run(["cabextract", "-q", "-d", tmp, str(cab)], check=True)
+        for name, sha in SOURCES[package]["files"].items():
+            checked(Path(tmp) / name, sha)
+            shutil.copyfile(Path(tmp) / name, out / name)
+    return out
+
+def verify_stock(package, out, reference):
+    """Reference: the package files, or a SHA256SUMS list, in <reference>/<package>/."""
+    refdir = reference / package
+    listing = refdir / "SHA256SUMS"
+    if listing.is_file():
+        expected = {name: sha for sha, name in
+                    (line.split() for line in listing.read_text().splitlines() if line.strip())}
+    else:
+        expected = {path.name: digest(path) for path in refdir.glob("*") if path.is_file()}
+    if not any(name.lower().endswith(".inf") for name in expected):
+        raise ValueError(f"no reference INF in {refdir}")
+    for name, sha in expected.items():
+        checked(out / name, sha)
+    return len(expected)
+
 FILES = {
     "qcpmic": ("qcpmic7280.sys", "qcpmic-patch/qcpmic7280.sys"),
     "qcipcc": ("qcipcc8280.sys", "qcipcc-patch/out/c24/qcipcc8280.sys"),
@@ -394,7 +423,7 @@ def build_amssstats(out_root=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", choices=[*FILES, "amssstats"])
+    parser.add_argument("--package", choices=[*STOCK, *FILES, "amssstats"])
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--firmware-dir", type=Path)
     parser.add_argument("--out-dir", type=Path)
@@ -402,8 +431,16 @@ def main():
                         help="read-only capture containing active qcglink8280.inf/.cat/.sys")
     args = parser.parse_args()
     failed = False
-    for package in [args.package] if args.package else [*FILES, "amssstats"]:
+    for package in [args.package] if args.package else [*STOCK, *FILES, "amssstats"]:
       try:
+        if package in STOCK:
+            out = build_stock(package, args.out_dir)
+            if args.verify_against:
+                count = verify_stock(package, out, args.verify_against)
+                print(f"{package}: PASS ({count}/{len(SOURCES[package]['files'])} files)")
+            else:
+                print(f"{package}: staged (unmodified)")
+            continue
         if package == "amssstats":
             build_amssstats(args.out_dir)
             print("amssstats: built from repo source (no reference to verify)")
