@@ -49,7 +49,7 @@ G79 boot with `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` (real, mtime 
 Only if the real MAC is unavoidable to miss: fallback = driver generic MAC, NOT random LAA. Random LAA is dropped for Wi-Fi (no value in a fake address).
 
 ## Static binary follow-up (2026-12-08)
-- OBSERVED, `drivers/qcwlan7180-garnet/qcwlan7180.sys`, image base `0x140000000`: generic file reader RVA `0x137e08` recognizes the relative name `macaddress.txt`; if a directory handle is available it opens relative to it, otherwise substitutes `\SystemRoot\System32\drivers\macaddress.txt` (RVA `0x137e2c–0x137f60`). It queries size, allocates that size and reads the file (`0x137f98–0x13806c`). This alone does not establish when the MAC caller invokes it.
+- OBSERVED, original `qcwlan7180.sys` (pinned CAB, `tools/qc-drivers/sources.json`), image base `0x140000000`: generic file reader RVA `0x137e08` recognizes the relative name `macaddress.txt`; if a directory handle is available it opens relative to it, otherwise substitutes `\SystemRoot\System32\drivers\macaddress.txt` (RVA `0x137e2c–0x137f60`). It queries size, allocates that size and reads the file (`0x137f98–0x13806c`). This alone does not establish when the MAC caller invokes it.
 - OBSERVED: `DPP_BD_STRING` selects a separate DPP reader; all other names go to the file reader (RVA `0x1369b8–0x136a30`). `MacLocation`, `NetworkAddress`, and `MacAddress` strings exist. UNKNOWN: their configuration-key mapping, `MacAddress` value type, file enable flag, MAC parser validation, and precedence versus `NdisReadNetworkAddress`. No claim that registry or file input wins without tracing the caller.
 
 ## RE .4406 MAC path

@@ -1,6 +1,6 @@
 # Wi-Fi bring-up ordering — G79
 
-Static only. RVAs: `drivers/qcwlan7180-garnet/qcwlan7180.sys` (ARM64).
+Static only. RVAs: original `qcwlan7180.sys` (pinned CAB, `tools/qc-drivers/sources.json`) (ARM64).
 
 ```text
 UEFI                 WPSS/WLAN                    Windows qcwlan
