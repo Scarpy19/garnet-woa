@@ -1,15 +1,16 @@
 # qcpmic_swap.ps1 - replace the bound qcpmic7280.sys with the PM6450-patched, test-signed build.
 # Run elevated (admin or SYSTEM) on garnet Windows. Reboot afterwards (boot-start driver).
-# Prereq: copy drivers/qcpmic-patch/qcpmic7280.sys (unsigned, sha256 ed8e1e91...) to C:\drivers\qcpmic-patch\
+# Prereq: copy your patched qcpmic7280.sys (unsigned, sha256 ed8e1e91...) to -WorkDir.
+# Cert (LocalMachine\My): -CertThumbprint, or newest code-signing cert with -CertSubject.
 # Usage:  powershell -ExecutionPolicy Bypass -File C:\drivers\qcpmic-patch\qcpmic_swap.ps1 [-WhatIf]
 #   -WhatIf: all checks + backup to C:\drivers\qcpmic-patch; no signing, nothing written in DriverStore.
 # Recovery if Windows does not boot: tools/pc/recover_qcpmic.sh (offline, one-time exception).
-param([switch]$WhatIf, [string]$WorkDir = 'C:\drivers\qcpmic-patch')
+param([switch]$WhatIf, [string]$WorkDir = 'C:\drivers\qcpmic-patch',
+      [string]$CertThumbprint, [string]$CertSubject = 'CN=Garnet miniPEP Test')
 $ErrorActionPreference = 'Stop'
 
 $ORIG_SHA     = '541B974B313654458E38C052A2C98B2FB26D646D08CF6843C3F95383483AAABD'
 $UNSIGNED_SHA = 'ED8E1E91A7E5D54B6FF63571CF7EB407F197CFA8902D43409F681AF7D09420A0'
-$CERT_CN      = 'CN=GARNET TEST SIGNING 2020'
 
 function Sha($p) { (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash }
 function Die($m) { Write-Host "ERROR: $m"; exit 1 }
@@ -68,9 +69,10 @@ else {
 }
 
 # 5. Sign a copy
-$cert = Get-ChildItem Cert:\LocalMachine\My -CodeSigningCert | Where-Object { $_.Subject -eq $CERT_CN } |
+$cert = Get-ChildItem Cert:\LocalMachine\My -CodeSigningCert | Where-Object {
+        if ($CertThumbprint) { $_.Thumbprint -eq $CertThumbprint.Replace(' ','') } else { $_.Subject -eq $CertSubject } } |
     Sort-Object NotAfter -Descending | Select-Object -First 1
-if (-not $cert) { Die "no code-signing cert $CERT_CN in LocalMachine\My" }
+if (-not $cert) { Die "no matching code-signing cert in LocalMachine\My (-CertThumbprint / -CertSubject)" }
 Write-Host "Cert: $($cert.Thumbprint) NotBefore=$($cert.NotBefore) NotAfter=$($cert.NotAfter)"
 $signed = Join-Path $WorkDir 'qcpmic7280.signed.sys'
 if ($WhatIf) {

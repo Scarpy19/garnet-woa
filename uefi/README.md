@@ -1,6 +1,7 @@
 # Garnet UEFI series
 
-G80 clean Wi-Fi recipe; G81 GPU diagnostics are excluded. The patches target
+Clean Wi-Fi recipe: originally image G80; G82, built from this series, is the
+current verified image ([status](../docs/STATUS.md)). G81 GPU diagnostics are excluded. The patches target
 Mu-Silicium `6b3d90b79e191e08171bfedd3980234a7e49d340` and its recursively
 pinned submodules. See `CLASSIFICATION.md` for the live-tree inventory.
 

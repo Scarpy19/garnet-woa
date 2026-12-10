@@ -36,7 +36,7 @@ Unpowered hub (G59/ADSP only): boot G59 with the PC cable, swap to the unpowered
 ### Image source
 
 - Windows 11 23H2 ARM64, build 22631.2715, CLIENT ESD, English (UK, `en-gb`), Professional edition installed. ESD SHA-1 `ba1791a1d488b2b53e8d8c7737399f6b1f82da86` (verify before converting).
-- Source: official Microsoft ESD listed at [WoR Project ESD Image Downloader](https://worproject.com/esd). Converted to ISO with [abbodi1406's ESD>ISO converter](https://github.com/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib): place the ESD beside `decrypt.cmd` and run it, following [MAS Windows ARM64 download instructions](https://massgrave.dev/windows_arm_links.html).
+- Source: official Microsoft ESD listed at [WoR Project ESD Image Downloader](https://worproject.com/esd). Converted to ISO with [abbodi1406's ESD>ISO converter](https://github.com/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib): place the ESD beside `decrypt.cmd` and run it.
 - We do not host or redistribute Windows ISO/ESD files; Microsoft licensing applies.
 - 24H2 was briefly tried but not fully tested. 23H2 was selected on community recommendation. **UNKNOWN:** whether 24H2 works.
 
@@ -70,7 +70,7 @@ Short steps; details in the linked owner.
 - **Buttons/Vol+:** power/vol− via `PM01` PON pins. Vol+ (PM6450 GPIO1, pin `0xC1`) needs the patched `qcpmic7280`: `drivers/qcpmic-patch/README.md`.
 - **Battery (ADSP path):** UEFI ADSP PIL (`FULL_ADSP` from `modem_a`) + IPCC/GLINK/PMIC GLINK. Firmware: `docs/informes/ADSP_LOAD_PLAN.md`; Windows chain/registry/rollback: `docs/informes/WIN_BATTERY.md`; patched qcipcc `drivers/qcipcc-patch/README.md`; PMIC `drivers/qcpmic-patch/README.md`. GLINK is the kit's `qcglink7280` package, installed by `tools/win/install-drivers.ps1` ([driver kit](DRIVER_KIT.md)). Do not enable qcsubsys/qcpil (restarts the UEFI-loaded ADSP; qcpil package deleted 2026-12-08).
 - **BT:** package `drivers/qcbt7180_garnet/README.md`; hardware `docs/informes/BT_HW_FACTS.md`.
-- **Wi-Fi:** use G80 (`.g80.*` sources) and its WPSS/SMMU/DSDT recipe, qcGLINK SMP2P configuration, qcsubsys .4408, PDSR and `GarnetAmssStats` as specified in `docs/informes/WIFI_WCN399X_PLAN.md`. Build and install `qcwlan7180` and `amssstats` with the [driver kit](DRIVER_KIT.md). Package includes the garnet `bdwlan.bin`; G79 ETL confirms DriverStore read, no separate BDF copy. Set `GARNET_WLAN_MAC` privately before building; the kit installer writes it where the driver reads it, effective next boot (`docs/informes/MAC_AUTOSOURCE.md`). Do not reuse another device's address.
+- **Wi-Fi:** use an image built from [`uefi/`](../uefi/README.md) (WPSS/SMMU/DSDT recipe), qcGLINK SMP2P configuration, qcsubsys .4408, PDSR and `GarnetAmssStats` as specified in `docs/informes/WIFI_WCN399X_PLAN.md`. Build and install `qcwlan7180` and `amssstats` with the [driver kit](DRIVER_KIT.md). Package includes the garnet `bdwlan.bin`; G79 ETL confirms DriverStore read, no separate BDF copy. Set `GARNET_WLAN_MAC` privately before building; the kit installer writes it where the driver reads it, effective next boot (`docs/informes/MAC_AUTOSOURCE.md`). Do not reuse another device's address.
 
 ## 6. PC ↔ Windows link
 

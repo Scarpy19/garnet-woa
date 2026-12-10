@@ -17,7 +17,7 @@ volume and power buttons.
 - Source CAB `qcpmic7280.cab` sha256 **`4e912ac998171d5ab208254627e40ad6fd4987b268917439a89453ac93e16f4c`** (WOA-Project/Qualcomm-Reference-Drivers@ad6e4728).
 | File | sha256 |
 |---|---|
-| `qcpmic7280.sys` **original** (source: `downloads/qcom_drivers_2026-11-27/qcpmic7280.extract/`) | `541b974b313654458e38c052a2c98b2fb26d646d08cf6843c3f95383483aaabd` |
+| `qcpmic7280.sys` **original** (from the CAB below) | `541b974b313654458e38c052a2c98b2fb26d646d08cf6843c3f95383483aaabd` |
 | `qcpmic7280.sys` **patched unsigned** (checksum `0x58A62`, size `0x51A00`) | `ed8e1e91a7e5d54b6ff63571cf7eb407f197cfa8902d43409f681af7d09420a0` |
 | `qcpmic7280.sys` **signed** (CN=GARNET TEST SIGNING 2020, installed 2026-11-29) | `8412968f26bfa6567b7ed21a2f97e6aff7979f261bf3e689ea4526d179237395` |
 
@@ -25,8 +25,8 @@ Signed hash is cert-specific; a different test cert yields a different value.
 
 ## Obtain the original sys
 Source: `WOA-Project/Qualcomm-Reference-Drivers` repo (GitHub, public), commit `ad6e4728`,
-path `7280_WINDOWS_CLS/200.0.15.0/qcpmic7280.cab`. Full provenance:
-`downloads/qcom_drivers_2026-11-27/SOURCES.txt`. Extract the CAB (Windows `expand` or
+path `7280_WINDOWS_CLS/200.0.15.0/qcpmic7280.cab`
+([download link](../../docs/DRIVER_KIT.md#manual-source-downloads)). Extract the CAB (Windows `expand` or
 Linux `cabextract`) and verify the sys hash above before patching.
 
 ## Patch on PC
@@ -46,7 +46,7 @@ stripped (SecurityDir zeroed, file truncated to `0x51A00`), PE checksum recomput
 
 ## Install on device (Windows, elevated PowerShell)
 Prerequisites: test-signing ON (`bcdedit /set testsigning on`, then reboot).
-Cert: `CN=GARNET TEST SIGNING 2020` imported to `LocalMachine\My`, `Root`, and
+Cert: your own test code-signing certificate imported to `LocalMachine\My`, `Root`, and
 `TrustedPublisher` — see `drivers/minipep/INSTALL.md`.
 
 ```powershell
@@ -56,10 +56,10 @@ Copy-Item tools\win\qcpmic_swap.ps1 C:\drivers\qcpmic-patch\
 
 # 2. Dry run (inspect DriverStore path)
 cd C:\drivers\qcpmic-patch
-.\qcpmic_swap.ps1 -WhatIf
+.\qcpmic_swap.ps1 -CertThumbprint YOUR_THUMBPRINT -WhatIf
 
 # 3. Real run (signs, takes ownership, swaps, flushes volume cache)
-.\qcpmic_swap.ps1
+.\qcpmic_swap.ps1 -CertThumbprint YOUR_THUMBPRINT
 
 # 4. Record the DriverStore path and signed sys hash printed by the script.
 # 5. Reboot.
@@ -69,11 +69,11 @@ Installed 2026-11-29: DriverStore `qcpmic7280.inf_arm64_ca2ef756af4c6126\qcpmic7
 Backups in that dir: `qcpmic7280.sys.orig` and `qcpmic7280.sys.old` (= original `541b974b…`).
 
 ## Activate (UEFI image requirement)
-Requires the recipe image G48 or any image whose DSDT BTN1 `GpioInt` pin is `0x00C1`.
+Requires an image built from [`uefi/`](../../uefi/README.md), or any image whose DSDT BTN1 `GpioInt` pin is `0x00C1`.
 Without it BTN1 stays on `0x00C0` (PMK8350 RTC alarm) → patch is harmless but vol+ does not work.
 
 ```sh
-fastboot boot sources/Mu-Silicium-v4.1/Mu-garnet-g48.img
+fastboot boot /path/to/new-checkout/Mu-garnet.img
 ```
 
 ## Verify

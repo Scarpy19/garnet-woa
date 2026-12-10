@@ -21,21 +21,21 @@ Actualizado: 2026-12-10 · Detalle técnico: `docs/STATUS.md`
 
 | Bloque | Pasos | Arranques | Tiempo | Estado | Pendiente | Esfuerzo / probabilidad |
 |---|---|---|---|---|---|---|
-| Imagen limpia y receta mínima | 1–2 | G1–G5, G80 | ~4 h | ✅ Hecho; imagen limpia final con BT y Wi-Fi: G80 (arranque probado) | — | Bajo / alta |
+| Imagen limpia y receta mínima | 1–2 | G1–G5, G80 | ~4 h | ✅ Hecho; imagen limpia con BT y Wi-Fi: G80; imagen verificada actual: G82 (misma receta desde la serie publicada) | — | Bajo / alta |
 | Núcleos (4+4, PPTT) | 3 | G7 | ~1 h | ✅ Hecho | — | — |
 | RAM reservada | 4 | G8, G8b | ~2 h | ✅ 512 MB de MTE recuperados | Ver aparcados | — |
 | Apagado, reinicio, suspensión | 5 | — | ~1 h | ✅ Hecho | — | — |
 | Pantalla y rotación | 6 | — | ~1 h | ✅ Hecho | Ver aparcados | — |
-| Táctil (Ft3683Touch 1.0.16.2) | 7 | G28–G48 | días | ✅ Pruebas P1–P7 e inactividad OK | Empaquetar para publicar | Bajo / alta |
+| Táctil (Ft3683Touch 1.0.16.2) | 7 | G28–G48 | días | ✅ Pruebas P1–P7 e inactividad OK | — | Bajo / alta |
 | Botones volumen y encendido | 7 | G44–G48 | días | ✅ Los tres (pin `0xC1` + parche `qcpmic7280`) | — | — |
 | Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
-| Wi-Fi nativo | 7 | G66–G80 | — | ✅ Hecho en G80 (`qcwlan` .4406): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
+| Wi-Fi nativo | 7 | G66–G82 | — | ✅ Hecho en G80, verificado en G82 (`qcwlan` .4407): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
 | GPU acelerada | 7 | — | semanas–meses | ⏳ Siguiente; estudio estático hecho | Todo | Muy alto / muy baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | — | Bajo / alta |
-| Simplificar drivers | — | G82 | — | ⏳ GLINK ✅ paquete normal sin tareas (2 arranques). En curso: Wi-Fi (3 valores al INF), MAC desde el instalador, AMSSStats propio mínimo | Después: qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
+| Simplificar drivers | — | G82 | — | ⏳ Hecho: GLINK como paquete normal sin tareas, 3 valores Wi-Fi en el INF (.4407), MAC desde el instalador, AMSSStats propio mínimo | qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 
 ## Aparcado: ya hay algo que funciona
 
@@ -53,7 +53,7 @@ Actualizado: 2026-12-10 · Detalle técnico: `docs/STATUS.md`
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
 | Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
 | Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
-| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor. Primero pasan al INF (simplificación en curso) |
+| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor. Ya van en el INF (`qcwlan` .4407) |
 | Recuperación del firmware Wi-Fi | Si el WPSS se cae, sin Wi-Fi hasta reiniciar | Reinicio automático del subsistema (SSR) | Alto | Prioridad baja; sin fallos vistos; riesgo de watchdog al probar |
 | Dominio regulatorio Wi-Fi | Canales y potencia por defecto del firmware | Datos regulatorios de Xiaomi (`regdb_xiaomi.bin`, país ES) | Medio | Sin comprobar qué aplica hoy |
 | Calibración del cristal Wi-Fi (DPP) | Calibración por defecto del firmware | Calibración de fábrica como en Android | Medio-alto | Prioridad baja; ganancia sin demostrar |

@@ -18,6 +18,3 @@ public, independently-authored Linux driver
 (GPL-2.0-only, Alexander Koskovich). That file was read for reference
 only — no GPL code was copied; the KMDF logic here is a fresh implementation in the
 style of the existing MIT `spb.c`/`ftinternal.c`.
-
-Changes from the FT3658-Touch donor: see
-`docs/informes/FT3683TOUCH_PORT.md`.

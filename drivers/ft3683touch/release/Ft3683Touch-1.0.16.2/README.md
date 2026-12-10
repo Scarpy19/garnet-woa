@@ -7,7 +7,7 @@ ARM64 KMDF HID minidriver for the FocalTech FT3683G touch controller over SPI on
 - Build `Ft3683Touch.sys` from the source in `drivers/ft3683touch`; this release directory contains instructions, not a SYS payload. Sign your build and generate its catalog with **your own** test certificate.
 - Windows 11 ARM64 with test-signing enabled.
 - KMDF 1.15 (requested by `Ft3683Touch.inf`).
-- A Mu-Silicium garnet image with the touch KEP setup and DSDT `TCH0` node: the G48 recipe (`Mu-garnet-g48.img`, SHA-256 `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa`).
+- A Mu-Silicium garnet image with the touch KEP setup and DSDT `TCH0` node: build it from [`uefi/`](../../../../uefi/README.md).
 - The device must enumerate as `ACPI\FTTS3683`.
 
 No `.cat` is shipped: the catalog is specific to your signing certificate. No Qualcomm binary is included.

@@ -35,6 +35,7 @@ Set-AuthenticodeSignature -FilePath C:\staging\minipep\minipep-unsigned.sys -Cer
 Rename-Item C:\staging\minipep\minipep-unsigned.sys minipep.sys
 New-FileCatalog -Path C:\staging\minipep -CatalogFilePath C:\staging\minipep.cat -CatalogVersion 2.0
 signtool sign /fd SHA256 /a /s My /sha1 $($cert.Thumbprint) C:\staging\minipep.cat
+Move-Item -Force C:\staging\minipep.cat C:\staging\minipep\
 ```
 
 Secure Boot must be off. HVCI compatibility with a test-signed boot-start
@@ -43,13 +44,11 @@ lag real time: certificate validity must cover the device's current date.
 
 ## Catalog acceptance
 
-Generate the catalog in a staging folder that contains only `minipep.sys` and
-`minipep.inf` (do not include `minipep.cat` itself):
+The catalog is generated over a folder holding only `minipep.sys` and
+`minipep.inf`, signed, then moved next to the INF (commands above). Check it:
 
 ```powershell
-New-FileCatalog -Path C:\staging\minipep -CatalogFilePath C:\staging\minipep.cat -CatalogVersion 2.0
-signtool sign /fd SHA256 /a /s My /sha1 $($cert.Thumbprint) C:\staging\minipep.cat
-Get-AuthenticodeSignature C:\staging\minipep.cat | Format-List Status,StatusMessage
+Get-AuthenticodeSignature C:\staging\minipep\minipep.cat | Format-List Status,StatusMessage
 ```
 
 Sign the SYS with the same certificate before catalog generation. `signtool`
@@ -64,7 +63,7 @@ invent a workaround — stop and reassess.
 ## 4. Install
 
 ```powershell
-pnputil /add-driver C:\staging\minipep.inf /install
+pnputil /add-driver C:\staging\minipep\minipep.inf /install
 pnputil /enum-devices /instanceid 'ACPI\GRNT0001'
 pnputil /enum-interfaces /class '{55BECA03-BA2C-4FBC-9EFC-EE8ECA56F0C7}'
 ```

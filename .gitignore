@@ -38,6 +38,7 @@
 /docs/archive/
 **/*snapshot*/
 **/*snapshot*
+!/tools/win/smp2p_snapshot.ps1
 **/snapshots/
 **/ARCHIVED*.tar*
 **/build/

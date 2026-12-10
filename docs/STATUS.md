@@ -6,8 +6,8 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands, full
 
 | Image | SHA-256 | Role |
 |---|---|---|
-| `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | **daily + clean Wi-Fi recipe image** (2026-12-09): G79 minus deferred-route leftovers (no GarnetWpssDeferDxe, no embedded WPSS, FD 3 MiB); booted OK: Wi-Fi, BT, battery, touch |
-| `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | G80 rebuilt from published UEFI series; boot verified 2026-12-09, then kit changes verified across G82 boots 1–2 and subsequent item checks (per-boot log 200–206) |
+| `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe image (2026-12-09): G79 minus deferred-route leftovers (no GarnetWpssDeferDxe, no embedded WPSS, FD 3 MiB); booted OK: Wi-Fi, BT, battery, touch |
+| `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | **current verified image**: G80 rebuilt from published UEFI series; boot verified 2026-12-09, then kit changes verified across G82 boots 1–2 and subsequent item checks (per-boot log 200–206) |
 | `g59` | `27f02bc57331aabd83831379ddcb7195c107ed80ac6ff40de7b761ca36f03d71` | clean phase-2 recipe (ADSP + battery; G57 minus DIAG); 3 boots + 10.9-min standby OK |
 | `g65` | `67a1651d5eba5bd4cf06f077c62ea25ec3bd7122c0ff5741da8b024e091c6130` | BT recipe (G64 + BT summary after `KEP: adsp=`); boots OK |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |

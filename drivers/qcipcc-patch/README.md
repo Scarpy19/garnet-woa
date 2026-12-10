@@ -17,7 +17,7 @@ the right page without touching ACPI `_CRS`. The original mapping probe reads
 ## Hashes
 | File | sha256 |
 |---|---|
-| `qcipcc8280.sys` **original** (`downloads/win_battery_plan_20261129/qcipcc8280/`) | `bce9d92de4e0af4e3fbe80f66d3d8e2be4191bac5d165e273408212aa30b3502` |
+| `qcipcc8280.sys` **original** (from the [8280 QRD CAB](../../docs/DRIVER_KIT.md#manual-source-downloads)) | `bce9d92de4e0af4e3fbe80f66d3d8e2be4191bac5d165e273408212aa30b3502` |
 | `qcipcc8280.sys` **patched unsigned** (`out/`, PE checksum `0x16680`, size `0x6800`) | `12dfec1da20545f0a048868e86d6e297f74d6a21071ec5c536ac08228dde1000` |
 | `qcipcc8280.sys` **signed + staged** (2026-11-29, oem15.inf) | `c7227650532845d05012edb623281ccdb650c9391d92deb057917e68747d2ca4` |
 | staged INF (original with `DriverVer` `6500`→`6501`) | `3366cf49e002a6c76613775f3ab8bc20b2487102d521e84a1d54cf84def24c60` |
@@ -52,7 +52,8 @@ exist: client 1/2/3 blocks at `+0x48000/+0x88000/+0xC8008…`; the removed probe
 
 ## Verify (PC, static)
 ```sh
-python3 -I tools/pc/patch_qcipcc.py downloads/win_battery_plan_20261129/qcipcc8280/qcipcc8280.sys \
+# ORIG = directory with the extracted CAB
+python3 -I tools/pc/patch_qcipcc.py "$ORIG/qcipcc8280.sys" \
   drivers/qcipcc-patch/out/qcipcc8280.sys \
   --expect-sha256 bce9d92de4e0af4e3fbe80f66d3d8e2be4191bac5d165e273408212aa30b3502
 sha256sum drivers/qcipcc-patch/out/qcipcc8280.sys   # 12dfec1d…8dde1000
@@ -62,16 +63,14 @@ llvm-objdump -d --start-address=0x140004578 --stop-address=0x1400045b8 \
 Wrong-hash input aborts before writing. Re-running overwrites `out/` only.
 
 ## Sign and install (from running Windows 23H2 ARM64; elevated PowerShell)
-Prereq: `bcdedit /set testsigning on` (reboot if off); cert `CN=GARNET TEST
-SIGNING 2020` in `LocalMachine\My`, `Root`, `TrustedPublisher` (see
+Prereq: `bcdedit /set testsigning on` (reboot if off); your own test code-signing
+cert in `LocalMachine\My`, `Root`, `TrustedPublisher` (see
 `drivers/minipep/INSTALL.md`). Windows RTC lags: test cert needs an old NotBefore.
 ```powershell
 $stage = 'C:\drivers\qcipcc-patch'
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item qcipcc8280.sys, qcipcc8280.inf "$stage\"
-$cert = Get-ChildItem Cert:\LocalMachine\My -CodeSigningCert |
-  Where-Object Subject -eq 'CN=GARNET TEST SIGNING 2020' |
-  Sort-Object NotAfter -Descending | Select-Object -First 1
+$cert = Get-Item Cert:\LocalMachine\My\YOUR_THUMBPRINT
 Set-AuthenticodeSignature "$stage\qcipcc8280.sys" $cert -HashAlgorithm SHA256
 New-FileCatalog -Path $stage -CatalogFilePath "$stage\qcipcc8280.cat" -CatalogVersion 2.0
 Set-AuthenticodeSignature "$stage\qcipcc8280.cat" $cert -HashAlgorithm SHA256

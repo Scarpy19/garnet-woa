@@ -45,6 +45,19 @@ inputs, not MIT-licensed by this project and not distributed here. Source
 identification does not grant redistribution rights; see
 [provenance](docs/informes/QC_DRIVER_PROVENANCE.md).
 
+[Project-Aloha windows_silicon_qcom_yupik](https://github.com/Project-Aloha/windows_silicon_qcom_yupik)
+commit `7fb2696f2337d3fa49a6bfd1adc526aa4cc2ebd4` is the source of the
+Qualcomm GLINK `qcglink7280.sys` that the driver kit downloads and patches
+locally. It is a third-party proprietary input, not distributed here.
+
+## Vendor fragments
+
+`tools/qc-drivers/recipes.json` quotes lines of Qualcomm INF files (needed to
+locate and edit them), and `uefi/patches/Binaries/0001-pil-config.patch`
+carries context lines of the vendor `uefipil.cfg` from Mu-Silicium Binaries.
+These minimal fragments are included for interoperability only, remain the
+property of their copyright holders and are not covered by the MIT license.
+
 [qdl](https://github.com/linux-msm/qdl) is used for diagnostics with an audited
 local build. It is an external tool subject to its own upstream license and is
 not distributed here.

@@ -41,6 +41,22 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
 
 These two outputs are only the patched SYS: the installer signs it and overwrites the file of the already installed service. If a service is missing, the installer warns and skips it. Install the stock `qcpmic7280` package from its CAB first; for qcipcc follow [the patch notes](../drivers/qcipcc-patch/README.md) (never start the unpatched qcipcc). Then rerun with `-Package`.
 
+## Packages the kit does not cover
+
+Install these yourself from the running Windows, from the CAB as published (unmodified, no re-signing). Paths are relative to `https://raw.githubusercontent.com/WOA-Project/Qualcomm-Reference-Drivers/ad6e472836d40d6ba81855e57bbd3c7c0522735f/`. Extract with `expand` or `cabextract`, then `pnputil /add-driver <inf> /install`.
+
+| Use | Package | CAB | `.sys` SHA-256 prefix |
+|---|---|---|---|
+| Battery | qcrpen | `8280_QRD/200.0.68.0/qcrpen.cab` | `eb8daa7d` |
+| Battery | QcPmicGlink8280 | `8280_QRD/200.0.68.0/QcPmicGlink8280.cab` | `b6ca4a48` |
+| Battery | qcbattminiclass8280 | `8280_QRD/200.0.68.0/qcbattminiclass8280.cab` | `11c651ea` |
+| GPIO | qcgpio7280 | `7280_WINDOWS_CLS/200.0.15.0/qcgpio7280.cab` | — |
+| PMIC GPIO (buttons) | qcpmicgpio7280 | `7280_WINDOWS_CLS/200.0.15.0/qcpmicgpio7280.cab` | — |
+
+Battery install order (qcipcc, qcrpen, GLINK, PMIC GLINK, miniclass) and checks: [battery setup](informes/WIN_BATTERY.md). Do not install the `qcsubsys8280` / ADSP packages.
+
+**Not documented:** the exact source packages for the other bus drivers named in the [replication guide](REPLICATION_GUIDE.md#5-peripherals) (SPMI, GPI, SPI `qcspi8380`, UART). The pinned repository has candidates, but which ones the working installation uses is not recorded here, and a fresh install of them is untested.
+
 ## Wi-Fi extras
 
 `qcwlan7180` carries the three required adapter values in its INF ([Wi-Fi recipe](informes/WIFI_WCN399X_PLAN.md)). `amssstats` installs the `GarnetAmssStats` driver. If `GARNET_WLAN_MAC` was set at build time, the installer writes the MAC file where the driver reads it; on a fresh install it may ask for one reboot and a rerun of `Install-GarnetWlanMac.ps1`.

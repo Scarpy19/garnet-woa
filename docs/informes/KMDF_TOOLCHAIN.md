@@ -11,6 +11,30 @@ Build/deploy). This toolchain underlies both `drivers/minipep` and `drivers/ft36
 packaged; obtained via `apt-get download`+`dpkg-deb -x` (no sudo) into
 `tools/kmdf_toolchain/osslsigncode-pkg/`.
 
+## Setup from a clean clone
+`wdk/` and `sdk/` are not tracked (Microsoft license terms apply to the downloads). Needs `curl`,
+`unzip`, bash, clang/lld/llvm. From the repository root (verified 2026-12-10: `garnet-amssstats`
+and `minipep` then build; ~200 MB download):
+```bash
+cd tools/kmdf_toolchain
+n=https://api.nuget.org/v3-flatcontainer
+curl -fLo wdk.nupkg $n/microsoft.windows.wdk.arm64/10.0.26100.1/microsoft.windows.wdk.arm64.10.0.26100.1.nupkg
+curl -fLo sdk.nupkg $n/microsoft.windows.sdk.cpp/10.0.26100.1/microsoft.windows.sdk.cpp.10.0.26100.1.nupkg
+sha256sum -c <<'SUMS'
+221f5fbd021623f7eb6926aadce07bfeda186c3c6293f6c901d9143e3f662a0c  wdk.nupkg
+b4730a467a8f29145fc0136b2b3f626767e985f6aa6e32f1352953c38d6ff5d2  sdk.nupkg
+SUMS
+unzip -q wdk.nupkg -d wdk
+unzip -q sdk.nupkg 'c/Include/10.0.26100.0/shared/*' -d sdk
+sed -i 's/&##_variable/\& _variable/g' wdk/c/Include/10.0.26100.0/km/wdm.h
+ln -s driverspecs.h sdk/c/Include/10.0.26100.0/shared/DriverSpecs.h
+for h in WdfQueryInterface WdfWMI wdfDmaEnabler wdfDmaTransaction wdfCommonBuffer; do
+  ln -s "${h,,}.h" "wdk/c/Include/wdf/kmdf/1.15/$h.h"
+done
+```
+`ft3683touch/build.sh` additionally needs `osslsigncode` (in
+`tools/kmdf_toolchain/osslsigncode-pkg/`, see `SOURCES.txt`) and `SIGN_PFX` set to your test PFX.
+
 ## Sources (URLs+SHA256 in `tools/kmdf_toolchain/SOURCES.txt`)
 - `Microsoft.Windows.WDK.ARM64` NuGet 10.0.26100.1 (162MiB extracted): `km/ntddk.h`,
   `wdf/kmdf/1.15/wdf.h`, `Lib/.../km/ARM64/{ntoskrnl,hal,bufferoverflowfastfailk}.lib`,
