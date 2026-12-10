@@ -12,6 +12,7 @@ Path: `PC ssh → Wi-Fi → ESP32-C3 (<WIN_ESP_IP>:22) → USB-Serial-JTAG (CDC,
 - Acceptance observed: 1 MiB scp PC→phone and phone→PC; SHA-256 `94294eb6dc05e7b11b7442fb8b55e35e67ff8da7b149b8501ff0d68cda84aba0` matched all copies. Two simultaneous SSH commands both succeeded. Stop/start task resilience succeeded: task stopped (no bridge PID remained), restarted to `st3 link1`; link-back SSH validation completed. No semaphore timeout observed after replug.
 - Installer invocation from its installed directory exposed a same-file Copy-Item error; fixed by skipping copy when source and destination resolve identically.
 - Previous PC-side acceptance below remains separate evidence; no phone reboot performed.
+- `GarnetEspSshBridge` task disabled 2026-12-10; emergency re-enable: `Enable-ScheduledTask -TaskName GarnetEspSshBridge` (needs a working remote link or local console). OBSERVED `Settings.Enabled=False`; current invocation still reports `Running` and was not stopped.
 - Board: ESP32-C3 QFN32 rev0.4, 4 MB, OLED SSD1306 I2C SDA=GPIO10 SCL=GPIO0 @0x3C; OK button = GPIO9 = BOOT. Never drive GPIO9/18/19. LEDs/buzzer pins unknown, ignored (user OK).
 - Firmware `tools/esp32c3/sshbridge/` flashed; Wi-Fi creds stored in NVS `net` (via secret card; never erase flash). OLED shows Wi-Fi, IP:22, RSSI, Win link, sessions, bytes.
 - Host twin `tools/pc/esp_ssh_bridge.py` (`.venv-esp/bin/python -I … bridge [--target]`, `wifi` subcommand reads `WIFI_SSID`/`WIFI_PASS`).
