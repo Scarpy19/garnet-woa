@@ -17,7 +17,8 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 ## Current active Garnet driver set (OBSERVED, G82; per-boot log entries 202–206)
 
 - GLINK: kit `qcglink7280`, oem6, DriverVer 1.0.4195.6501, patched G7 SYS SHA-256 `42D59DC4…`. Old oem14 package deleted. `GarnetGlinkBootFix` and `GarnetGlink7280Rescue` tasks deleted.
-- WLAN: kit qcwlan .4407, oem7; INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Whether old .4406/oem40 remains staged is **UNKNOWN**: the installer report says it remained staged, but no post-change evidence confirms current state.
+- WLAN: kit qcwlan .4407, oem7; INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Old .4406/oem40 (OBSERVED 2026-12-10): still staged and unbound (WLAN device bound to oem7), exported to `collect/2026-12-10-qcwlan-oem40/` then deleted; only oem7 qcwlan package remains, Wi-Fi connected, device Started.
+- No per-boot log entry for the 2026-12-10 oem40 removal: driver-store-only change, no boot image or binding change; evidence above and in `collect/2026-12-10-qcwlan-oem40/`.
 - `GarnetAmssStats`: own minimal stub, SYS SHA-256 `F6D76DCA…`, Running.
 - qcipcc and qcpmic remain patched/non-normal packages; simplifying them is pending.
 
