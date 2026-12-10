@@ -160,7 +160,8 @@ signalling is a **silent stall**, not a bugcheck.
 
 From running Windows only: copy the five unchanged Qualcomm folders to
 `C:\drivers\<name>`, then `pnputil /add-driver … /install` in the order of §1,
-`pnputil /scan-devices`; then `tools/win/Set-GarnetGlinkBootFix.ps1 -Install`. Keep catalogs valid; only the patched qcipcc uses the
+`pnputil /scan-devices`. For GLINK (row 3) use the kit package instead:
+`tools/win/install-drivers.ps1 -Package qcglink7280` ([driver kit](../DRIVER_KIT.md)). Keep catalogs valid; only the patched qcipcc uses the
 test cert (`CN=GARNET TEST SIGNING 2020`, `New-FileCatalog` + `Set-AuthenticodeSignature`,
 `Write-VolumeCache C` after staging). Check `pnputil /enum-devices` Started/no
 problem code; `Get-Service qcipcc,QCRPEN,qcGLINK,qcpmicglink,qcbattminiclass`;
