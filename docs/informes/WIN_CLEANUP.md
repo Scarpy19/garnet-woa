@@ -6,7 +6,7 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 
 ## Applied 2026-12-09 (OBSERVED; owner of cleanup facts)
 
-- Scripts: `tools/win/cleanup_20261208.ps1` + `tools/win/cleanup_20261209_final.ps1`. Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.
+- Scripts: one-off 2026-12-08 cleanup (removed) + `tools/win/cleanup_20261209_final.ps1`. Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.
 - Deleted 19 unbound packages: oem0, 6, 7, 9, 12, 17, 21, 22, 24, 26–32, 35, 37 (.4404), 38 (.4405). Then oem36 qctftp + oem39 qcpil, with services `QcTftpKmdf` / `qcPILC` deleted. 184 phantom devices removed. 21 packages remain.
 - Deleted all ETL/CSV/XML in `C:\garnet` and `C:\drivers` (copies retained in `collect/`). Deleted obsolete `C:\drivers` items: diag/stage dirs, old scripts, smem/smp2p dumps, old `qcwlan7180-garnet` source. Kept `espbridge` (task `GarnetEspSshBridge`), `qcglink7280` (task `GarnetGlink7280Rescue`), `garnet-wpss` (`PDDumpPath`), active package sources + install scripts.
 - Deleted `C:\Windows\System32\drivers\macaddress.txt`; driver reads `ServiceState\qcwlan\Data`. Next boot confirms MAC source (owner `MAC_AUTOSOURCE.md`).
@@ -30,7 +30,7 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 - Phantom-only removals: `ACPI\QCOM04DF\2&daba3ff&0` (PIL, disconnected; oem39) and `ACPI\QCOM06DC\2&daba3ff&0` (TFTP, disconnected; oem36). Keep their packages pending service cleanup: `qcPILC` references qcpil-garnet oem39; stopped `QcTftpKmdf` still references qctftp oem36. `ACPI\QCOM0A0B\1` is Unknown/disconnected with no matching driver; ASK (identity unclear).
 - Stale file: move `C:\drivers\start_wpss_deferred_g73.ps1` to `C:\garnet\cleanup-backup\files\` (G78 deferred-START route discarded; observed in C:\drivers). Keep ETL/log evidence and other files until individually reviewed.
 - Disabled `GarnetGapTest` (Start=0) autologger. Preserve ETL evidence.
-- Run elevated: `tools/win/cleanup_20261208.ps1 -Apply`; without `-Apply` only previews. Before each package deletion, exports to `C:\garnet\cleanup-backup\oemNN\`, then runs `pnputil /delete-driver oemNN.inf`. Rollback: `pnputil /add-driver C:\garnet\cleanup-backup\oemNN\*.inf /install`. File rollback: `Move-Item C:\garnet\cleanup-backup\files\start_wpss_deferred_g73.ps1 C:\drivers\`. Logger rollback: `reg.exe import C:\garnet\cleanup-backup\GarnetGapTest.reg`. Phantom rollback: `pnputil /scan-devices` (or reboot); reinstall the owning exported INF if needed. Script preflights live package presence, connected selections, service paths and task references. No invocation made.
+- The one-off script (removed; preview unless `-Apply`): before each package deletion, exports to `C:\garnet\cleanup-backup\oemNN\`, then runs `pnputil /delete-driver oemNN.inf`. Rollback: `pnputil /add-driver C:\garnet\cleanup-backup\oemNN\*.inf /install`. File rollback: `Move-Item C:\garnet\cleanup-backup\files\start_wpss_deferred_g73.ps1 C:\drivers\`. Logger rollback: `reg.exe import C:\garnet\cleanup-backup\GarnetGapTest.reg`. Phantom rollback: `pnputil /scan-devices` (or reboot); reinstall the owning exported INF if needed. Script preflights live package presence, connected selections, service paths and task references. No invocation made.
 
 ## ASK
 
