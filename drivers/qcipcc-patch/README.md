@@ -3,7 +3,7 @@
 ## Status
 Installed as `oem15.inf`; **works on G57/G59** (battery chain OK; `docs/STATUS.md`). OBSERVED = bytes/disassembly + runtime;
 INFERRED = runtime effect; UNKNOWN = remaining unverified paths.
-Full register/offset inventory: `docs/informes/WIN_BATTERY.md` (full RE archived in `docs/archive/2026-11-29-win-battery-merge.tar.xz`, `_qcipcc_re.md`).
+Register/offset inventory: `docs/informes/WIN_BATTERY.md`.
 
 ## Why
 `qcipcc8280.sys` 1.0.4195.6500 hard-codes its `MmMapIoSpaceEx` region to

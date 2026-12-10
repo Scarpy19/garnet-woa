@@ -16,7 +16,7 @@ LSB-first), is written as NVM tag 2 (`<GARNET_BT_MAC>` byte-reversed) in both NV
 placeholder there was `ad5a00009839`. The INF sets `RandomBTAddrEnabled=0` and
 `BaudRate=3000000` (48 MHz SE5; 51.2 MHz for stock 3.2 Mbaud is absent from the
 qcuart table). DriverVer `12/07/2026,1.0.1030.0001`. Details:
-`docs/informes/BT_HW_FACTS.md`, `docs/archive/informes/BT_WIN_DESIGN.md`.
+`docs/informes/BT_HW_FACTS.md`.
 
 ## Install (from running Windows, elevated PowerShell)
 Prereq: test-signing ON; cert `CN=GARNET TEST SIGNING 2020` in `LocalMachine\My`,

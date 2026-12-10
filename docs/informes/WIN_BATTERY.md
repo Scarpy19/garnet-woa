@@ -1,14 +1,21 @@
 # Windows battery (`WIN_BATTERY.md`) — owner (working, G57, 2026-11-29)
 
 **OBSERVED:** Windows battery works. Boot evidence: `the per-boot image history`
-(G57 entries). Firmware path: [ADSP_LOAD_PLAN.md](ADSP_LOAD_PLAN.md); ADSP/BattMngr
-wire facts: [ADSP research](../archive/informes/ADSP_WINDOWS_RESEARCH.md); charge-limit
-history: [battery research](../archive/informes/BATTERY_POWER.md),
-[PM8350B register map](../archive/informes/PM8350B_REGMAP.md). Superseded static design: archived
-(12 KB original in snapshot
-`docs/archive/docs-history-20261207.tar.xz` member `docs-history/2026-11-29-docs-snapshot-pre-organize7/`; no claim there is
-current). All claims below are
+(G57 entries). Firmware path: [ADSP_LOAD_PLAN.md](ADSP_LOAD_PLAN.md). All claims below are
 boot-separated: do not mix g57dpc, g57boot and the working G57 session.
+
+## BattMngr wire compatibility (static research)
+
+**OBSERVED:** PMIC GLINK uses a 12-byte little-endian `{owner,type,opcode}`
+header; BattMngr owner is `0x800A`, request/response type 1, notification
+type 2. Linux reference tables describe status `0x01`, notification request
+`0x04`, notification `0x07`, info `0x09`, property get/set `0x30`/`0x31`,
+and charge-control limit `0x48`. Status is 40 bytes total; property request
+is 24 bytes. Static examination of `adsp.b15` and `adsp2.b15` found matching
+owner/opcode dispatch; accepted bounds do not prove platform support. Windows
+8280 PMIC GLINK constructs `0x01`, `0x09`, and `0x04` requests. Protocol
+similarity alone does not prove interoperability; G57 runtime battery result
+below is separate evidence.
 
 ## 1. Verdict and working configuration
 
@@ -188,7 +195,7 @@ qcsubsys/qcpil as recovery (restarts ADSP). No offline DISM, no restore points.
     exercised on a failing boot. Not chosen: ACPI reparent, binary patch.
 - Clean recipe G59 `27f02bc5…` DONE (G57 minus DIAG; 3 boots + 10.9-min standby,
   chain OK, ADSP charging through standby). Longer soak optional; publish pending user OK.
-- VBUS/OTG source option B parked after G53/G55 (`docs/archive/informes/VBUS_OTG.md`).
+- VBUS/OTG source option B parked after G53/G55.
 - Superseded ChargerEx gauge design: archived (snapshot #7).
 - **G50 / `fv=0x83` charge-voltage investigation: DISCARDED.** G50 was built to
   read charger register +0x58 and determine whether `fv=0x83` meant ~4.47 V

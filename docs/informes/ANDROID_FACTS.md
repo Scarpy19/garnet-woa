@@ -10,7 +10,7 @@ OBSERVED collections only. Current Windows state is owned by [STATUS.md](../STAT
 ## Live collection — `collect/collect_android_20261127T011645Z/`
 - SPMI v7: spmi-0 `0xc42d000`, spmi-1 `0xc432000`, core `0xc400000`; bus0 SIDs 0/1/3/4/5/6 as above. PON IRQs **279/280/283/285** are the same named PON children for this separate collection/boot. Neither set supersedes the other.
 - FT3683G: SPI1 `a8c000.spi` = Windows `\_SB.SP12`; live DT max frequency is `0x02faf080` = **50 MHz**. The source DTS child descriptor is 12 MHz (`garnet.dts:16090`); active Windows clock is 19.2 MHz, owned by STATUS. Linux IRQ277/driver-reported 468=TLMM98; reset reports 466=TLMM96. Firmware version 37.
-- Android uses WFI/c3/c4, PSCI v1.1; Windows `_LPI` withdrawal is archived (see [archive index](../archive/INDEX.md#archive-index)). `gh-watchdog` is active; physical `qcom,wdt@17410000` disabled. CPU ranges 691.2–1958.4MHz (silver), 691.2–2400MHz (gold). USB `a600000.dwc3`, GIC165; UFS `1d84000.ufshc`, GIC297.
+- Android uses WFI/c3/c4, PSCI v1.1; Windows `_LPI` was withdrawn after watchdogs (see [replication guide](../REPLICATION_GUIDE.md#8-known-issues)). `gh-watchdog` is active; physical `qcom,wdt@17410000` disabled. CPU ranges 691.2–1958.4MHz (silver), 691.2–2400MHz (gold). USB `a600000.dwc3`, GIC165; UFS `1d84000.ufshc`, GIC297.
 
 ## Unknown
 - PM6450 subtype/REVID, GPIO bank size and the Windows availability record; exact Wi-Fi and charger parts.

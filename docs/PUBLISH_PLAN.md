@@ -11,4 +11,4 @@ Step 9 order (user decision):
 
 Before any push: run `python3 -I tools/pc/privacy_check.py $(git ls-files -co --exclude-standard)` across the full candidate set, review `uefi/export.sh` DIAG exclusions, and get user approval. No push, upload or external contact without it.
 
-The earlier fork-based draft and its file list are superseded; history is in `docs/archive/`.
+The earlier fork-based draft and its file list are superseded.

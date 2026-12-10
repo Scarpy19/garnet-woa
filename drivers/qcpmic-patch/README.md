@@ -6,8 +6,12 @@ subtypes in its hardcoded jump-table are accepted. On garnet SID1 is PM6450, so 
 slot is never registered, qcpmicgpio slot 1 (pin base `0xC0`) gets Code 10
 `0xC000009E`, and vol+ (PM6450 GPIO1 = pin `0xC1`) cannot fire.
 Evidence: G46 REVID probe `s1=51/4D`. Fix verified: G47 + patched driver = vol+ WORKS (2026-11-29).
-Design detail: `docs/archive/informes/PMIC_SPMI_BUTTONS.md` § "qcpmic7280 PM6450 patch design".
-Technical owner (including reviewed patch rationale): `docs/archive/informes/QCPMIC_PATCH.md`.
+**OBSERVED:** G46 identified SID1 subtype `0x4D`, rejected by stock qcpmic.
+The patch maps it to model `0x30`; PM6450 GPIO1 is pin `0xC1`. Pin `0x40`
+is an RTC alarm, not volume-up, and caused a reconfigure storm in G44/G45.
+The patch reuses a PM7325-wide peripheral list; indirect effects and future
+non-GPIO clients remain UNKNOWN. G47 started the devices and the user confirmed
+volume and power buttons.
 
 ## Hashes
 - Source CAB `qcpmic7280.cab` sha256 **`4e912ac998171d5ab208254627e40ad6fd4987b268917439a89453ac93e16f4c`** (WOA-Project/Qualcomm-Reference-Drivers@ad6e4728).

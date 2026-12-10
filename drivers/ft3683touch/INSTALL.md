@@ -4,8 +4,7 @@ Status: installed and iterated on-device (1.0.0.0 through 1.0.16.0, installed 20
 see the per-boot image history and `docs/STATUS.md` for the latest
 version and result). Driver install/update runs from the running Windows
 installation only (user decision); internal UFS is never written directly.
-Requires the G28 ACPI `\_SB.TCH0` node (`_HID "FTTS3683"`,
-`docs/archive/informes/TOUCH_SPI_BUS.md` §1/§"Final answer") to already be
+Requires the G28 ACPI `\_SB.TCH0` node (`_HID "FTTS3683"`) to already be
 enumerated in Device Manager as `ACPI\FTTS3683` (expected Code 28/no driver)
 before this package can bind.
 
@@ -22,7 +21,7 @@ before re-arming it. It does not add S0-idle or wake-on-touch.
 1.0.15.0 adds a version resource and retains Windows 10 version 1709
 compatibility with KMDF 1.15. 1.0.15.1 also gates and drains deferred
 post-D0 interrupt service before display-off rail-down.
-1.0.16.0: all `WdfMemoryCreate` buffers `NonPagedPoolNx`. 1.0.16.1-diag (DIAG only): `FtFrameRing` capture, reader `tools/win/ft_frames.ps1`. Live-swap steps: `docs/archive/informes/TOUCH_FT3683.md` §Live swap procedure.
+1.0.16.0: all `WdfMemoryCreate` buffers `NonPagedPoolNx`. 1.0.16.1-diag (DIAG only): `FtFrameRing` capture, reader `tools/win/ft_frames.ps1`. Live-swap steps are below.
 §3b telemetry needs the diag build. `FtDisableSpi` works in both.
 
 Prerequisite: test signing + the `GARNET TEST SIGNING 2020` certificate
@@ -68,10 +67,14 @@ Human Interface Devices once `mshidkmdf` binds on top. A Code 10/43 here
 is informative (SPI/GPIO resources not matching, chip ID mismatch, etc.)
 — read the breadcrumbs below before changing anything.
 
-For a **live** replacement of an already-running device, follow
-`docs/archive/informes/TOUCH_FT3683.md` §Live install procedure (SYSTEM scheduled task,
-g8b phantom-device workaround, `Write-VolumeCache C`); do not install straight over
-a running stack — PnP query-remove crashes it.
+For a **live** replacement of an already-running device, do not install straight
+over a running stack — PnP query-remove crashes it. The observed P1–P6 procedure:
+
+1. Back up the bound SYS; stage INF and SYS in a fresh versioned directory and verify the remote hash.
+2. Create and sign a catalog covering both files; verify its signature and run `Write-VolumeCache C`.
+3. Use an ASCII/CRLF command file to run `pnputil /add-driver <inf> /install`, append output to a log, then append `EXIT=%ERRORLEVEL%` to the log. Put redirection before `echo` to avoid parsing the exit code as part of redirection.
+4. Run that file as a Highest-privilege SYSTEM scheduled task; a process started from SSH dies with the session. Check `EXIT=0`, `DEVPKEY_Device_DriverVersion`, and HID children.
+5. Remove only the outranked old `oemNN.inf` with `pnputil /delete-driver` (without `/uninstall`), clean up the task and staging, and run `Write-VolumeCache C`. If the stack crashes, the observed fallback was booting g8b and removing the affected package with `/delete-driver oemNN /uninstall`.
 
 ## 3. Read diagnostics over SSH
 
@@ -164,8 +167,7 @@ returns `STATUS_DEVICE_NOT_READY` if teardown already deleted it.
 
 - No firmware upload: the dead FT3658U ROMBOOT loader (`ftfwupdate.c`)
   was dropped entirely, not ported. FT3683G is expected to run from its
-  own on-chip flash (TianMa image already loaded by Android/bootloader);
-  see `docs/archive/informes/TOUCH_SPI_BUS.md` §4 point 6.
+  own on-chip flash (TianMa image already loaded by Android/bootloader).
 - No writes to `0xD0`/`0x9E`/`0x8B` (gesture/diffdata/charger-mode):
   deferred as UNKNOWN-safety on FT3683G silicon until chip-ID + report
   reads are confirmed on real hardware.

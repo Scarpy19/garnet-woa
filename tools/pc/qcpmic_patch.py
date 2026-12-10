@@ -7,7 +7,7 @@ signature and recomputes the PE checksum. Output is UNSIGNED; sign on device
 (tools/win/qcpmic_swap.ps1).
 
 usage: qcpmic_patch.py <original qcpmic7280.sys> <output.sys>
-Design/review: docs/archive/informes/PMIC_SPMI_BUTTONS.md, docs/informes/_qcpmic_patch_review.md
+Design/review: drivers/qcpmic-patch/README.md
 """
 import hashlib
 import struct

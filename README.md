@@ -18,21 +18,9 @@ the project's test-signed drivers, reducing system security.
 
 ## Status
 
-Observed on the project's device and driver set; hardware support is not
-guaranteed on another installation. An image alone does not provide the drivers.
-See [current status](docs/STATUS.md) for evidence and limitations.
-
-| Component | State | Since image |
-|---|---|---|
-| Windows desktop, CPU, USB | Working | G8b |
-| Touch and buttons | Working | G48 |
-| Battery and ADSP | Working | G57; clean G59 |
-| Bluetooth | Working, including LE and PAN | G63; recipe G65 |
-| Wi-Fi | Working (automatic startup, connection, standby, reconnect) | G79; clean G80 |
-| GPU acceleration | Investigation pending | — |
-| Audio | Parked | — |
-
-G80 also reconfirmed Bluetooth, battery and touch.
+Hardware support is not guaranteed on another installation; an image alone does
+not provide the drivers. See [current status](docs/STATUS.md) for supported
+components, evidence and limitations.
 
 ## Requirements
 

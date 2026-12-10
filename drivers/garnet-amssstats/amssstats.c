@@ -9,7 +9,7 @@
  * DISCARDED 2026-12-08 (user): the START/shim route is dropped, but the
  * GarnetAmssStats service stays on the phone (qcwlan7180 uses \Device\AMSSStats).
  * v1 source is not available; this v2 source is kept as reference only and
- * amssstats.v2.sys was deleted. Note: docs/archive/informes/WIFI_SHIM_START.md. */
+ * amssstats.v2.sys was deleted. */
 #include <ntddk.h>
 
 #define AMSS_IOCTL 0x81290800u

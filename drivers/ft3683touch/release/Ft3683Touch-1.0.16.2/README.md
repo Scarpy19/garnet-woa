@@ -56,4 +56,4 @@ If the touch stack prevents a normal boot, boot a g8b-like image without `TCH0`,
 
 ## Evidence
 
-G48 with 1.0.16.2: DIAG corpus completed; 30-minute touch plus screen-off/on soak passed without driver errors; five reboot checks passed. Driver Verifier was deliberately skipped after the platform-level verifier hang. See [TOUCH_FT3683.md](../../../../docs/archive/informes/TOUCH_FT3683.md) and [P7_VERIFIER_HANG.md](../../../../docs/archive/informes/P7_VERIFIER_HANG.md).
+G48 with 1.0.16.2: DIAG corpus completed; 30-minute touch plus screen-off/on soak passed without driver errors; five reboot checks passed. Driver Verifier was deliberately skipped after the platform-level verifier hang.

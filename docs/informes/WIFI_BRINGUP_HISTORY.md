@@ -1,6 +1,6 @@
 # Wi-Fi bring-up: historical anchors
 
-Current status and recipe: `WIFI_WCN399X_PLAN.md`. Evidence: `the per-boot image history` (line references below). Originals: `docs/archive/informes/WIFI_QRTR_SERVICES.md`, `WIFI_WPSS_PARENT.md`, `WIFI_WPSS_DEFERRED_START.md`; their proposed next steps and pre-G78 status are historical, not instructions.
+Current status and recipe: `WIFI_WCN399X_PLAN.md`. Evidence: `the per-boot image history` (line references below). Pre-G78 proposals are historical, not instructions.
 
 ## G79 startup gap and WLFW order
 - OBSERVED static: `cnss_open_ac_target` RVA `0xdc820` loads 120000 ms at RVA `0xdca10` / file offset `0xdbe10`, call at `0xdc998`; `tools/pc/patch_qcwlan7180_trwait.py` guards the original and patches to 2000 ms. Separate WLFW wait is not this gate.
@@ -10,7 +10,7 @@ Current status and recipe: `WIFI_WCN399X_PLAN.md`. Evidence: `the per-boot image
 ## QRTR and parent
 - OBSERVED G67: node 13 cached `0x0f`/128, `0x33`/3, `0x42`/111; no WLFW `0x45` v0–255. `0x2b` v2 instance 25 supports WPSS identity (INFERRED, not a universal mapping). Cache absence is not firmware absence. Log 42–43; lookup limitations `drivers/qcipcrouter7280-garnet/OBSERVER.md`.
 - OBSERVED G69: qcsubsys `.4408` GLINK-only enabled child enumeration; G70 boot2 had PDSR locator `0x40` and running parent/child, still no WLFW. Log 63, 70.
-- OBSERVED G71: TFTP and GLINK arrived, PIL_TZ did not; no WPSS node 13. Log 81–82, 86. Static RE: qcpil `276cb170` needs both AE865C08 and B726CD96 arrivals; latter publisher UNKNOWN. Route G/QcTrEE permanently discarded; safety audit `docs/archive/informes/WIFI_QCTREE_AUDIT_SAFETY.md`.
+- OBSERVED G71: TFTP and GLINK arrived, PIL_TZ did not; no WPSS node 13. Log 81–82, 86. Static RE: qcpil `276cb170` needs both AE865C08 and B726CD96 arrivals; latter publisher UNKNOWN. Route G/QcTrEE permanently discarded.
 - OBSERVED G73: removing WLAN interface `Local` restored parent; earlier `ImagePath` and mapping explanations alone were superseded. Log 115–122; detailed registry/WPP evidence `WIFI_SMP2P_PROBE.md`. Detection 1 means NOTLOADED, not proven adoption; parent restart after late START stopped WPSS on G76 (log 112).
 
 ## Deferred start and publication

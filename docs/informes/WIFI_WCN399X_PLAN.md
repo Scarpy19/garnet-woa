@@ -3,7 +3,7 @@
 ## Status (2026-12-09, owner of this fact)
 - **Daily/recipe image G80 `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9`** (2026-12-09, clean: G79 minus GarnetWpssDeferDxe/embedded WPSS/4 MiB FD; booted OK, Wi-Fi/BT/battery/touch). Previous: **G79 `a145c1c2ac5ec4b360e41f2d8fb96b449abb7f716c3bf792d0ac4b3f3f312624`** = UEFI WPSS PIL (screen `KEP: adsp=0 wpss=0`). OBSERVED: no script, START or child restart; interface `WiFi` (`Qualcomm(R) Wi-Fi B/G/N/AC (2x2) Svc`) appears by itself. **Gap SOLVED** (OBSERVED G79 boot 20:55, .4406/oem40): cause = `qcwlan7180 cnss_open_ac_target` hardcoded 120000 ms `NdisWaitEvent` waiting Tree Pass Through/SK interfaces `{ae865c08…}`/`{b726cd96…}` that never exist here; literal patched to 2000 ms (`tools/pc/patch_qcwlan7180_trwait.py`; package `drivers/qcwlan7180-garnet-4406`; INF .4406 oem40, `waitWlfwSvcTimeout`=60; install `tools/win/install_qcwlan_4406.ps1`; rollback requires restored .4404 package (cleanup removed staged copy)). fw ready +32.5 s vs +175 s; BT PAN +11.7 s; Wi-Fi up before desktop; 10 SSIDs. Detail `WIFI_BRINGUP_HISTORY.md`; ETL `collect/2026-12-08-g79-4406`. .4405 (oem38) superseded. BT/PnP coupling was the gap (now gone).
 - Earlier G79 "failing" boots (log 139–142) were checked too early; not failures (log 143).
-- G78 deferred base `adf8c0eeb624ea20239e6bed65747eed9646ffb5e2f5f1f2b3a572480571c0bc` and shim START v2: **DISCARDED** (user 2026-12-08); image deleted, sources in recipe log. Short note: `docs/archive/informes/WIFI_SHIM_START.md`.
+- G78 deferred base `adf8c0eeb624ea20239e6bed65747eed9646ffb5e2f5f1f2b3a572480571c0bc` and shim START v2: **DISCARDED** (user 2026-12-08); image deleted, sources in recipe log.
 - OBSERVED: mobile hotspot works (user, brief test 2026-12-09).
 - Last boot: G79 + .4406 (OBSERVED 2026-12-09 00:49:51, post-cleanup).
 - Status (2026-12-09 boot 00:49:51): cleanup DONE (`WIN_CLEANUP.md`); **MAC source CONFIRMED** — real MAC, sole source `ServiceState\qcwlan\Data\macaddress.txt` (System32 copy deleted at boot, owner `MAC_AUTOSOURCE.md`); IP <WIN_WIFI_IP>; BDF read / no install; connect tested; auto-reconnect after restart OK (user). 2026-12-10 user: startup time and long-run stability confirmed OK; watch item closed (was: one boot at +207 s, single sample, cause UNKNOWN). Prior shutdown 6006→13 17 s (1074→6006 21 s; Diag-Perf 200 = 81 s): contaminated (clock +37 s at boot + background rd of SoftwareDistribution\Download) ⇒ INFERRED, not clean. Remaining: BDF board/path/scan evidence at next independently needed reboot. UI lag / sshd stalls / slow shutdown likely Defender (`collect/offtopic/UI_LAG.md`); tracing disarmed unless symptom returns. Scrub BDADDR before publish.
@@ -24,8 +24,8 @@
 - Plan A (parent chain needing PIL_TZ/QcTrEE): blocked; `WIFI_BRINGUP_HISTORY.md`.
 
 ## Discarded routes
-- Route G (stock stack with QcTrEE): **DISCARDED permanently** by user 2026-12-08, not a fallback. Audits archived: `docs/archive/informes/WIFI_QCTREE_AUDIT_SAFETY.md`, `docs/archive/informes/WIFI_QCTREE_AUDIT_REQS.md`.
-- Plan A providers (TFTP and PIL_TZ RE): archived `docs/archive/informes/WIFI_WPSS_PROVIDERS.md`.
+- Route G (stock stack with QcTrEE): **DISCARDED permanently** by user 2026-12-08, not a fallback.
+- Plan A providers (TFTP and PIL_TZ RE): historical investigation in `WIFI_BRINGUP_HISTORY.md`.
 
 ## Open items (ordered)
 1. **Auto-start gap: SOLVED** (OBSERVED G79 .4406 boot 20:55): hardcoded 120000 ms `NdisWaitEvent` in `cnss_open_ac_target` → 2000 ms; fw ready +32.5 s (vs +175 s), Wi-Fi before desktop. Residual: Tree interfaces still absent (bypass, not fix); association/connect tested separately (item 5). Detail `WIFI_BRINGUP_HISTORY.md`.
@@ -39,4 +39,4 @@
 9. **Pre-publish**: scrub BDADDR `<GARNET_BT_MAC>` and all MAC values from public files (`PUBLISH_PLAN.md`); see STATUS pre-publish checklist.
 
 ## Map
-Pre-rewrite plan (G68–G73 narrative; images deleted 2026-12-08): `docs/archive/informes/WIFI_WCN399X_PLAN.pre-g78-20261208.md`. Topic docs: `WIFI_SMP2P_PROBE.md`, `WIFI_BRINGUP_HISTORY.md`, `WIFI_ANDROID_SEQUENCE.md`. Images: `STATUS.md`.
+Topic docs: `WIFI_SMP2P_PROBE.md`, `WIFI_BRINGUP_HISTORY.md`, `WIFI_ANDROID_SEQUENCE.md`. Images: `STATUS.md`.

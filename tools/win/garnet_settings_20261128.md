@@ -20,7 +20,7 @@ No reboot, no BT/network adapter changes, no driver changes, no log clearing. `W
 | `...\WindowsUpdate\AU\NoAutoRebootWithLoggedOnUsers` (DWORD) | 1 | 1 (already correct; re-asserted) | keep 1 |
 | `HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching\SearchOrderConfig` (DWORD) | 1 | 0 | `New-ItemProperty ... -Name SearchOrderConfig -Value 1 -PropertyType DWord -Force` |
 | `HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata\PreventDeviceMetadataFromNetwork` (DWORD) | 0 | 1 | `New-ItemProperty ... -Name PreventDeviceMetadataFromNetwork -Value 0 -PropertyType DWord -Force` |
-| Power plan USB selective suspend (`SUB_USB 2a737441… / 48e6b7a6…`, set 2026-11-30) | AC=1 DC=1 | AC=0 DC=0 (survives SUTOUG PD-charger unplug; docs/archive/informes/VBUS_OTG.md) | `powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg /setdcvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg /setactive SCHEME_CURRENT` |
+| Power plan USB selective suspend (`SUB_USB 2a737441… / 48e6b7a6…`, set 2026-11-30) | AC=1 DC=1 | AC=0 DC=0 (survives SUTOUG PD-charger unplug) | `powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg /setdcvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg /setactive SCHEME_CURRENT` |
 
 `$wu` = `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate`. Full revert: `tools/win/revert_garnet_settings.ps1` (not run).
 

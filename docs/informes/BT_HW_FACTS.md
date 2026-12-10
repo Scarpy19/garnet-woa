@@ -1,6 +1,6 @@
 # BT hardware facts: WCN399x (Cherokee) over HS UART 0xa94000
 
-BT DONE: native Windows BT works on G63 + miniPEP 0.2.6; recipe G65 (2026-12-07). Boot-by-boot evidence: full copy `docs/archive/informes/BT_HW_FACTS.full-20261207.md` + per-boot log `the per-boot image history`.
+BT DONE: native Windows BT works on G63 + miniPEP 0.2.6; recipe G65 (2026-12-07). Boot-by-boot evidence: the per-boot image history.
 
 ## Chip identity (OBSERVED via Android HAL)
 
@@ -55,4 +55,4 @@ BT DONE: native Windows BT works on G63 + miniPEP 0.2.6; recipe G65 (2026-12-07)
 Rails/cmd-db addresses, SE5/WCN399x UART facts, TLMM and ClockDxe patterns are reusable; Wi-Fi adds WPSS PIL (separate, G66 full-WPSS).
 
 ---
-Full detail: `docs/archive/informes/BT_HW_FACTS.full-20261207.md`. Boot-by-boot evidence and images: `the per-boot image history`.
+Boot-by-boot evidence and images: the per-boot image history.

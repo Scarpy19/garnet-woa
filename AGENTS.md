@@ -1,6 +1,6 @@
 # Garnet agent entry
 
-Windows 11 23H2 ARM64 runs from external USB via RAM-loaded Mu-Silicium. Start with `docs/INDEX.md` → `docs/STATUS.md` → tail of `patches/recipe-20261126/README.md` (maintainer-only, untracked per-boot log). `patches/`, `collect/`, `dumps/`, `sources/` and `tools/local.env` values are maintainer-only. Missing docs: `docs/archive/INDEX.md`. Terminology: `GLOSSARY.md`; decisions: `docs/adr/`. Documentation edits: `docs/DOCS_PROCESS.md` (snapshot first; one fact, one owner). Public contributors: clone via `uefi/setup.sh` and create their own `tools/local.env`.
+Windows 11 23H2 ARM64 runs from external USB via RAM-loaded Mu-Silicium. Start with `docs/INDEX.md` → `docs/STATUS.md` → tail of `patches/recipe-20261126/README.md` (maintainer-only, untracked per-boot log). `patches/`, `collect/`, `dumps/`, `sources/` and `tools/local.env` values are maintainer-only. Closed topics/history: `docs/archive/INDEX.md` (maintainer-only, untracked). Terminology: `GLOSSARY.md`; decisions: `docs/adr/`. Documentation edits: `docs/DOCS_PROCESS.md` (snapshot first; one fact, one owner). Public contributors: clone via `uefi/setup.sh` and create their own `tools/local.env`.
 
 ## Safety
 

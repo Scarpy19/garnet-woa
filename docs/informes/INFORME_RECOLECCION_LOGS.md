@@ -1,7 +1,7 @@
 # Log and dump collection — current procedure
 
 Agreed 2026-11-24; used for all captures G13–G29. Summary also in `AGENTS.md` ("Dump capture"); dumps live in `dumps/` (0700, moved from repo root 2026-11-29); state in `docs/STATUS.md`.
-History: 10 s DIAG pauses removed 2026-11-25; DEBUG level unchanged. Dumps `ramdump_txtring_20261124_004330` and `ramdump_wlfixed_8e85132f_20261124_014759` deleted (metadata in the docs archive; the latter actually belongs to image `76866062…`). ID24→blr instrumentation narrative is archived; see `docs/archive/INDEX.md:72` (original `INFORME_HANDOFF_ID24.md` is absent).
+History: 10 s DIAG pauses removed 2026-11-25; DEBUG level unchanged. Dumps `ramdump_txtring_20261124_004330` and `ramdump_wlfixed_8e85132f_20261124_014759` deleted; the latter belongs to image `76866062…`.
 
 ## Verified facts
 | Fact | Evidence |

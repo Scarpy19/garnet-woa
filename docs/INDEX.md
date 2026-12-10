@@ -19,7 +19,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
   - `qcpdsr-garnet` — PDSR (WPSS parent chain; `wpssr.jsn`). Active Wi-Fi parent.
   - `qcsubsys7280-garnet` — qcsubsys 7280 WPSS parent (active `.4408`, oem33).
   - `qcwlan7180-garnet-4406` — active WCN3990 WLAN .4406/oem40 package; garnet BDF installed and read. `qcwlan7180-garnet` holds the original binary source for the patch script.
-  - `garnet-amssstats` — `GarnetAmssStats` shim (`\Device\AMSSStats`, used by qcwlan7180). START/shim v2 DISCARDED 2026-12-08; service stays on the phone. Note: `docs/archive/informes/WIFI_SHIM_START.md`.
+  - `garnet-amssstats` — `GarnetAmssStats` shim (`\Device\AMSSStats`, used by qcwlan7180). START/shim v2 DISCARDED 2026-12-08; service stays on the phone.
   - Obsolete Wi-Fi experiments (not in use; qcwlan7280/qcpil/qctftp/wpss-firmware packages deleted 2026-12-08): `qcwlan7280-garnet` (QMI err 94, NOT_SUPPORTED), `qcpil-garnet` (PIL driver, needs PIL_TZ), `qctftp-garnet` (TFTP provider, Plan A), `wpss-firmware-garnet` (firmware ext, Code 43 source), `garnet-smemprobe` (read-only SMEM probe; caused WHEA BSOD on G76, image deleted 2026-12-08).
 - Dumps: `dumps/ramdump_*` (private, 0700); closed dumps archived in `dumps/ARCHIVED-20261208-closed-dumps.tar.xz` (see `dumps/ARCHIVED.md`); capture `docs/informes/INFORME_RECOLECCION_LOGS.md`.
 - `docs/refs/` — user-provided PDFs. Not agent-curated.
@@ -47,9 +47,3 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `WHEA_DUMP_METHOD.md` | Windows forensics from dumps (bugcheck, WHEA, PDBs) |
 | `KMDF_TOOLCHAIN.md` | driver build toolchain |
 | `NOUFS_WRITE_RISK.md` | UFS write-risk rationale |
-
-## Archived (read only when needed)
-Closed topics, moved to `docs/archive/informes/` (plain .md, same content):
-- Wi-Fi (2026-12-08): `WIFI_QRTR_SERVICES.md`, `WIFI_WPSS_PARENT.md`, `WIFI_WPSS_DEFERRED_START.md` (merged into `WIFI_BRINGUP_HISTORY.md`), `WIFI_QCTREE_AUDIT_SAFETY.md`, `WIFI_QCTREE_AUDIT_REQS.md` (route G discarded), `WIFI_WPSS_PROVIDERS.md` (TFTP/PIL_TZ RE, plan A), `WIFI_WPSS_PARENT_G68-G70.md`, `WIFI_WPSS_PARENT_G71-G77.md`, `WIFI_WCN399X_PLAN.pre-g78-20261208.md`, `WIFI_WCN399X_PLAN.full-20261207.md`, `WIFI_SHIM_START.md` (G78 deferred START + shim v2 discarded, short note).
-- Earlier closed topics (2026-12-07): BT_WIN_DESIGN, BT_NATIVE_RE, BT_UBPORTS_REF, BT_HW_FACTS.full-20261207, WIFI_BT (old static Wi-Fi/BT study; superseded), TOUCH_FT3683 / TOUCH_SPI_BUS / TOUCH_POWER (touch done), PMIC_SPMI_BUTTONS, QCPMIC_PATCH, BSRC_FORMAT, BATTERY_POWER, PM8350B_REGMAP, ADSP_WINDOWS_RESEARCH, VBUS_OTG (VBUS works G59), UEFI_VBUS_STUDY, AUDIO (parked), PERIPHERALS_DRIVERS, P7_VERIFIER_HANG. Goal-phase history: `docs/archive/GOAL_HISTORY.md`.
-Older merged/snapshot material: `docs/archive/INDEX.md`.

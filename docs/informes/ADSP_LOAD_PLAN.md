@@ -1,6 +1,6 @@
 # ADSP load plan — owner (UEFI PIL working on G56f–G59, 2026-11-29; G57/G58 images deleted)
 
-Firmware/BattMngr wire facts: [ADSP research](../archive/informes/ADSP_WINDOWS_RESEARCH.md).
+Firmware load details and constraints are recorded below.
 Working battery: [WIN_BATTERY.md](WIN_BATTERY.md). UFS rules:
 [NOUFS_WRITE_RISK.md](NOUFS_WRITE_RISK.md) and `AGENTS.md`. Per-boot ground
 truth: `the per-boot image history`. Routes below are boot-separated.

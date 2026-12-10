@@ -38,7 +38,8 @@ signtool sign /fd SHA256 /a /s My /sha1 $($cert.Thumbprint) C:\staging\minipep.c
 ```
 
 Secure Boot must be off. HVCI compatibility with a test-signed boot-start
-driver is unverified; reboot after enabling test-signing.
+driver is unverified; reboot after enabling test-signing. The device RTC can
+lag real time: certificate validity must cover the device's current date.
 
 ## Catalog acceptance
 
