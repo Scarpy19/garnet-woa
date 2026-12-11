@@ -15,7 +15,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |
 | `g8b` | `51b1854c2d4007f8765e849346281b86bd16a09174904b93e245e1f9136fff23` | minimal recipe (detail `REPLICATION_GUIDE.md`) |
 
-Also on disk: `g81` (earlier GPU DIAG), `g83/g84/g86–g88` (USB intermediates); results: per-boot log. `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
+Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
 Live tree `sources/Mu-Silicium-v4.1` = G89 recipe; G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 
