@@ -1,21 +1,21 @@
 # USB host in UEFI
 
-Owner of xHCI host facts: Mu `MdeModulePkg` XhciDxe replacing the Qcom prebuilt, the DMA bounce buffer and the xHCI MMIO-window fix. Evidence: per-boot log G83–G89 (`the per-boot image history`), saved diffs in `the private UEFI source history`.
+Owner of xHCI host facts. Clean G80/G82 (rollback) use the Qualcomm (stock binary) XhciDxe `708007cf…` (OBSERVED, G85 build verify); the open-source Mu `MdeModulePkg` XhciDxe + DMA bounce + xHCI MMIO-window fix apply from G89 (G83–G88 were Mu-transition experiments, table below). Evidence: per-boot log G83–G89 (`the per-boot image history`), saved diffs in `the private UEFI source history`.
 
 ## Problem (OBSERVED, external user report)
 
-- Sitecom ACN-5003 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom prebuilt XhciDxe `708007cf…`: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
+- Sitecom ACN-5003 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom (stock binary) XhciDxe `708007cf…` used by clean G80/G82: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
 - Our hub `214b:7250` worked on the same firmware.
 
 ## Qcom prebuilt XhciDxe
 
-- `Binaries/garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi`; FILE_GUID `B7F50E91-A759-412C-ADE4-DCD03E7F7C28`; sha256 `708007cf9dd17307…` (OBSERVED).
+- `Binaries/garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi`; FILE_GUID `B7F50E91-A759-412C-ADE4-DCD03E7F7C28`; sha256 `708007cf9dd17307…` (OBSERVED in clean G80/G82, G85 build verify).
 - RE: Address Device is issued without Disable Slot and with a single attempt (INFERRED from the binary).
 - Links `UncachedMemoryAllocationLib` (`UncachedMemoryAllocationLib.c` string, OBSERVED).
 
 ## Decision
 
-- Replace the Qcom prebuilt with Mu `MdeModulePkg/Bus/Pci/XhciDxe` built from source, same FILE_GUID so it loads in its place.
+- From G89 (after the G83–G88 Mu-transition experiments): replace the Qcom prebuilt with Mu `MdeModulePkg/Bus/Pci/XhciDxe` built from source, same FILE_GUID so it loads in its place.
 - Compatible with Qcom `XhciPciEmulationDxe` (RE): PciIo widths 8/16/32, identity Map, Attributes `0x700`.
 - Series: `uefi/patches/Mu_Basecore/0005-xhci-mu.patch` (source switch, bounce, diagnostics), `0006-usb-ok-line.patch`, `uefi/xhci-emul.json` (emulation window).
 
@@ -23,12 +23,13 @@ Owner of xHCI host facts: Mu `MdeModulePkg` XhciDxe replacing the Qcom prebuilt,
 
 | Image | Hash | Change | Result |
 |---|---|---|---|
+| G80/G82 (clean) | see `STATUS.md` | Qualcomm (stock binary) XhciDxe `708007cf…` (no Mu) | baseline / rollback |
 | G83 | `0092160d…` | Qcom XhciDxe → Mu source + Address Device debug | INVALID: G81 GPU/MDSS DIAG still in the live tree; DALLOG HWIO map fail CKCLBO_O → Clock_InitBases ASSERT crashdump before USB |
 | G84 | `70cf29b1…` | clean G82 + `xhci-mu.g84.diff` (Mu XhciDxe `8bcabb78…`) | FAIL: `XhcReadExtCapReg … Invalid Parameter at 36`; with either hub 4× `UsbBuildDescTable: failed to get device descriptor - Invalid Parameter`; no Address Device failure (address assigned); Windows does not boot |
 | G86 | `c9d45052…` | G84 + `xhci-reject.g86.diff` (merged MaxPkt/speed guards + reject print) | `XhcControlTransfer reject: Dev 1 Spd 2 MaxPkt 0 Req 06 Val 0100 Len 18`; HS speed correct; 8-byte GET_DESCRIPTOR returns success but bMaxPacketSize0 reads 0 |
 | G87 | `0e787e62…` | G86 + `xhci-bounce.g87.diff` (MemPool bounce for all URB data) | OK: both hubs enumerate; Windows boots from SanDisk on a powered hub; kbd/mouse OK; Wi-Fi reachable |
 | G88 | `c50e3cec…` | G87 + `usb-ok-line.g88.diff` | OK: USB OK line per configured device; rest as G87; FVMAIN 576 B free |
-| G89 | `f9bacaf9…` | G88 + XhciPciEmulationDxe window patch | OK: ExtCap error gone; USB OK lines; Windows/kbd/mouse/Wi-Fi OK; user check: 93 devices, 0 problem, 0 System Level1–3 events |
+| G89 | `f9bacaf9…` | G88 (Mu XhciDxe from source + DMA bounce) + XhciPciEmulationDxe window patch | OK: ExtCap error gone; USB OK lines; Windows/kbd/mouse/Wi-Fi OK; user check: 93 devices, 0 problem, 0 System Level1–3 events |
 
 Root cause fixed by G87: non-coherent data-stage DMA into the caller buffer; DSDT USB0 `_CCA=0` (`DSDT.usb5.dsl:120`). Rings live in MemPool and worked.
 

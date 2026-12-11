@@ -42,4 +42,6 @@ The historical clean verification build (G80) used a private mount namespace to 
 checkout at the G80 build path: debug paths are embedded in DEBUG binaries.
 Its complete FV and linked BDS/KEP EFI matched G80 byte-for-byte; the overall
 boot image differed because build-time data and gzip metadata are not fixed.
+G80 used the Qualcomm (stock binary) XhciDxe (`708007cf…`); the Mu XhciDxe
+in this series applies from G89.
 Do not assume another build is identical without checking it.

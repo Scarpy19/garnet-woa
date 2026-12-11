@@ -7,8 +7,8 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | Image | SHA-256 | Role |
 |---|---|---|
 | `g89` | `f9bacaf9bec50d0e06f55993492d092324798b030ddd3406c6ce871b316ceff7` | **current verified image**: Mu XhciDxe from source + DMA bounce + xHCI MMIO window (owner `USB_HOST_UEFI.md`); booted 2026-12-11: Windows, kbd/mouse, Wi-Fi, 0 problem devices |
-| `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | previous verified image / rollback: clean Wi-Fi recipe rebuilt from the published series; G82 boots 1–2 and kit checks (per-boot log 200–206) |
-| `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe (2026-12-09): G79 minus deferred-route leftovers; booted OK |
+| `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | previous verified image / rollback: clean Wi-Fi recipe rebuilt from the published series; Qualcomm (stock binary) XhciDxe `708007cf…`, not Mu (Mu from G89); G82 boots 1–2 and kit checks (per-boot log 200–206) |
+| `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe (2026-12-09): G79 minus deferred-route leftovers; Qualcomm (stock binary) XhciDxe `708007cf…` (Mu only from G89); booted OK |
 | `g59` | `27f02bc57331aabd83831379ddcb7195c107ed80ac6ff40de7b761ca36f03d71` | clean phase-2 recipe (ADSP + battery; G57 minus DIAG); 3 boots + 10.9-min standby OK |
 | `g65` | `67a1651d5eba5bd4cf06f077c62ea25ec3bd7122c0ff5741da8b024e091c6130` | BT recipe (G64 + BT summary); boots OK |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |
@@ -36,7 +36,7 @@ Live tree `sources/Mu-Silicium-v4.1` = G89 recipe; G81 DIAG removed 2026-12-11 (
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
+1. **GPU G95 current** (`cdfa6b9f…`, G89-based: Mu XhciDxe): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
 2. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions

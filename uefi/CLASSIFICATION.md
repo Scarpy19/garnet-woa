@@ -156,7 +156,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.orig` — historical/unused
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.preebs.bak` — historical/unused
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.recipe-9382.bak` — historical/unused
-- `garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi.orig` — historical/unused
+- `garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi.orig` — historical/unused in this series; stock Qcom binary lineage (G80/G82; Mu source XhciDxe from G89)
 - `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.dmafix` — historical/unused
 - `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.orig` — historical/unused
 - `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi.recipe-e04b.bak` — historical/unused
