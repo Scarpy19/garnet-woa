@@ -1,4 +1,4 @@
-# Status (2026-12-11) — G89 USB host verified; next external test or GPU G90
+# Status (2026-12-11) — G89 USB host verified
 
 Log: `the per-boot image history` (authoritative per-image hashes/commands). Owners: `docs/INDEX.md`.
 
@@ -37,9 +37,8 @@ Live tree `sources/Mu-Silicium-v4.1` = G89 recipe; G81 DIAG removed 2026-12-11 (
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **External user test of G89** (`USB_HOST_UEFI.md`); whether the Sitecom hub is fixed is UNKNOWN.
-2. **GPU G90 pending** (`GPU.md`; G85 DIAG result in the per-boot log).
-3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
+1. **GPU G90 pending** (`GPU.md`; G85 DIAG result in the per-boot log).
+2. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions
 

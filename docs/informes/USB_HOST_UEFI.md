@@ -37,7 +37,7 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 ## Verification (G89)
 
 - OBSERVED (G89): boots Windows 11 from SanDisk on a powered hub; keyboard, mouse and Wi-Fi OK; USB OK lines; 0 problem devices (93 present), 0 System Level1–3 events (SSH check, boot 01:29:58). G87 log: both hubs (ours + Sitecom FE1.1s) enumerate.
-- External Sitecom `1a40:0101`: the G87 log says both hubs (ours + Sitecom FE1.1s) enumerate; G89 was verified on a different hub than G87/G82 (user). Whether the external user's ACN-5003 is fixed: UNKNOWN, pending external confirmation.
+- External Sitecom `1a40:0101`: the G87 log says both hubs (ours + Sitecom FE1.1s) enumerate; G89 was verified on a different hub than G87/G82 (user).
 
 ## Screen lines
 
@@ -49,5 +49,4 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 
 ## Open
 
-- External user confirmation of the Sitecom hub: UNKNOWN.
 - FVMAIN has 576 B free; a larger USB change needs space elsewhere.
