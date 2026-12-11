@@ -36,7 +36,7 @@ Live tree `sources/Mu-Silicium-v4.1` = G89 recipe; G81 DIAG removed 2026-12-11 (
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G90 pending** (`GPU.md`; G85 DIAG result in the per-boot log).
+1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
 2. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions
