@@ -8,7 +8,6 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 |---|---|---|
 | `g89` | `f9bacaf9bec50d0e06f55993492d092324798b030ddd3406c6ce871b316ceff7` | **current verified image**: Mu XhciDxe from source + DMA bounce + xHCI MMIO window (owner `USB_HOST_UEFI.md`); booted 2026-12-11: Windows, kbd/mouse, Wi-Fi, 0 problem devices |
 | `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | previous verified image / rollback: clean Wi-Fi recipe rebuilt from the published series; G82 boots 1–2 and kit checks (per-boot log 200–206) |
-| `g85` | `a1e81f74da44078db78c8fd61d5711dc1c3f6c2b4b07090b93b96b775be86237` | GPU DIAG, see `GPU.md` |
 | `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe (2026-12-09): G79 minus deferred-route leftovers; booted OK |
 | `g59` | `27f02bc57331aabd83831379ddcb7195c107ed80ac6ff40de7b761ca36f03d71` | clean phase-2 recipe (ADSP + battery; G57 minus DIAG); 3 boots + 10.9-min standby OK |
 | `g65` | `67a1651d5eba5bd4cf06f077c62ea25ec3bd7122c0ff5741da8b024e091c6130` | BT recipe (G64 + BT summary); boots OK |
