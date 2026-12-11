@@ -1,0 +1,53 @@
+# USB host in UEFI
+
+Owner of xHCI host facts: Mu `MdeModulePkg` XhciDxe replacing the Qcom prebuilt, the DMA bounce buffer and the xHCI MMIO-window fix. Evidence: per-boot log G83–G89 (`the per-boot image history`), saved diffs in `the private UEFI source history`.
+
+## Problem (OBSERVED, external user report)
+
+- Sitecom ACN-5003 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom prebuilt XhciDxe `708007cf…`: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
+- Our hub `214b:7250` worked on the same firmware.
+
+## Qcom prebuilt XhciDxe
+
+- `Binaries/garnet/QcomPkg/Drivers/XhciDxe/XhciDxe.efi`; FILE_GUID `B7F50E91-A759-412C-ADE4-DCD03E7F7C28`; sha256 `708007cf9dd17307…` (OBSERVED).
+- RE: Address Device is issued without Disable Slot and with a single attempt (INFERRED from the binary).
+- Links `UncachedMemoryAllocationLib` (`UncachedMemoryAllocationLib.c` string, OBSERVED).
+
+## Decision
+
+- Replace the Qcom prebuilt with Mu `MdeModulePkg/Bus/Pci/XhciDxe` built from source, same FILE_GUID so it loads in its place.
+- Compatible with Qcom `XhciPciEmulationDxe` (RE): PciIo widths 8/16/32, identity Map, Attributes `0x700`.
+- Series: `uefi/patches/Mu_Basecore/0005-xhci-mu.patch` (source switch, bounce, diagnostics), `0006-usb-ok-line.patch`, `uefi/xhci-emul.json` (emulation window).
+
+## Image chain (one line each; detail per-boot log)
+
+| Image | Hash | Change | Result |
+|---|---|---|---|
+| G83 | `0092160d…` | Qcom XhciDxe → Mu source + Address Device debug | INVALID: G81 GPU/MDSS DIAG still in the live tree; DALLOG HWIO map fail CKCLBO_O → Clock_InitBases ASSERT crashdump before USB |
+| G84 | `70cf29b1…` | clean G82 + `xhci-mu.g84.diff` (Mu XhciDxe `8bcabb78…`) | FAIL: `XhcReadExtCapReg … Invalid Parameter at 36`; with either hub 4× `UsbBuildDescTable: failed to get device descriptor - Invalid Parameter`; no Address Device failure (address assigned); Windows does not boot |
+| G86 | `c9d45052…` | G84 + `xhci-reject.g86.diff` (merged MaxPkt/speed guards + reject print) | `XhcControlTransfer reject: Dev 1 Spd 2 MaxPkt 0 Req 06 Val 0100 Len 18`; HS speed correct; 8-byte GET_DESCRIPTOR returns success but bMaxPacketSize0 reads 0 |
+| G87 | `0e787e62…` | G86 + `xhci-bounce.g87.diff` (MemPool bounce for all URB data) | OK: both hubs enumerate; Windows boots from SanDisk on a powered hub; kbd/mouse OK; Wi-Fi reachable |
+| G88 | `c50e3cec…` | G87 + `usb-ok-line.g88.diff` | OK: USB OK line per configured device; rest as G87; FVMAIN 576 B free |
+| G89 | `f9bacaf9…` | G88 + XhciPciEmulationDxe window patch | OK: ExtCap error gone; USB OK lines; Windows/kbd/mouse/Wi-Fi OK; user check: 93 devices, 0 problem, 0 System Level1–3 events |
+
+Root cause fixed by G87: non-coherent data-stage DMA into the caller buffer; DSDT USB0 `_CCA=0` (`DSDT.usb5.dsl:120`). Rings live in MemPool and worked.
+
+G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd800`; the MMIO window Length was last ext cap | 3, now `0xD800` (dwc3 register size). It fixes the name read of the last Supported Protocol cap at +0x24 (`XhcReadExtCapReg … at 36`). Emulation sha256 `e3d1b9bb…` → `51501316…`.
+
+## Verification (G89)
+
+- OBSERVED (G89): boots Windows 11 from SanDisk on a powered hub; keyboard, mouse and Wi-Fi OK; USB OK lines; 0 problem devices (93 present), 0 System Level1–3 events (SSH check, boot 01:29:58). G87 log: both hubs (ours + Sitecom FE1.1s) enumerate.
+- External Sitecom `1a40:0101`: the G87 log says both hubs (ours + Sitecom FE1.1s) enumerate; G89 was verified on a different hub than G87/G82 (user). Whether the external user's ACN-5003 is fixed: UNKNOWN, pending external confirmation.
+
+## Screen lines
+
+- Pre-G89 window bug: `XhcReadExtCapReg: Pci Io Read error - Invalid Parameter at 36`.
+- Qcom prebuilt Address Device failure: `XhcControlTransfer: error - Device Error, transfer - 100`; `failed to set device address`.
+- Mu reject guard: `XhcControlTransfer reject: Dev %d Spd %d MaxPkt %d Req %02x Val %04x Len %d`.
+- Mu Address Device failure: `Slot %d address not assigned successfully. Status = %r CC=%d PORTSC=0x%08x Speed=%d Route=0x%08x`.
+- USB OK line: `USB: %04x:%04x class %02x speed %d addr %d tier %d port %d OK`.
+
+## Open
+
+- External user confirmation of the Sitecom hub: UNKNOWN.
+- FVMAIN has 576 B free; a larger USB change needs space elsewhere.

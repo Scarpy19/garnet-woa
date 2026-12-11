@@ -38,6 +38,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `BT_HW_FACTS.md` | BT/WCN399x hardware: LDO rails, UART pulse power-up, SW_CTRL, BDADDR, UEFI power-on (G60a–G65) |
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
 | `GPU.md` | GPU static study; R4 acceleration and R2 display-only routes |
+| `USB_HOST_UEFI.md` | USB host: Mu XhciDxe replacing the Qcom prebuilt, DMA bounce, xHCI MMIO window; G83–G89 results |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |

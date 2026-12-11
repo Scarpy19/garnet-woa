@@ -64,7 +64,7 @@ GOP Basic Display remains current fallback, not an implementation route.
 
 ## 10. DIAG boundary
 
-G81 read-only GPU DIAG image built and reviewed, not booted. Strict allowlist/exclusions, EBS ordering, and screen markers: `DIAG_GPU_READONLY_DESIGN.md`. GPU-local RSCC/PDC permission above is for a future driver, not expanded DIAG probing. Unclocked MMIO may trigger WHEA.
+G85 (`a1e81f74…`, `sources/g85-clean`, `*.g85.*` in `patches/recipe-20261126/`) supersedes G81 as GPU DIAG image: clean G82 + G81 DIAG, 5 clock-window identity MMIO mappings dropped (ClockDxe/HWIO `AddMemorySpace` ACCESS_DENIED = G81/G83 early-DXE failure cause, INFERRED static), `GdMapped` AT guard added. **G85 OBSERVED (2026-12-11):** ONLY `GD:ARMED EBS_TAIL` + `GD:GATE EBS_TAIL SKIP HANDOFF` (`DxeMain.g85.c:805,828`); no `GD:DISABLED/INIT/BEGIN DXE_END/DELTA/END`; Windows booted OK. INFERRED chain: `GdInit` (KEP constructor in BdsDxe, `KernelErrataPatcherLib.c:1049`) `AllocatePages(AllocateAddress,EfiReservedMemoryType)` @0xC1000000 (`GpuDiagG81.inc:443`) fails — new `Reserv` entry is already-Reserved, `CoreConvertPages` requires Conventional (`Page.c:730-738`) — early return (:445) before `InstallConfigurationTable` (:459)/EndOfDxe `CreateEventEx` (:461) ⇒ Phase1 (`GdEndDxe` :429) never registered/ran (did-not-run, not just invisible; `GD:DISABLED` early-screen invisibility UNKNOWN), no handoff GUID ⇒ `GdCoreCache` FALSE, `GdMapped` never reached. Code IS in built BdsDxe/DxeCore (strings verified); `PcdDebugPrintErrorLevel 0x80000002` includes WARN (ARMED/GATE visible). Reaching EBS ⇒ ClockDxe passed (fix works). Strict allowlist/exclusions, EBS ordering, and screen markers: `DIAG_GPU_READONLY_DESIGN.md`. GPU-local RSCC/PDC permission above is for a future driver, not expanded DIAG probing. Unclocked MMIO may trigger WHEA.
 
 ## 11. Ranked blockers
 
@@ -76,7 +76,7 @@ G81 read-only GPU DIAG image built and reviewed, not booted. Strict allowlist/ex
 
 ## 12. Resume here
 
-1. If approved, boot G81 read-only DIAG; review capture against `DIAG_GPU_READONLY_DESIGN.md`.
+1. G90 (user-approved; G86–G89 = USB host line): G89 recipe + G85 DIAG + 0xC1000000 DIAG RAM entry `Reserv`→`Conv` (restore AllocateAddress path); boot, capture `GD:DISABLED/INIT/BEGIN DXE_END/GATE…` lines first, then read RAM 0xC1000000 via smemprobe if Phase1 ran.
 2. Choose/design compliant R4 power backend; do not use APPS RPMh TCS.
 3. Draft R2 KMDOD skeleton/ownership design.
 4. Write R4 A710 KMD plan using Sharky as reference; isolate nonportable assumptions and AGPL obligations.

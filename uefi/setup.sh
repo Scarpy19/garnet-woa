@@ -24,6 +24,7 @@ for repo in Mu-Silicium Mu_Basecore Binaries; do
   done
 done
 python3 "$here/patch-usb-host.py" "$dest/Binaries/garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi"
+python3 "$here/patch-usb-host.py" "$dest/Binaries/garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi" "$here/xhci-emul.json"
 acpi=$dest/Silicium-ACPI/Platforms/Xiaomi/garnet
 mkdir -p "$acpi"
 cp "$here/acpi/"{DSDT.usb5.dsl,GTDT.dsl,PPTT.dsl,AcpiTables.inf} "$acpi/"

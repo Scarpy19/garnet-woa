@@ -26,6 +26,7 @@ GROUPS = {
             "Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf",
             "Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc"],
         "0003-garnet-platform": [
+            "Platforms/Xiaomi/garnetPkg/Include/APRIORI.inc",
             "Platforms/Xiaomi/garnetPkg/Include/DXE.inc",
             "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c",
             "Platforms/Xiaomi/garnetPkg/garnet.dsc",
@@ -42,10 +43,17 @@ GROUPS = {
         "0004-runtime-variables": [
             "SecurityPkg/Library/AuthVariableLib/AuthService.c",
             "SecurityPkg/Library/AuthVariableLib/AuthVariableLib.inf"],
+        "0005-xhci-mu": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h"],
+        "0006-usb-ok-line": ["MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c"],
     },
     "Binaries": {"0001-pil-config": ["garnet/RawFiles/uefipil.cfg"]},
 }
 USB = "garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi"
+XHCI_EMUL = "garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi"
+BINARIES = ((USB, "usb-host.json"), (XHCI_EMUL, "xhci-emul.json"))
 TABLE = "Silicium-ACPI/Platforms/Xiaomi/garnet"
 REV = "6b3d90b79e191e08171bfedd3980234a7e49d340"
 
@@ -85,7 +93,7 @@ def check_status(config, profile):
     rules = classified()
     exported = {(("." if repo == "Mu-Silicium" else repo), path)
                 for repo, groups in GROUPS.items() for files in groups.values() for path in files}
-    exported.add(("Binaries", USB))
+    exported.update(("Binaries", path) for path, _ in BINARIES)
     exported.update(("Silicium-ACPI", "Platforms/Xiaomi/garnet/" + name) for name in (
         "APIC.aml", "AcpiTables.inf", "DSDT.usb5.aml", "DSDT.usb5.dsl", "FACP.aml",
         "GTDT.aml", "GTDT.dsl", "PPTT.aml", "PPTT.dsl"))
@@ -193,22 +201,24 @@ def export_patches(stage, config, profile):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--diag", choices=("g81", "none"), default="g81")
+    parser.add_argument("--diag", choices=("g81", "none"), default="none")
     args = parser.parse_args()
     config = json.loads((HERE / "export-diag.json").read_text())
     check_status(config, args.diag)
     with tempfile.TemporaryDirectory(prefix="garnet-export-") as temp:
         stage = Path(temp)
         export_patches(stage, config, args.diag)
-        original = run(["git", "show", "HEAD:" + USB], LIVE / "Binaries")
-        modified = (LIVE / "Binaries" / USB).read_bytes()
-        if len(original) != len(modified):
-            raise ValueError("USB binary size changed; review before export")
-        edits = [[offset, value] for offset, value in enumerate(modified) if value != original[offset]]
-        if len(edits) > 128:
-            raise ValueError("USB binary delta too large; do not export proprietary contents")
-        usb_config = {"original_sha256": sha(original), "patched_sha256": sha(modified), "edits": edits}
-        usb_json = (json.dumps(usb_config, indent=2) + "\n").encode()
+        binary_json = {}
+        for path, name in BINARIES:
+            original = run(["git", "show", "HEAD:" + path], LIVE / "Binaries")
+            modified = (LIVE / "Binaries" / path).read_bytes()
+            if len(original) != len(modified):
+                raise ValueError(f"{path} size changed; review before export")
+            edits = [[offset, value] for offset, value in enumerate(modified) if value != original[offset]]
+            if len(edits) > 128:
+                raise ValueError(f"{path} delta too large; do not export proprietary contents")
+            config = {"original_sha256": sha(original), "patched_sha256": sha(modified), "edits": edits}
+            binary_json[name] = (json.dumps(config, indent=2) + "\n").encode()
         acpi = stage / "output/acpi"
         acpi.mkdir(parents=True)
         for name in ("DSDT.usb5.dsl", "GTDT.dsl", "PPTT.dsl", "AcpiTables.inf"):
@@ -256,8 +266,10 @@ def main():
             target = HERE / "acpi" / name
             if target.read_bytes() != (acpi / name).read_bytes():
                 target.write_bytes((acpi / name).read_bytes())
-        for target, data in ((HERE / "usb-host.json", usb_json),
-                             (HERE / "acpi/DSDT.usb5.sha256", dsdt_hash),
+        for target, data in ((HERE / name, binary_json[name]) for _, name in BINARIES):
+            if not target.exists() or target.read_bytes() != data:
+                target.write_bytes(data)
+        for target, data in ((HERE / "acpi/DSDT.usb5.sha256", dsdt_hash),
                              (HERE / "acpi/tables.json", table_json)):
             if not target.exists() or target.read_bytes() != data:
                 target.write_bytes(data)

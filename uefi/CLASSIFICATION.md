@@ -7,6 +7,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `Binaries` — submodule: see below
 - `Common/Mu` — submodule: see below
 - `Mu_Basecore` — submodule: see below
+- `Platforms/Xiaomi/garnetPkg/Include/APRIORI.inc` — recipe
 - `Platforms/Xiaomi/garnetPkg/Include/DXE.inc` — recipe
 - `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c` — recipe + G81 DIAG; configured exclusion
 - `Platforms/Xiaomi/garnetPkg/garnet.dsc` — recipe
@@ -149,6 +150,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 ## Binaries
 
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi` — recipe
+- `garnet/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.efi` — recipe
 - `garnet/RawFiles/uefipil.cfg` — recipe
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.forcedhost.bak` — historical/unused
 - `garnet/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.efi.orig` — historical/unused
@@ -185,7 +187,11 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `ArmPkg/Library/ArmGenericTimerVirtCounterLib/ArmGenericTimerVirtCounterLib.inf` — recipe
 - `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.c` — recipe
 - `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.h` — recipe
+- `MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c` — recipe
+- `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c` — recipe
+- `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe
+- `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c` — recipe
 - `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c` — DIAG G81 only
 - `SecurityPkg/Library/AuthVariableLib/AuthService.c` — recipe
 - `SecurityPkg/Library/AuthVariableLib/AuthVariableLib.inf` — recipe

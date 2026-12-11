@@ -1,14 +1,14 @@
 # Garnet UEFI series
 
-Clean Wi-Fi recipe: originally image G80; G82, built from this series, is the
-current verified image ([status](../docs/STATUS.md)). G81 GPU diagnostics are excluded. The patches target
+The series reproduces G89, the current verified image ([status](../docs/STATUS.md)): clean Wi-Fi recipe plus open-source xHCI host, DMA bounce and xHCI MMIO window fix (`docs/informes/USB_HOST_UEFI.md`). G81 GPU diagnostics are excluded. The patches target
 Mu-Silicium `6b3d90b79e191e08171bfedd3980234a7e49d340` and its recursively
 pinned submodules. See `CLASSIFICATION.md` for the live-tree inventory.
 
 Develop in the live Mu tree. Before a public commit run `uefi/export.sh` and
-review the resulting changes. The default `--diag g81` removes only the
-configured G81 fragments; `--diag none` requires a clean non-DIAG tree.
-`export-diag.json` pins excluded files and reviewed clean mixed-file hashes.
+review the resulting changes. The live tree is DIAG-free, so the default
+`--diag none` requires a clean non-DIAG tree; `--diag g81` removes only the
+configured G81 fragments from a DIAG-carrying tree.
+`export-diag.json` still pins the reviewed clean mixed-file hashes and DIAG tokens.
 Review and update it and `CLASSIFICATION.md` when inputs change; unknown
 changes fail closed. Export regenerates the series, ACPI sources and small
 USB/table reconstruction inputs without distributing proprietary binaries.
@@ -24,7 +24,7 @@ UEFI_PYTHON=/path/to/venv/bin/python ./uefi/build.sh /path/to/new-checkout
 
 Setup refuses an existing destination, applies the series, checks the upstream
 USB binary hash and verifies the compiled DSDT hash (not the other compiled
-tables); it reconstructs G80 host-mode edits locally. It never
+tables); it reconstructs G89 host-mode edits locally. It never
 distributes a patched Qualcomm executable. It compiles `DSDT.usb5.dsl` and
 the other table sources, verifies their hashes, and installs them through
 `Silicium-ACPI/Platforms/Xiaomi/garnet/AcpiTables.inf`. DSDT is a project-authored
@@ -38,7 +38,7 @@ firmware keeps emulated UEFI NV variables enabled and does not use Qualcomm
 VariableDxe. Wi-Fi additionally requires the corresponding Windows drivers and
 configuration; firmware alone does not establish Wi-Fi functionality.
 
-The clean verification build used a private mount namespace to present the
+The historical clean verification build (G80) used a private mount namespace to present the
 checkout at the G80 build path: debug paths are embedded in DEBUG binaries.
 Its complete FV and linked BDS/KEP EFI matched G80 byte-for-byte; the overall
 boot image differed because build-time data and gzip metadata are not fixed.
