@@ -1,4 +1,4 @@
-# Docs index (2026-12-08)
+# Docs index (2026-12-13)
 
 Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (append-only; read the tail). Minimal recipe: `the minimal recipe history`.
 
@@ -14,6 +14,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
   - `ft3683touch` — touch driver (done).
   - `garnet-amssstats` — own minimal `GarnetAmssStats` stub (`\Device\AMSSStats`, used by qcwlan7180).
   - `garnet-smemprobe` — read-only SMEM probe, diagnostic only (caused a WHEA BSOD on G76).
+  - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU.md` §10).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
   - `qcglink7280-garnet`, `qcipcrouter7280-garnet` — GLINK / IPC router review notes.
@@ -45,4 +46,5 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |
 | `WHEA_DUMP_METHOD.md` | Windows forensics from dumps (bugcheck, WHEA, PDBs) |
 | `KMDF_TOOLCHAIN.md` | driver build toolchain |
+| `QC_DRIVER_PROVENANCE.md` | Qualcomm package/file upstream sources and hashes used by the driver kit |
 | `NOUFS_WRITE_RISK.md` | UFS write-risk rationale |

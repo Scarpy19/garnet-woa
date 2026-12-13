@@ -13,6 +13,8 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g65` | `67a1651d5eba5bd4cf06f077c62ea25ec3bd7122c0ff5741da8b024e091c6130` | BT recipe (G64 + BT summary); boots OK |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |
 | `g8b` | `51b1854c2d4007f8765e849346281b86bd16a09174904b93e245e1f9136fff23` | minimal recipe (detail `REPLICATION_GUIDE.md`) |
+| `g95` | `cdfa6b9fdb952803b54f1d3dd298f60604a5ff72d402d1969ea72b31688a2351` | GPU line (DIAG, from `sources/g85-clean`): CX GDSC kept on into Windows; booted 2026-12-11 (owner `GPU.md` §10/§12) |
+| `g91` | `813f6a51a594cfe5e2b6a3ceef69481b08b9f1f1356ca4e61687c6f3c891843f` | GPU line read-only baseline (DIAG; owner `GPU.md` §12) |
 
 Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
