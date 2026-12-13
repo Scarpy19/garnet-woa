@@ -4,7 +4,7 @@ Owner of xHCI host facts. Clean G80/G82 (rollback) use the Qualcomm (stock binar
 
 ## Problem (OBSERVED, external user report)
 
-- Sitecom ACN-5003 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom (stock binary) XhciDxe `708007cf…` used by clean G80/G82: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
+- Sitecom ACN-5004 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom (stock binary) XhciDxe `708007cf…` used by clean G80/G82: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
 - Our hub `214b:7250` worked on the same firmware.
 
 ## Qcom prebuilt XhciDxe
