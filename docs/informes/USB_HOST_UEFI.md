@@ -51,3 +51,13 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 ## Open
 
 - FVMAIN has 576 B free; a larger USB change needs space elsewhere.
+
+## Hub enumeration hardening (0007, untested on hardware)
+
+- `uefi/patches/Mu_Basecore/0007-xhci-hub-slot-retry.patch`: in-driver slot init retries 1 → 3 with 100 ms settle between Disable/Enable Slot cycles, retry on any non-fatal status (not only `EFI_DEVICE_ERROR`), plus screen lines that say why SET_ADDRESS failed.
+- New lines: `XhcPollPortStatusChange: slot init failed (...)`, `XhcControlTransfer: SET_ADDRESS(n) ...`, and `TTHub/TTPort/ParentPort` appended to the `Slot %d address not assigned` line. The `CC=` value of that line identifies the cause (4 = USB Transaction Error: signal/power/timing; 17/19/… = our context is wrong).
+
+## 0008: keep pending slot (untested on hardware)
+
+- Observed with Sitecom FE1.1s on the root port: `SET_ADDRESS(1) but no pending slot` x4, no Address Device error, so the slot was never created or was torn down before SET_ADDRESS.
+- `XhcPollPortStatusChange` disabled any slot on every port-change event and re-created it only if C_RESET was set in the same poll. 0008 keeps an initialised, not yet addressed slot on stray change events, remembers the last reset port, and re-initialises the slot from SET_ADDRESS if it is missing. WARN-level lines show slot init ok / disable / keep / re-init.
