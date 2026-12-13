@@ -4,7 +4,7 @@ Owner of xHCI host facts. Clean G80/G82 (rollback) use the Qualcomm (stock binar
 
 ## Problem (OBSERVED, external user report)
 
-- Sitecom ACN-5004 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom (stock binary) XhciDxe `708007cf…` used by clean G80/G82: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
+- Sitecom ACN-5003 hub, Terminus FE1.1s (`1a40:0101`), on the Qcom (stock binary) XhciDxe `708007cf…` used by clean G80/G82: `XhcControlTransfer: error - Device Error, transfer - 100`, `failed to set device address`.
 - Our hub `214b:7250` worked on the same firmware.
 
 ## Qcom prebuilt XhciDxe
@@ -52,12 +52,19 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 
 - FVMAIN has 576 B free; a larger USB change needs space elsewhere.
 
-## Hub enumeration hardening (0007, untested on hardware)
+## PR #1 (external contributor, 2026-12-13)
 
-- `uefi/patches/Mu_Basecore/0007-xhci-hub-slot-retry.patch`: in-driver slot init retries 1 → 3 with 100 ms settle between Disable/Enable Slot cycles, retry on any non-fatal status (not only `EFI_DEVICE_ERROR`), plus screen lines that say why SET_ADDRESS failed.
-- New lines: `XhcPollPortStatusChange: slot init failed (...)`, `XhcControlTransfer: SET_ADDRESS(n) ...`, and `TTHub/TTPort/ParentPort` appended to the `Slot %d address not assigned` line. The `CC=` value of that line identifies the cause (4 = USB Transaction Error: signal/power/timing; 17/19/… = our context is wrong).
+Patches (`uefi/patches/Mu_Basecore/`, one line each):
+- `0007-xhci-hub-slot-retry`: slot init retries 1 → 3 with 100 ms settle, retry on any non-fatal status, screen lines for SET_ADDRESS failures (`XhcPollPortStatusChange: slot init failed (...)`, `XhcControlTransfer: SET_ADDRESS(n) ...`, `TTHub/TTPort/ParentPort` on the `Slot %d address not assigned` line; `CC=` 4 = USB Transaction Error, 17/19/… = wrong context).
+- `0008-xhci-keep-pending-slot`: keep an initialised, not yet addressed slot across stray port-change events (`XhcPollPortStatusChange` previously disabled any slot on every change event, re-creating it only if C_RESET was set in the same poll); remember last reset port; re-init slot from SET_ADDRESS if missing.
+- `0009-xhci-root-reset-fallback-dwc3-quirks`: create slot for the device on the last reset root port without relying on an observed Port Reset Change bit; apply DWC3 host quirks (SM7435 `dis_u2_susphy`/`dis_u3_susphy`/`disable-clk-gating`).
+- `0010-xhci-root-reset-retry`: retry root reset.
+- `0011-xhci-hsphy-tune`: SM7435 HS PHY tune (stock `qcom,param-override-seq`) via MMIO `0x088E3000`; root-reset fallback takes speed from PORTSC; `XhciDxe.inf` gains `IoLib`.
 
-## 0008: keep pending slot (untested on hardware)
-
-- Observed with Sitecom FE1.1s on the root port: `SET_ADDRESS(1) but no pending slot` x4, no Address Device error, so the slot was never created or was torn down before SET_ADDRESS.
-- `XhcPollPortStatusChange` disabled any slot on every port-change event and re-created it only if C_RESET was set in the same poll. 0008 keeps an initialised, not yet addressed slot on stray change events, remembers the last reset port, and re-initialises the slot from SET_ADDRESS if it is missing. WARN-level lines show slot init ok / disable / keep / re-init.
+Evidence:
+- G89 still failed on his Sitecom ACN-5003 (self-powered, direct to phone port) — OBSERVED (external user).
+- ESP32 (`303A:1001`, FS) enumerates as addr 1 — OBSERVED (external user).
+- With 0007: every attempt `SET_ADDRESS(1) but no pending slot`, no `CC=` line → Address Device never failed — OBSERVED (external user).
+- With 0009/0010: root reset reaches HS `PORTSC 0x00200E03`, then port drops — OBSERVED (external user).
+- Full set 0007–0011 makes the hub work — OBSERVED (external user). Decisive patch UNKNOWN; leading hypothesis HS PHY tune (0011) — INFERRED.
+- Not yet tested on maintainer hub `214b:7250`; follow-up hardening (garnet-only MMIO gating, state clearing) pending.

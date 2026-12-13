@@ -188,6 +188,8 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.c` — recipe
 - `MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenu.h` — recipe
 - `MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c` — recipe
+- `MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h` — recipe
+- `MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf` — recipe
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c` — recipe
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe

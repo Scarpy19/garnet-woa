@@ -48,6 +48,22 @@ GROUPS = {
             "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c",
             "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h"],
         "0006-usb-ok-line": ["MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c"],
+        "0007-xhci-hub-slot-retry": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h"],
+        "0008-xhci-keep-pending-slot": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
+        "0009-xhci-root-reset-fallback-dwc3-quirks": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h"],
+        "0010-xhci-root-reset-retry": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0011-xhci-hsphy-tune": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf"],
     },
     "Binaries": {"0001-pil-config": ["garnet/RawFiles/uefipil.cfg"]},
 }
