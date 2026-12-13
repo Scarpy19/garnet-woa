@@ -1,0 +1,141 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci keep pending slot
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 9eefeb9..ee10b3d 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -969,6 +969,27 @@ XhcControlTransfer (
+   // Check if the device is still enabled before every transaction.
+   //
+   SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
++  if ((SlotId == 0) &&
++      (Request->Request == USB_REQ_SET_ADDRESS) &&
++      (DeviceAddress == 0) &&
++      Xhc->PendValid &&
++      (XhcRouteStringToSlotId (Xhc, Xhc->PendRoute) == 0))
++  {
++    //
++    // The slot of the device that was just reset is gone (torn down by a port change
++    // event, or never created). The device is still sitting at address 0 on that
++    // port, so initialise the slot again and carry on with SET_ADDRESS.
++    //
++    DEBUG ((DEBUG_WARN, "XhcControlTransfer: SET_ADDRESS without slot, re-initialising route 0x%08x\n", Xhc->PendRoute.Dword));
++    if (Xhc->HcCParams.Data.Csz == 0) {
++      XhcInitializeDeviceSlot (Xhc, Xhc->PendParentRoute, Xhc->PendPort, Xhc->PendRoute, Xhc->PendSpeed);
++    } else {
++      XhcInitializeDeviceSlot64 (Xhc, Xhc->PendParentRoute, Xhc->PendPort, Xhc->PendRoute, Xhc->PendSpeed);
++    }
++
++    SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
++  }
++
+   if (SlotId == 0) {
+     if (Request->Request == USB_REQ_SET_ADDRESS) {
+       DEBUG ((DEBUG_ERROR, "XhcControlTransfer: SET_ADDRESS(%d) but no pending slot for bus address %d (slot init failed or never ran)\n", (UINT8)Request->Value, DeviceAddress));
+@@ -1010,6 +1031,7 @@ XhcControlTransfer (
+     // can find out the actual device address by it.
+     //
+     Xhc->UsbDevContext[SlotId].BusDevAddr = (UINT8)Request->Value;
++    Xhc->PendValid                        = FALSE;
+     Status                                = EFI_SUCCESS;
+     goto ON_EXIT;
+   }
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+index 0a05be2..40bfbce 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+@@ -260,6 +260,16 @@ struct _USB_XHCI_INSTANCE {
+   USB_DEV_CONTEXT             UsbDevContext[256];
+ 
+   BOOLEAN                     Support64BitDma; // Whether 64 bit DMA may be used with this device
++
++  //
++  // The last port that completed a reset with a device attached. Lets SET_ADDRESS
++  // recover when the slot was torn down by a stray port-change event in between.
++  //
++  BOOLEAN                     PendValid;
++  UINT8                       PendPort;
++  UINT8                       PendSpeed;
++  USB_DEV_ROUTE               PendParentRoute;
++  USB_DEV_ROUTE               PendRoute;
+ };
+ 
+ extern EFI_DRIVER_BINDING_PROTOCOL   gXhciDriverBinding;
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+index de6793f..4d84673 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+@@ -1844,6 +1844,30 @@ XhcPollPortStatusChange (
+ 
+   SlotId = XhcRouteStringToSlotId (Xhc, RouteChart);
+   if (SlotId != 0) {
++    if (((PortState->PortChangeStatus & USB_PORT_STAT_C_RESET) == 0) &&
++        ((PortState->PortStatus & USB_PORT_STAT_ENABLE) != 0) &&
++        ((PortState->PortStatus & USB_PORT_STAT_CONNECTION) != 0) &&
++        (Xhc->UsbDevContext[SlotId].XhciDevAddr != 0) &&
++        (Xhc->UsbDevContext[SlotId].BusDevAddr == 0))
++    {
++      DEBUG ((
++        DEBUG_WARN,
++        "XhcPollPortStatusChange: keep pending slot %d on stray change 0x%04x (route 0x%08x)\n",
++        SlotId,
++        PortState->PortChangeStatus,
++        RouteChart.Dword
++        ));
++      return EFI_SUCCESS;
++    }
++
++    DEBUG ((
++      DEBUG_WARN,
++      "XhcPollPortStatusChange: disable slot %d (route 0x%08x st 0x%04x chg 0x%04x)\n",
++      SlotId,
++      RouteChart.Dword,
++      PortState->PortStatus,
++      PortState->PortChangeStatus
++      ));
+     if (Xhc->HcCParams.Data.Csz == 0) {
+       Status = XhcDisableSlotCmd (Xhc, SlotId);
+     } else {
+@@ -1866,6 +1890,14 @@ XhcPollPortStatusChange (
+       Speed = EFI_USB_SPEED_SUPER;
+     }
+ 
++    if ((PortState->PortChangeStatus & USB_PORT_STAT_C_RESET) != 0) {
++      Xhc->PendValid       = TRUE;
++      Xhc->PendPort        = Port;
++      Xhc->PendSpeed       = Speed;
++      Xhc->PendParentRoute = ParentRouteChart;
++      Xhc->PendRoute       = RouteChart;
++    }
++
+     do {
+       //
+       // Execute Enable_Slot cmd for attached device, initialize device context and assign device address.
+@@ -1878,6 +1910,10 @@ XhcPollPortStatusChange (
+           Status = XhcInitializeDeviceSlot64 (Xhc, ParentRouteChart, Port, RouteChart, Speed);
+         }
+ 
++        if (!EFI_ERROR (Status)) {
++          DEBUG ((DEBUG_WARN, "XhcPollPortStatusChange: slot init ok, route 0x%08x speed %d\n", RouteChart.Dword, Speed));
++        }
++
+         if (EFI_ERROR (Status)) {
+           DEBUG ((
+             DEBUG_ERROR,
+@@ -1910,6 +1946,13 @@ XhcPollPortStatusChange (
+              (Status != EFI_OUT_OF_RESOURCES) &&
+              (Status != EFI_INVALID_PARAMETER) &&
+              (Retries-- != 0));
++  } else if ((PortState->PortChangeStatus & USB_PORT_STAT_C_RESET) != 0) {
++    DEBUG ((
++      DEBUG_WARN,
++      "XhcPollPortStatusChange: reset done but no enabled device (route 0x%08x st 0x%04x)\n",
++      RouteChart.Dword,
++      PortState->PortStatus
++      ));
+   }
+ 
+   return Status;

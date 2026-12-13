@@ -1,0 +1,209 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci root reset fallback dwc3 quirks
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index ee10b3d..6cd8019 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -133,6 +133,54 @@ XhcGetCapability (
+   return EFI_SUCCESS;
+ }
+ 
++/**
++  Apply the DWC3 host quirks Linux uses on SM7435 (dis_u2_susphy, dis_u3_susphy,
++  disable-clk-gating). Does nothing on other controllers.
++
++  @param  Xhc  The XHCI instance.
++
++**/
++STATIC
++VOID
++XhcDwc3HostQuirks (
++  IN USB_XHCI_INSTANCE  *Xhc
++  )
++{
++  STATIC CONST struct {
++    UINT32    Offset;
++    UINT32    Clear;
++    UINT32    Set;
++  } Fix[] = {
++    { 0xC200, BIT6,  0    },  // GUSB2PHYCFG.SUSPHY
++    { 0xC2C0, BIT17, 0    },  // GUSB3PIPECTL.SUSPHY
++    { 0xC110, 0,     BIT0 },  // GCTL.DSBLCLKGTNG
++  };
++  UINT32  Id;
++  UINT32  Value;
++  UINTN   Index;
++
++  Id = 0;
++  if (EFI_ERROR (Xhc->PciIo->Mem.Read (Xhc->PciIo, EfiPciIoWidthUint32, XHC_BAR_INDEX, 0xC120, 1, &Id))) {
++    return;
++  }
++
++  if (((Id >> 16) != 0x5533) && ((Id >> 16) != 0x3331) && ((Id >> 16) != 0x3332)) {
++    DEBUG ((DEBUG_WARN, "XhcDwc3HostQuirks: not DWC3 (id 0x%08x)\n", Id));
++    return;
++  }
++
++  for (Index = 0; Index < ARRAY_SIZE (Fix); Index++) {
++    Value = 0;
++    if (EFI_ERROR (Xhc->PciIo->Mem.Read (Xhc->PciIo, EfiPciIoWidthUint32, XHC_BAR_INDEX, Fix[Index].Offset, 1, &Value))) {
++      continue;
++    }
++
++    DEBUG ((DEBUG_WARN, "XhcDwc3HostQuirks: %04x was 0x%08x\n", Fix[Index].Offset, Value));
++    Value = (Value & ~Fix[Index].Clear) | Fix[Index].Set;
++    Xhc->PciIo->Mem.Write (Xhc->PciIo, EfiPciIoWidthUint32, XHC_BAR_INDEX, Fix[Index].Offset, 1, &Value);
++  }
++}
++
+ /**
+   Provides software reset for the USB host controller.
+ 
+@@ -212,6 +260,7 @@ XhcReset (
+       XhcFreeSched (Xhc);
+ 
+       XhcInitSched (Xhc);
++      XhcDwc3HostQuirks (Xhc);
+       break;
+ 
+     case EFI_USB_HC_RESET_GLOBAL_WITH_DEBUG:
+@@ -579,6 +628,10 @@ XhcSetRootHubPortFeature (
+       State |= XHC_PORTSC_RESET;
+       XhcWriteOpReg (Xhc, Offset, State);
+       XhcWaitOpRegBit (Xhc, Offset, XHC_PORTSC_PRC, TRUE, XHC_GENERIC_TIMEOUT);
++      Xhc->PendValid      = FALSE;
++      Xhc->RootResetValid = TRUE;
++      Xhc->RootResetPort  = PortNumber;
++      DEBUG ((DEBUG_WARN, "XhcSetRootHubPortFeature: reset port %d PORTSC=0x%08x\n", PortNumber, XhcReadOpReg (Xhc, Offset)));
+       break;
+ 
+     case EfiUsbPortPower:
+@@ -850,6 +903,83 @@ XhcTransfer (
+   return Status;
+ }
+ 
++/**
++  Create the slot for the device on the last reset root port, without relying on
++  the Port Reset Change bit having been observed by a port status poll.
++
++  @param  Xhc          The XHCI instance.
++  @param  DeviceSpeed  Device speed as determined by the USB bus driver.
++
++**/
++STATIC
++VOID
++XhcInitSlotAfterRootReset (
++  IN USB_XHCI_INSTANCE  *Xhc,
++  IN UINT8              DeviceSpeed
++  )
++{
++  USB_DEV_ROUTE  ParentRoute;
++  USB_DEV_ROUTE  Route;
++  EFI_STATUS     Status;
++  UINT32         Offset;
++  UINT32         State;
++  UINT32         Clean;
++  UINTN          Index;
++
++  ParentRoute.Dword       = 0;
++  Route.Dword             = 0;
++  Route.Route.RootPortNum = Xhc->RootResetPort + 1;
++  Route.Route.TierNum     = 1;
++
++  //
++  // A slot already on this port means the pending device is behind a hub.
++  //
++  if (XhcRouteStringToSlotId (Xhc, Route) != 0) {
++    return;
++  }
++
++  Offset = (UINT32)(XHC_PORTSC_OFFSET + 0x10 * Xhc->RootResetPort);
++  State  = XhcReadOpReg (Xhc, Offset);
++
++  //
++  // Connected but not enabled: the reset did not take, so drive it once more.
++  //
++  if (((State & XHC_PORTSC_CCS) != 0) && ((State & XHC_PORTSC_PED) == 0)) {
++    DEBUG ((DEBUG_WARN, "XhcInitSlotAfterRootReset: port not enabled, PORTSC=0x%08x, resetting again\n", State));
++    Clean = State & ~(BIT1 | BIT17 | BIT18 | BIT19 | BIT20 | BIT21 | BIT22 | BIT23);
++    XhcWriteOpReg (Xhc, Offset, Clean | XHC_PORTSC_PRC);
++    XhcWriteOpReg (Xhc, Offset, Clean | XHC_PORTSC_RESET);
++    XhcWaitOpRegBit (Xhc, Offset, XHC_PORTSC_PRC, TRUE, XHC_GENERIC_TIMEOUT);
++  }
++
++  for (Index = 0; Index < 50; Index++) {
++    State = XhcReadOpReg (Xhc, Offset);
++    if ((State & (XHC_PORTSC_CCS | XHC_PORTSC_PED | XHC_PORTSC_RESET)) == (XHC_PORTSC_CCS | XHC_PORTSC_PED)) {
++      break;
++    }
++
++    gBS->Stall (10 * 1000);
++  }
++
++  DEBUG ((DEBUG_WARN, "XhcInitSlotAfterRootReset: port %d speed %d PORTSC=0x%08x\n", Xhc->RootResetPort, DeviceSpeed, State));
++  if (Index == 50) {
++    return;
++  }
++
++  //
++  // TRSTRCY: give the device time to recover from reset.
++  //
++  gBS->Stall (20 * 1000);
++
++  if (Xhc->HcCParams.Data.Csz == 0) {
++    Status = XhcInitializeDeviceSlot (Xhc, ParentRoute, Xhc->RootResetPort, Route, DeviceSpeed);
++  } else {
++    Status = XhcInitializeDeviceSlot64 (Xhc, ParentRoute, Xhc->RootResetPort, Route, DeviceSpeed);
++  }
++
++  DEBUG ((DEBUG_WARN, "XhcInitSlotAfterRootReset: slot init %r\n", Status));
++}
++
+ /**
+   Submits control transfer to a target USB device.
+ 
+@@ -990,6 +1120,15 @@ XhcControlTransfer (
+     SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
+   }
+ 
++  if ((SlotId == 0) &&
++      (Request->Request == USB_REQ_SET_ADDRESS) &&
++      (DeviceAddress == 0) &&
++      Xhc->RootResetValid)
++  {
++    XhcInitSlotAfterRootReset (Xhc, DeviceSpeed);
++    SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
++  }
++
+   if (SlotId == 0) {
+     if (Request->Request == USB_REQ_SET_ADDRESS) {
+       DEBUG ((DEBUG_ERROR, "XhcControlTransfer: SET_ADDRESS(%d) but no pending slot for bus address %d (slot init failed or never ran)\n", (UINT8)Request->Value, DeviceAddress));
+@@ -2135,6 +2274,7 @@ XhcDriverBindingStart (
+   // Initialize the schedule
+   //
+   XhcInitSched (Xhc);
++  XhcDwc3HostQuirks (Xhc);
+ 
+   //
+   // Start the Host Controller
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+index 40bfbce..7c23b21 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+@@ -270,6 +270,13 @@ struct _USB_XHCI_INSTANCE {
+   UINT8                       PendSpeed;
+   USB_DEV_ROUTE               PendParentRoute;
+   USB_DEV_ROUTE               PendRoute;
++
++  //
++  // Last root port reset by the USB bus driver. Used by SET_ADDRESS when the
++  // reset-change poll never created a slot.
++  //
++  BOOLEAN                     RootResetValid;
++  UINT8                       RootResetPort;
+ };
+ 
+ extern EFI_DRIVER_BINDING_PROTOCOL   gXhciDriverBinding;

@@ -1,0 +1,122 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci hub slot retry
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 42bf0e0..9eefeb9 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -970,6 +970,10 @@ XhcControlTransfer (
+   //
+   SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
+   if (SlotId == 0) {
++    if (Request->Request == USB_REQ_SET_ADDRESS) {
++      DEBUG ((DEBUG_ERROR, "XhcControlTransfer: SET_ADDRESS(%d) but no pending slot for bus address %d (slot init failed or never ran)\n", (UINT8)Request->Value, DeviceAddress));
++    }
++
+     goto ON_EXIT;
+   }
+ 
+@@ -994,6 +998,7 @@ XhcControlTransfer (
+     }
+ 
+     if (Xhc->UsbDevContext[SlotId].XhciDevAddr == 0) {
++      DEBUG ((DEBUG_ERROR, "XhcControlTransfer: SET_ADDRESS(%d) slot %d has no xHCI address (Address Device failed)\n", (UINT8)Request->Value, SlotId));
+       Status = EFI_DEVICE_ERROR;
+       goto ON_EXIT;
+     }
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+index e0d431a..de6793f 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+@@ -1877,6 +1877,25 @@ XhcPollPortStatusChange (
+         } else {
+           Status = XhcInitializeDeviceSlot64 (Xhc, ParentRouteChart, Port, RouteChart, Speed);
+         }
++
++        if (EFI_ERROR (Status)) {
++          DEBUG ((
++            DEBUG_ERROR,
++            "XhcPollPortStatusChange: slot init failed (%r), route 0x%08x speed %d, retries left %d\n",
++            Status,
++            RouteChart.Dword,
++            Speed,
++            Retries
++            ));
++          //
++          // Hubs (and the devices behind them) may need more than the TRSTRCY
++          // time to settle after a failed Address Device before the Disable
++          // Slot / Enable Slot recovery is attempted again.
++          //
++          if (Retries != 0) {
++            gBS->Stall (XHC_INIT_DEVICE_SLOT_RETRY_DELAY);
++          }
++        }
+       }
+ 
+       //
+@@ -1887,7 +1906,10 @@ XhcPollPortStatusChange (
+       // Therefore, retry the device slot initialization if it fails due to a
+       // device error.
+       //
+-    } while ((Status == EFI_DEVICE_ERROR) && (Retries-- != 0));
++    } while ((Status != EFI_SUCCESS) &&
++             (Status != EFI_OUT_OF_RESOURCES) &&
++             (Status != EFI_INVALID_PARAMETER) &&
++             (Retries-- != 0));
+   }
+ 
+   return Status;
+@@ -2436,13 +2458,16 @@ XhcInitializeDeviceSlot (
+   } else {
+     DEBUG ((
+       DEBUG_ERROR,
+-      "    Slot %d address not assigned successfully. Status = %r CC=%d PORTSC=0x%08x Speed=%d Route=0x%08x\n",
++      "    Slot %d address not assigned successfully. Status = %r CC=%d PORTSC=0x%08x Speed=%d Route=0x%08x TTHub=%d TTPort=%d ParentPort=%d\n",
+       SlotId,
+       Status,
+       (EvtTrb != NULL) ? EvtTrb->Completecode : 0xFF,
+       XhcReadOpReg (Xhc, XHC_PORTSC_OFFSET + 0x10 * (RouteChart.Route.RootPortNum - 1)),
+       DeviceSpeed,
+-      RouteChart.Dword
++      RouteChart.Dword,
++      InputContext->Slot.TTHubSlotId,
++      InputContext->Slot.TTPortNum,
++      ParentPort
+       ));
+     //
+     // Software may abort the execution of Address Device Command when command failed
+@@ -2680,13 +2705,16 @@ XhcInitializeDeviceSlot64 (
+   } else {
+     DEBUG ((
+       DEBUG_ERROR,
+-      "    Slot %d address not assigned successfully. Status = %r CC=%d PORTSC=0x%08x Speed=%d Route=0x%08x\n",
++      "    Slot %d address not assigned successfully. Status = %r CC=%d PORTSC=0x%08x Speed=%d Route=0x%08x TTHub=%d TTPort=%d ParentPort=%d\n",
+       SlotId,
+       Status,
+       (EvtTrb != NULL) ? EvtTrb->Completecode : 0xFF,
+       XhcReadOpReg (Xhc, XHC_PORTSC_OFFSET + 0x10 * (RouteChart.Route.RootPortNum - 1)),
+       DeviceSpeed,
+-      RouteChart.Dword
++      RouteChart.Dword,
++      InputContext->Slot.TTHubSlotId,
++      InputContext->Slot.TTPortNum,
++      ParentPort
+       ));
+     //
+     // Software may abort the execution of Address Device Command when command failed
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h
+index 981bbf4..c900902 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h
+@@ -10,7 +10,8 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
+ #pragma once
+ 
+ #define XHC_URB_SIG                   SIGNATURE_32 ('U', 'S', 'B', 'R')
+-#define XHC_INIT_DEVICE_SLOT_RETRIES  1
++#define XHC_INIT_DEVICE_SLOT_RETRIES      3
++#define XHC_INIT_DEVICE_SLOT_RETRY_DELAY  (100 * 1000)  // us, settle time between Disable/Enable Slot attempts
+ 
+ //
+ // Transfer types, used in URB to identify the transfer type
