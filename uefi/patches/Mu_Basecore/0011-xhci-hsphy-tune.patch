@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci hsphy tune
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 10acfab..360dea8 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -155,6 +155,14 @@ XhcDwc3HostQuirks (
+     { 0xC2C0, BIT17, 0    },  // GUSB3PIPECTL.SUSPHY
+     { 0xC110, 0,     BIT0 },  // GCTL.DSBLCLKGTNG
+   };
++  STATIC CONST struct {
++    UINT32    Offset;
++    UINT32    Value;
++  } Tune[] = {
++    { 0x6C, 0x67 },
++    { 0x70, 0xCB },
++    { 0x74, 0x14 },
++  };
+   UINT32  Id;
+   UINT32  Value;
+   UINTN   Index;
+@@ -179,6 +187,15 @@ XhcDwc3HostQuirks (
+     Value = (Value & ~Fix[Index].Clear) | Fix[Index].Set;
+     Xhc->PciIo->Mem.Write (Xhc->PciIo, EfiPciIoWidthUint32, XHC_BAR_INDEX, Fix[Index].Offset, 1, &Value);
+   }
++
++  //
++  // SM7435 HS PHY tuning (stock qcom,param-override-seq). Without it a high
++  // speed link may drop right after reset. PHY base 0x088E3000 is in PERIPH_SS.
++  //
++  for (Index = 0; Index < ARRAY_SIZE (Tune); Index++) {
++    DEBUG ((DEBUG_WARN, "XhcDwc3HostQuirks: phy +%02x was 0x%02x, set 0x%02x\n", Tune[Index].Offset, MmioRead32 (0x088E3000 + Tune[Index].Offset), Tune[Index].Value));
++    MmioWrite32 (0x088E3000 + Tune[Index].Offset, Tune[Index].Value);
++  }
+ }
+ 
+ /**
+@@ -986,6 +1003,23 @@ XhcInitSlotAfterRootReset (
+   //
+   gBS->Stall (20 * 1000);
+ 
++  //
++  // The bus driver may have sampled the speed while the port was disabled.
++  //
++  switch ((State & XHC_PORTSC_PS) >> 10) {
++    case 1:
++      DeviceSpeed = EFI_USB_SPEED_FULL;
++      break;
++    case 2:
++      DeviceSpeed = EFI_USB_SPEED_LOW;
++      break;
++    case 3:
++      DeviceSpeed = EFI_USB_SPEED_HIGH;
++      break;
++    default:
++      break;
++  }
++
+   if (Xhc->HcCParams.Data.Csz == 0) {
+     Status = XhcInitializeDeviceSlot (Xhc, ParentRoute, Xhc->RootResetPort, Route, DeviceSpeed);
+   } else {
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+index 7c23b21..f396a16 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h
+@@ -28,6 +28,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
+ #include <Library/ReportStatusCodeLib.h>
+ #include <Library/TimerLib.h>
+ #include <Library/PcdLib.h>
++#include <Library/IoLib.h>
+ 
+ #include <IndustryStandard/Pci.h>
+ 
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf b/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+index 0e0289e..509bd5d 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+@@ -48,6 +48,7 @@
+   ReportStatusCodeLib
+   TimerLib
+   PcdLib
++  IoLib
+ 
+ [Guids]
+   gEfiEventExitBootServicesGuid                 ## SOMETIMES_CONSUMES ## Event

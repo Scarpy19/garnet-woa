@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci root reset retry
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 6cd8019..10acfab 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -567,6 +567,7 @@ XhcSetRootHubPortFeature (
+   UINT32             State;
+   UINT32             TotalPort;
+   EFI_STATUS         Status;
++  UINTN              Try;
+   EFI_TPL            OldTpl;
+ 
+   OldTpl = gBS->RaiseTPL (XHC_TPL);
+@@ -625,9 +626,23 @@ XhcSetRootHubPortFeature (
+       // 4.3.1 Resetting a Root Hub Port
+       // 1) Write the PORTSC register with the Port Reset (PR) bit set to '1'.
+       //
+-      State |= XHC_PORTSC_RESET;
+-      XhcWriteOpReg (Xhc, Offset, State);
+-      XhcWaitOpRegBit (Xhc, Offset, XHC_PORTSC_PRC, TRUE, XHC_GENERIC_TIMEOUT);
++      //
++      // Some high speed hubs stay in Polling (connected, not enabled) after the
++      // first reset and only come up on a second one. Retry here, so the bus
++      // driver reads the real speed. A stale PRC is cleared before each try.
++      //
++      for (Try = 0; Try < 3; Try++) {
++        XhcWriteOpReg (Xhc, Offset, State | XHC_PORTSC_PRC);
++        XhcWriteOpReg (Xhc, Offset, State | XHC_PORTSC_RESET);
++        XhcWaitOpRegBit (Xhc, Offset, XHC_PORTSC_PRC, TRUE, XHC_GENERIC_TIMEOUT);
++        if ((XhcReadOpReg (Xhc, Offset) & (XHC_PORTSC_CCS | XHC_PORTSC_PED)) != XHC_PORTSC_CCS) {
++          break;
++        }
++
++        DEBUG ((DEBUG_WARN, "XhcSetRootHubPortFeature: port %d not enabled, try %d PORTSC=0x%08x\n", PortNumber, (UINT32)Try, XhcReadOpReg (Xhc, Offset)));
++        gBS->Stall (100 * 1000);
++      }
++
+       Xhc->PendValid      = FALSE;
+       Xhc->RootResetValid = TRUE;
+       Xhc->RootResetPort  = PortNumber;
