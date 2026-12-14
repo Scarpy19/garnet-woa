@@ -18,6 +18,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32.SafeHandles;
 public static class GarnetGpuccRead {
     [StructLayout(LayoutKind.Sequential)] struct Luid { public uint low; public int high; }
@@ -42,12 +43,15 @@ public static class GarnetGpuccRead {
         } finally { CloseHandle(token); }
         using (var h = CreateFile(@"\\.\GarnetGpucc", 0x80000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
             if (h.IsInvalid) throw new Win32Exception();
-            byte[] output = new byte[12];
+            byte[] output = new byte[40];
             int count;
             if (!DeviceIoControl(h, 0x22600C, null, 0, output, output.Length, out count, IntPtr.Zero)) throw new Win32Exception();
-            if (count != 12) throw new InvalidOperationException("Short GPUCC read");
-            return string.Format("gdscr={0:x8} hw={1:x8} cbcr={2:x8}",
-                BitConverter.ToUInt32(output, 0), BitConverter.ToUInt32(output, 4), BitConverter.ToUInt32(output, 8));
+            if (count != 40) throw new InvalidOperationException("Short GPUCC read");
+            string[] n = { "cfg_ahb", "cx_gdscr", "cx_hw", "cx_gmu", "gpucc_ahb", "hub_cx_int", "memnoc_gfx", "snoc_dvm_gfx" };
+            var sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) sb.AppendFormat("{0}={1:x8} ", n[i], BitConverter.ToUInt32(output, i * 4));
+            sb.AppendFormat("stop={0} reason={1}", BitConverter.ToUInt32(output, 32), BitConverter.ToUInt32(output, 36));
+            return sb.ToString();
         }
     }
 }
