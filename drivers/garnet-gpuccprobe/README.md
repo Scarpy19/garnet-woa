@@ -11,7 +11,7 @@ CX_GMU_CBCR `+0x13c` (branch ON) → GPU_CC_AHB `+0x11c`, HUB_CX_INT `+0x148`
 → GPU SMMU sIDR0 `0x3da0020` (own page, mapped only after all gates pass;
 screen S1TS+SMS, NUMSMRG≥6) → sIDR1 `+0x24`, sIDR2 `+0x28`, sIDR7 `+0x3c` (must equal stage-C values) → sCR0 `+0x0` (must equal `00220406`) → SMR[0..23] `+0x800` (must be 0) → S2CR[0..23] `+0xc00` (must be `00020000`)
 → GR1 page `0x3da1000`: CBAR[0..21] `+0x0`, CBA2R[0..21] `+0x800`.
-Reply: 105 values. **Never read context-bank pages (`0x3dc0000`+): an EL1 read of CB3
+Reply: 106 values. **Never read context-bank pages (`0x3dc0000`+) here: this probe holds no SMMU clock vote, and an unvoted EL1 read of CB3
 SCTLR `0x3dc3000` killed the SoC into Qualcomm crashdump (2026-12-14, `docs/informes/GPU.md` §12).** + `stop` index + `reason` (0 ok, 1 map, 2 unstable, 3 ones,
 4 screen). No writes, no user-supplied address. Pattern: `drivers/garnet-smemprobe`.
 

@@ -41,7 +41,7 @@ Live tree `sources/Mu-Silicium-v4.1` = G98 recipe (G97 integrated 2026-12-14 + 0
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G99 current** (`d7bf91b8…`, G98 + G95 CX hold): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
+1. **GPU G99 current** (`d7bf91b8…`, G98 + G95 CX hold): CX on in Windows; GPU SMMU programmable from Windows (contract `GPU.md` §12 item 1a). Next = GMU cold-boot redesign with SMMU facts → W4 persistent SID 5→CB3 map, read-only GMU prerequisite probe (clocks, ICB GFX→DDR, reset), then CM3-release experiment (user approval per GPU write).
 2. Optional USB: remaining Astra MINORs (`USB_HOST_UEFI.md` Open).
 3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 

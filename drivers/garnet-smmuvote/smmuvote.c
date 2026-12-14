@@ -9,8 +9,8 @@
  * Without vote a CB3 read killed the SoC (2026-12-14); with vote CB3 SCTLR read OK.
  * -DW1: CB3 (M=0, unused) TTBR0lo/hi MAIR0 TCR: save, write pattern, read back, restore, read back.
  * -DW2: GR0 S2CR0 (stays fault, CBNDX 3), GR1 CBAR3 (S1 trans S2 bypass), GR0 SMR0 = SID 5 mask 0x400 valid;
- *       precheck reset values, read back, restore SMR0 -> CBAR3 -> S2CR0, read back. SCTLR/sCR0 never written.
- *       (W2b: CBAR3<-0 restore was rejected by Gunyah -> WHEA. Never write CBAR TYPE=0.)
+ *       precheck reset values, read back, restore SMR0 -> S2CR0, read back; CBAR3 left at type 1.
+ *       SCTLR/sCR0 never written. (W2b restored CBAR3<-0: rejected by Gunyah -> WHEA. Never write CBAR TYPE=0.)
  * -DW3: ATS translation test on CB3, no stream mapping (SMR/S2CR untouched): CBAR3<-00010000 (S1, S2 bypass,
  *       accepted in W2b; never restored to 0), AArch32 LPAE tables (CBA2R untouched) mapping IOVA 0x60000000 ->
  *       test page, TCR/MAIR0/TTBR0/CONTEXTIDR, TLBIALL+sync, SCTLR=M|TRE|AFE, ATS1PR, poll ATSR, read PAR,
@@ -191,8 +191,7 @@ w3out:
                 r->val[5] = READ_REGISTER_ULONG(smr0);
                 WRITE_REGISTER_ULONG(smr0, 0);
                 r->val[6] = READ_REGISTER_ULONG(smr0);
-                WRITE_REGISTER_ULONG(cbar3, 0);
-                r->val[7] = READ_REGISTER_ULONG(cbar3);
+                r->val[7] = READ_REGISTER_ULONG(cbar3); /* CBAR3 stays type 1: Gunyah rejects 0 (W2b) */
                 WRITE_REGISTER_ULONG(s2cr0, 0x00020000u);
                 r->val[8] = READ_REGISTER_ULONG(s2cr0);
             }

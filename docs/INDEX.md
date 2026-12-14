@@ -15,6 +15,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
   - `garnet-amssstats` — own minimal `GarnetAmssStats` stub (`\Device\AMSSStats`, used by qcwlan7180).
   - `garnet-smemprobe` — read-only SMEM probe, diagnostic only (caused a WHEA BSOD on G76).
   - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU.md` §10).
+  - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU.md` §12).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
   - `qcglink7280-garnet`, `qcipcrouter7280-garnet` — GLINK / IPC router review notes.
