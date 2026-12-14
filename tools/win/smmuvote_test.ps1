@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$Driver = 'C:\drivers\garnet-smmuvote\smmuvote.sys',
-    [string]$CertThumbprint
+    [string]$CertThumbprint,
+    [int]$ReplyBytes = 36
 )
 $ErrorActionPreference = 'Stop'
 $name = 'GarnetSmmuVote'
@@ -33,7 +34,7 @@ public static class GarnetSmmuVoteRun {
     static extern SafeFileHandle CreateFile(string n, uint a, uint s, IntPtr sa, uint c, uint f, IntPtr t);
     [DllImport("kernel32.dll", SetLastError=true)]
     static extern bool DeviceIoControl(SafeFileHandle h, uint code, byte[] input, int il, byte[] output, int ol, out int returned, IntPtr ov);
-    public static string Read() {
+    public static string Read(int rb) {
         IntPtr token;
         if (!OpenProcessToken(GetCurrentProcess(), 0x28, out token)) throw new Win32Exception();
         try {
@@ -44,13 +45,13 @@ public static class GarnetSmmuVoteRun {
         } finally { CloseHandle(token); }
         using (var h = CreateFile(@"\\.\GarnetSmmuVote", 0x80000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
             if (h.IsInvalid) throw new Win32Exception();
-            byte[] output = new byte[24];
+            byte[] output = new byte[rb];
             int count;
             if (!DeviceIoControl(h, 0x22600C, null, 0, output, output.Length, out count, IntPtr.Zero)) throw new Win32Exception();
-            if (count != 24) throw new InvalidOperationException("Short vote reply");
-            string[] n = { "before", "on", "on_polls", "off", "off_polls", "status" };
+            if (count != rb) throw new InvalidOperationException("Short vote reply");
+            string[] n = { "before", "on", "on_polls", "off", "off_polls", "status", "stop", "reason" };
             var sb = new StringBuilder();
-            for (int i = 0; i < 6; i++) sb.AppendFormat("{0}={1:x8} ", n[i], BitConverter.ToUInt32(output, i * 4));
+            for (int i = 0; i < output.Length / 4; i++) sb.AppendFormat("{0}={1:x8} ", i < 8 ? n[i] : "v" + (i - 8), BitConverter.ToUInt32(output, i * 4));
             return sb.ToString();
         }
     }
@@ -63,7 +64,7 @@ try {
     $created = $true
     & sc.exe start $name
     if ($LASTEXITCODE -ne 0) { throw 'Service start failed.' }
-    Write-Host "VOTE: $([GarnetSmmuVoteRun]::Read())"
+    Write-Host "VOTE: $([GarnetSmmuVoteRun]::Read($ReplyBytes))"
 } finally {
     if ($created) {
         & sc.exe stop $name
