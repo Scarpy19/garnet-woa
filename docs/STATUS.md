@@ -40,8 +40,9 @@ Live tree `sources/Mu-Silicium-v4.1` = G97 recipe (integrated 2026-12-14; backup
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
-2. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
+1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`). GPU line (`sources/g85-clean`) is G89-based: rebase next GPU image on G97 recipe (keeps HS PHY tune).
+2. Optional USB G98: Astra MINORs (`USB_HOST_UEFI.md` Open).
+3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions
 

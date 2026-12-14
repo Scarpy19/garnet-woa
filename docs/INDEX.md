@@ -1,4 +1,4 @@
-# Docs index (2026-12-13)
+# Docs index (2026-12-14)
 
 Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (append-only; read the tail). Minimal recipe: `the minimal recipe history`.
 
@@ -40,7 +40,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
 | `GPU.md` | GPU static study; R4 acceleration and R2 display-only routes |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
-| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results |
+| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97) |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |
