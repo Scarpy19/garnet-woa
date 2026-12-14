@@ -1,4 +1,4 @@
-# Status (2026-12-14) — G97 USB host verified (hub fix)
+# Status (2026-12-14) — G98 USB host verified (hub fix)
 
 Log: `the per-boot image history` (authoritative per-image hashes/commands). Owners: `docs/INDEX.md`.
 
@@ -6,7 +6,8 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 | Image | SHA-256 | Role |
 |---|---|---|
-| `g97` | `568d0961c5ab3b7d2f1221407be02bf4c7da27f8fae3fccabc8d34c7dd39f9aa` | **current verified image**: G89 + PR #1 0007–0011 + follow-ups 0012–0018 (garnet HS PHY tune; owner `USB_HOST_UEFI.md`); 2026-12-14: Windows on maintainer hub + external Sitecom ACN-5003 OK |
+| `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | **current verified image**: G97 + 0019/0020 (pending PORTSC sentinel/PR reject, hub port 14/15 alias); 2026-12-14: Windows on maintainer hub OK |
+| `g97` | `568d0961c5ab3b7d2f1221407be02bf4c7da27f8fae3fccabc8d34c7dd39f9aa` | previous verified image / USB rollback: G89 + PR #1 0007–0011 + follow-ups 0012–0018 (garnet HS PHY tune; owner `USB_HOST_UEFI.md`); 2026-12-14: Windows on maintainer hub + external Sitecom ACN-5003 OK |
 | `g89` | `f9bacaf9bec50d0e06f55993492d092324798b030ddd3406c6ce871b316ceff7` | previous verified image / rollback: Mu XhciDxe from source + DMA bounce + xHCI MMIO window (owner `USB_HOST_UEFI.md`); booted 2026-12-11: Windows, kbd/mouse, Wi-Fi, 0 problem devices |
 | `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | older rollback: clean Wi-Fi recipe rebuilt from the published series; Qualcomm (stock binary) XhciDxe `708007cf…`, not Mu (Mu from G89); G82 boots 1–2 and kit checks (per-boot log 200–206) |
 | `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe (2026-12-09): G79 minus deferred-route leftovers; Qualcomm (stock binary) XhciDxe `708007cf…` (Mu only from G89); booted OK |
@@ -19,11 +20,11 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
-Live tree `sources/Mu-Silicium-v4.1` = G97 recipe (integrated 2026-12-14; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
+Live tree `sources/Mu-Silicium-v4.1` = G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 
 ## Working result
 
-- **G97 current verified** (owner `USB_HOST_UEFI.md`): open-source xHCI host + garnet HS PHY tune; fixes external Terminus FE1.1s hub; image chain and screen lines there.
+- **G98 current verified** (owner `USB_HOST_UEFI.md`): open-source xHCI host + garnet HS PHY tune (G97) + 0019/0020 hardening; fixes external Terminus FE1.1s hub; image chain and screen lines there.
 - **OBSERVED (G57; reconfirmed G59):** ADSP in UEFI; qcipcc oem15 (`0x0ED10000`), qcrpen oem13, qcGLINK oem14 (replaced since, `WIN_BATTERY.md` §7), QcPmicGlink8280 oem10, qcbattminiclass8280 oem16 → five devices OK; `Win32_Battery` `N16_5100mah`, AC; no interrupt storm. Owners `WIN_BATTERY.md`, `ADSP_LOAD_PLAN.md`.
 
 ## BT (DONE; owner `BT_HW_FACTS.md`)
@@ -39,8 +40,8 @@ Live tree `sources/Mu-Silicium-v4.1` = G97 recipe (integrated 2026-12-14; backup
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`). GPU line (`sources/g85-clean`) is G89-based: rebase next GPU image on G97 recipe (keeps HS PHY tune).
-2. Optional USB G98: Astra MINORs (`USB_HOST_UEFI.md` Open).
+1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`). GPU line (`sources/g85-clean`) is G89-based: next GPU image G99 = G98 recipe + G95 CX hold (`sources/g85-clean`).
+2. Optional USB: remaining Astra MINORs (`USB_HOST_UEFI.md` Open).
 3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions

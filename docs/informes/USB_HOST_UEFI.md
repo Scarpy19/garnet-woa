@@ -51,7 +51,7 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 ## Open
 
 - FVMAIN free: 576 B in live-tree G97 rebuild (1088 B in tested G97 from `sources/pr1-test`; same XhciDxe `.text`, path strings differ — INFERRED). A larger USB change needs space elsewhere.
-- Astra MINORs left (G98 candidates): SET_ADDRESS(0) fallback not bound to current enumeration route (reachable only after interrupted enumeration); `MAX_UINT32` sentinel accepted in pending-route PORTSC check; hub port 14/15 route alias (pre-existing); no aggregate retry deadline.
+- Astra MINORs left: SET_ADDRESS(0) fallback not bound to current enumeration route (reachable only after interrupted enumeration); no aggregate retry deadline. (Sentinel + port 14/15 alias fixed in G98.)
 
 ## PR #1 (external contributor, 2026-12-13)
 
@@ -85,3 +85,9 @@ Results:
 - DWC3 `C200=0x00002400`, `C2C0=0x0B080402`, `C110=0x00101005` already in target state — OBSERVED: DWC3 quirks are no-ops on garnet.
 - G97 on external ACN-5003: works — OBSERVED (external user, reported by maintainer). Decisive change: HS PHY tune — INFERRED (only effective register change).
 - SanDisk behind hub: 4 slot cycles (`disable slot … chg 0x0010`) = EDK2 UsbBus SuperSpeed retries, present in G89 too — INFERRED (static, UsbEnumer.c:866–875).
+
+## Follow-ups 0019–0020 (G98, 2026-12-14)
+
+- `0019-xhci-pending-portsc`: pending-route PORTSC check rejects `MAX_UINT32` sentinel and active PR.
+- `0020-xhci-hub-port-14`: fix hub port 14/15 route alias.
+- G98 `92be019d…` (G97 + 0019 + 0020; FVMAIN free 576 B) maintainer hub `214b:7250` + SanDisk → Windows OK — OBSERVED (2026-12-14). Not yet tested on ACN-5003.

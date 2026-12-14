@@ -77,6 +77,8 @@ GROUPS = {
         "0016-xhci-parent-lifetime": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
         "0017-xhci-reset-speed-checks": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
         "0018-xhci-fatal-retry": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
+        "0019-xhci-pending-portsc": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0020-xhci-hub-port-14": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
     },
     "Binaries": {"0001-pil-config": ["garnet/RawFiles/uefipil.cfg"]},
 }

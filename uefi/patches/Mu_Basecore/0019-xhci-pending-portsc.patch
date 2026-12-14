@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci guard pending portsc
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 615fad7..6ecdd92 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -1249,8 +1249,8 @@ XhcControlTransfer (
+       Xhc->PendValid &&
+       (Xhc->PendRoute.Route.RootPortNum != 0) &&
+       (Xhc->PendRoute.Route.RootPortNum <= Xhc->HcSParams1.Data.MaxPorts) &&
+-      ((XhcReadOpReg (Xhc, XHC_PORTSC_OFFSET + 0x10 * (Xhc->PendRoute.Route.RootPortNum - 1)) &
+-        (XHC_PORTSC_CCS | XHC_PORTSC_PED)) == (XHC_PORTSC_CCS | XHC_PORTSC_PED)) &&
++      ((State = XhcReadOpReg (Xhc, XHC_PORTSC_OFFSET + 0x10 * (Xhc->PendRoute.Route.RootPortNum - 1))) != MAX_UINT32) &&
++      ((State & (XHC_PORTSC_CCS | XHC_PORTSC_PED | XHC_PORTSC_RESET)) == (XHC_PORTSC_CCS | XHC_PORTSC_PED)) &&
+       (XhcRouteStringToSlotId (Xhc, Xhc->PendRoute) == 0))
+   {
+     //
