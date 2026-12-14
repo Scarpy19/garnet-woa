@@ -20,6 +20,7 @@
 !/drivers/garnet-smemprobe/
 /drivers/garnet-smemprobe/g81/
 !/drivers/garnet-gpuccprobe/
+!/drivers/garnet-smmuvote/
 !/drivers/garnet-cmddbprobe/
 !/drivers/qc*/
 /drivers/qc*/**
