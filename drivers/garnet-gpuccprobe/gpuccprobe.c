@@ -1,10 +1,14 @@
-/* Garnet GPUCC read-only probe (stage D: GPU SMMU power gates, SMMU ID0/1/2/7, then sCR0).
+/* Garnet GPUCC read-only probe (stage F: GPU SMMU gates, ID0/1/2/7, sCR0, SMR+S2CR 0..23, CBAR+CBA2R 0..21).
  * One IOCTL, fixed allowlist, PAGE_READONLY maps, no writes, no user address.
  * Each target read twice; stop on mismatch, 0xFFFFFFFF or failed screen.
  * Order (gpu-smmu-ownership.md): GCC CFG_AHB -> GPU_CC CX GDSCR/HW/CX_GMU ->
  * GPU_CC GPU_AHB, HUB_CX_INT -> GCC MEMNOC_GFX, SNOC_DVM_GFX -> SMMU ID0 (0x3da0020;
  * screen S1TS+SMS, NUMSMRG>=6) -> ID1 +0x24, ID2 +0x28, ID7 +0x3c
- * (screen = stage-C values) -> sCR0 +0x000.
+ * (screen = stage-C values) -> sCR0 +0x000 (screen = stage-D value) ->
+ * SMR[0..23] +0x800 (screen 0) then S2CR[0..23] +0xc00 (screen 00020000), NUMSMRG=24 ->
+ * GR1 page 0x3da1000: CBAR[0..21] +0x0, CBA2R[0..21] +0x800 (NUMCB=22 from ID1).
+ * DO NOT add context-bank pages (0x3dc0000+): EL1 read of CB3 SCTLR 0x3dc3000 killed the
+ * SoC into Qualcomm crashdump (2026-12-14, docs/informes/GPU.md section 12).
  * Branch screen ON: (v & 0x80000001) == 1. GDSC screen ON: (v & 0x80000001) == 0x80000000.
  * Pattern: drivers/garnet-smemprobe (MmMapIoSpaceEx READONLY). */
 #include <ntddk.h>
@@ -14,11 +18,15 @@
 #define GCC_PAGE 0x181000ULL
 #define GPUCC_PAGE 0x3d99000ULL
 #define SMMU_PAGE 0x3da0000ULL
-#define NTARGET 13u
+#define GR1_PAGE 0x3da1000ULL
+#define NFIXED 13u
+#define NSMRG 24u
+#define NCB 22u
+#define NTARGET (NFIXED + 2u * NSMRG + 2u * NCB)
 
-enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_IDR1, SCREEN_IDR2, SCREEN_IDR7, SCREEN_NONE };
+enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_IDR1, SCREEN_IDR2, SCREEN_IDR7, SCREEN_SCR0, SCREEN_ZERO, SCREEN_S2CR, SCREEN_NONE };
 typedef struct { ULONGLONG page; ULONG off; ULONG screen; } TARGET;
-static const TARGET targets[NTARGET] = {
+static const TARGET targets[NFIXED] = {
     {GCC_PAGE, 0x004, SCREEN_BRANCH},   /* 0x181004 GCC_GPU_CFG_AHB */
     {GPUCC_PAGE, 0x108, SCREEN_GDSC},   /* 0x3d99108 CX GDSCR */
     {GPUCC_PAGE, 0x53c, SCREEN_HW},     /* 0x3d9953c CX HW_STATUS */
@@ -31,12 +39,12 @@ static const TARGET targets[NTARGET] = {
     {SMMU_PAGE, 0x024, SCREEN_IDR1},    /* 0x3da0024 sIDR1 */
     {SMMU_PAGE, 0x028, SCREEN_IDR2},    /* 0x3da0028 sIDR2 */
     {SMMU_PAGE, 0x03c, SCREEN_IDR7},    /* 0x3da003c sIDR7 */
-    {SMMU_PAGE, 0x000, SCREEN_NONE},    /* 0x3da0000 sCR0 */
+    {SMMU_PAGE, 0x000, SCREEN_SCR0},    /* 0x3da0000 sCR0 */
 };
 /* stop: index of first target that failed/was not read (NTARGET = all read);
  * reason: 0 ok, 1 map fail, 2 unstable, 3 all-ones, 4 screen off. */
 typedef struct { ULONG value[NTARGET]; ULONG stop, reason; } GPUCC_REPLY;
-C_ASSERT(sizeof(GPUCC_REPLY) == 60);
+C_ASSERT(sizeof(GPUCC_REPLY) == 4 * (NTARGET + 2));
 
 static UNICODE_STRING linkname = RTL_CONSTANT_STRING(L"\\DosDevices\\GarnetGpucc");
 
@@ -62,11 +70,14 @@ static BOOLEAN screen_ok(ULONG screen, ULONG v) {
     case SCREEN_IDR1: return v == 0x40000016u;
     case SCREEN_IDR2: return v == 0x00005511u;
     case SCREEN_IDR7: return v == 0x00000024u;
+    case SCREEN_SCR0: return v == 0x00220406u;
+    case SCREEN_ZERO: return v == 0;
+    case SCREEN_S2CR: return v == 0x00020000u;
     default: return TRUE;
     }
 }
 static VOID run(GPUCC_REPLY *r) {
-    PVOID gcc, gpucc, smmu = NULL;
+    PVOID gcc, gpucc, smmu = NULL, gr1 = NULL;
     PHYSICAL_ADDRESS a;
     ULONG i;
     RtlZeroMemory(r, sizeof(*r));
@@ -76,21 +87,39 @@ static VOID run(GPUCC_REPLY *r) {
     gpucc = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
     r->stop = NTARGET;
     for (i = 0; i < NTARGET; i++) {
+        TARGET t;
         PUCHAR base;
-        if (targets[i].page == SMMU_PAGE && !smmu) {
+        if (i < NFIXED) t = targets[i];
+        else if (i < NFIXED + 2u * NSMRG) {
+            BOOLEAN smr = i < NFIXED + NSMRG;
+            t.page = SMMU_PAGE;
+            t.off = (smr ? 0x800u : 0xc00u) + 4u * ((i - NFIXED) % NSMRG);
+            t.screen = smr ? SCREEN_ZERO : SCREEN_S2CR;
+        } else {
+            ULONG k = i - NFIXED - 2u * NSMRG;
+            t.page = GR1_PAGE;
+            t.off = (k < NCB ? 0u : 0x800u) + 4u * (k % NCB);
+            t.screen = SCREEN_NONE;
+        }
+        if (t.page == GR1_PAGE && !gr1) {
+            a.QuadPart = GR1_PAGE;
+            gr1 = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
+        }
+        if (t.page == SMMU_PAGE && !smmu) {
             a.QuadPart = SMMU_PAGE;
             smmu = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
         }
-        base = (PUCHAR)(targets[i].page == GCC_PAGE ? gcc : targets[i].page == GPUCC_PAGE ? gpucc : smmu);
+        base = (PUCHAR)(t.page == GCC_PAGE ? gcc : t.page == GPUCC_PAGE ? gpucc : t.page == SMMU_PAGE ? smmu : gr1);
         ULONG v0, v1;
         if (!base) { r->stop = i; r->reason = 1; break; }
-        v0 = READ_REGISTER_ULONG((volatile ULONG *)(base + targets[i].off));
-        v1 = READ_REGISTER_ULONG((volatile ULONG *)(base + targets[i].off));
+        v0 = READ_REGISTER_ULONG((volatile ULONG *)(base + t.off));
+        v1 = READ_REGISTER_ULONG((volatile ULONG *)(base + t.off));
         r->value[i] = v1;
         if (v0 != v1) { r->stop = i; r->reason = 2; break; }
         if (v1 == 0xFFFFFFFFu) { r->stop = i; r->reason = 3; break; }
-        if (!screen_ok(targets[i].screen, v1)) { r->stop = i; r->reason = 4; break; }
+        if (!screen_ok(t.screen, v1)) { r->stop = i; r->reason = 4; break; }
     }
+    if (gr1) MmUnmapIoSpace(gr1, PAGE_SZ);
     if (smmu) MmUnmapIoSpace(smmu, PAGE_SZ);
     if (gpucc) MmUnmapIoSpace(gpucc, PAGE_SZ);
     if (gcc) MmUnmapIoSpace(gcc, PAGE_SZ);
