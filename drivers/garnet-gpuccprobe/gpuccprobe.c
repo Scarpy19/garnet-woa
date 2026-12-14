@@ -22,14 +22,68 @@
 #define VOTE_PAGE 0x3d97000ULL
 #define SMMU_PAGE 0x3da0000ULL
 #define GR1_PAGE 0x3da1000ULL
+#define PLL1_PAGE 0x3d91000ULL
+#define GCCVOTE_PAGE 0x162000ULL
+#define CXMISC_PAGE 0x3d9e000ULL
+#define GMUCM3_PAGE 0x3d7e000ULL
+#if defined(STAGE_J)
+/* Stage J (GMU state, read-only): gates, then CX_MISC TCM_RET and GMU CM3 page (gmu reg 0x3d68000+0x37000,
+ * parrot-gpu.dtsi; offsets gen7_reg.h dword index *4 from 0x3d00000). Unvoted/unclocked GMU read may SError. */
+#define NFIXED 12u
+#define NSMRG 0u
+#define NCB 0u
+#elif defined(STAGE_I)
+/* Stage I (GMU prereq, gmu-coldboot-v2.md): GPU_CC RCG/divider/branch + PLL1 + GCC GPU branches/vote.
+ * No SMMU page, no SMMU vote page. Offsets: gpucc-parrot.c / gcc-parrot.c. */
+#define NFIXED 21u
+#define NSMRG 0u
+#define NCB 0u
+#else
 #define NFIXED 14u
 #define NSMRG 24u
 #define NCB 22u
+#endif
 #define NTARGET (NFIXED + 2u * NSMRG + 2u * NCB)
 
-enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_IDR1, SCREEN_IDR2, SCREEN_IDR7, SCREEN_SCR0, SCREEN_ZERO, SCREEN_S2CR, SCREEN_NONE };
+enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_IDR1, SCREEN_IDR2, SCREEN_IDR7, SCREEN_SCR0, SCREEN_ZERO, SCREEN_S2CR, SCREEN_CLKON, SCREEN_NONE };
 typedef struct { ULONGLONG page; ULONG off; ULONG screen; } TARGET;
 static const TARGET targets[NFIXED] = {
+#if defined(STAGE_J)
+    {GCC_PAGE, 0x004, SCREEN_BRANCH},   /* 0x181004 GCC_GPU_CFG_AHB */
+    {GPUCC_PAGE, 0x108, SCREEN_GDSC},   /* 0x3d99108 CX GDSCR */
+    {GPUCC_PAGE, 0x13c, SCREEN_BRANCH}, /* 0x3d9913c CX_GMU_CBCR */
+    {GPUCC_PAGE, 0x11c, SCREEN_CLKON},  /* 0x3d9911c GPU_CC_AHB_CBCR CLK_OFF=0 */
+    {CXMISC_PAGE, 0x0e4, SCREEN_NONE},  /* 0x3d9e0e4 CX_MISC TCM_RET_CNTL (1 = warm) */
+    {GMUCM3_PAGE, 0x000, SCREEN_NONE},  /* 0x3d7e000 GMU_CM3_SYSRESET */
+    {GMUCM3_PAGE, 0x068, SCREEN_NONE},  /* 0x3d7e068 GMU_CM3_FW_BUSY */
+    {GMUCM3_PAGE, 0x070, SCREEN_NONE},  /* 0x3d7e070 GMU_CM3_FW_INIT_RESULT */
+    {GMUCM3_PAGE, 0x340, SCREEN_NONE},  /* 0x3d7e340 GMU_GFX_PWR_CLK_STATUS */
+    {GMUCM3_PAGE, 0x3b0, SCREEN_NONE},  /* 0x3d7e3b0 GMU_CX_GMU_RPMH_POWER_STATE */
+    {GMUCM3_PAGE, 0x600, SCREEN_NONE},  /* 0x3d7e600 GMU_HFI_CTRL_STATUS */
+    {GMUCM3_PAGE, 0x738, SCREEN_NONE},  /* 0x3d7e738 GMU_GENERAL_9 */
+#elif defined(STAGE_I)
+    {GCC_PAGE, 0x004, SCREEN_BRANCH},   /* 0x181004 GCC_GPU_CFG_AHB */
+    {GPUCC_PAGE, 0x108, SCREEN_GDSC},   /* 0x3d99108 CX GDSCR */
+    {GPUCC_PAGE, 0x53c, SCREEN_HW},     /* 0x3d9953c CX HW_STATUS */
+    {GPUCC_PAGE, 0x13c, SCREEN_BRANCH}, /* 0x3d9913c CX_GMU_CBCR */
+    {GPUCC_PAGE, 0x144, SCREEN_NONE},   /* 0x3d99144 CXO_CBCR */
+    {GPUCC_PAGE, 0x11c, SCREEN_NONE},   /* 0x3d9911c AHB_CBCR */
+    {GPUCC_PAGE, 0x148, SCREEN_NONE},   /* 0x3d99148 HUB_CX_INT_CBCR */
+    {GPUCC_PAGE, 0x3e8, SCREEN_NONE},   /* 0x3d993e8 HUB_AON_CBCR */
+    {GPUCC_PAGE, 0x318, SCREEN_NONE},   /* 0x3d99318 GMU CMD_RCGR (b31 ROOT_OFF, b0 UPDATE) */
+    {GPUCC_PAGE, 0x31c, SCREEN_NONE},   /* 0x3d9931c GMU CFG_RCGR (src[10:8], div[4:0]) */
+    {GPUCC_PAGE, 0x3ec, SCREEN_NONE},   /* 0x3d993ec HUB CMD_RCGR */
+    {GPUCC_PAGE, 0x3f0, SCREEN_NONE},   /* 0x3d993f0 HUB CFG_RCGR */
+    {GPUCC_PAGE, 0x42c, SCREEN_NONE},   /* 0x3d9942c HUB_CX_INT_DIV */
+    {GPUCC_PAGE, 0x430, SCREEN_NONE},   /* 0x3d99430 HUB_AHB_DIV */
+    {GCCVOTE_PAGE, 0x000, SCREEN_NONE}, /* 0x162000 GCC vote: b15 GPU_GPLL0, b16 GPU_GPLL0_DIV (GMU 200 MHz src) */
+    {PLL1_PAGE, 0x000, SCREEN_NONE},    /* 0x3d91000 GPU_CC_PLL1 MODE */
+    {PLL1_PAGE, 0x004, SCREEN_NONE},    /* 0x3d91004 GPU_CC_PLL1 L_VAL */
+    {GCC_PAGE, 0x154, SCREEN_NONE},     /* 0x181154 GCC_DDRSS_GPU_AXI */
+    {GCC_PAGE, 0x010, SCREEN_NONE},     /* 0x181010 GCC_GPU_MEMNOC_GFX */
+    {GCC_PAGE, 0x018, SCREEN_NONE},     /* 0x181018 GCC_GPU_SNOC_DVM_GFX */
+    {GCC_PAGE, 0x008, SCREEN_NONE},     /* 0x181008 GCC_QMIP_GPU_AHB */
+#else
     {GCC_PAGE, 0x004, SCREEN_BRANCH},   /* 0x181004 GCC_GPU_CFG_AHB */
     {GPUCC_PAGE, 0x108, SCREEN_GDSC},   /* 0x3d99108 CX GDSCR */
     {GPUCC_PAGE, 0x53c, SCREEN_HW},     /* 0x3d9953c CX HW_STATUS */
@@ -44,6 +98,7 @@ static const TARGET targets[NFIXED] = {
     {SMMU_PAGE, 0x028, SCREEN_IDR2},    /* 0x3da0028 sIDR2 */
     {SMMU_PAGE, 0x03c, SCREEN_IDR7},    /* 0x3da003c sIDR7 */
     {SMMU_PAGE, 0x000, SCREEN_SCR0},    /* 0x3da0000 sCR0 */
+#endif
 };
 /* stop: index of first target that failed/was not read (NTARGET = all read);
  * reason: 0 ok, 1 map fail, 2 unstable, 3 all-ones, 4 screen off. */
@@ -77,11 +132,12 @@ static BOOLEAN screen_ok(ULONG screen, ULONG v) {
     case SCREEN_SCR0: return v == 0x00220406u;
     case SCREEN_ZERO: return v == 0;
     case SCREEN_S2CR: return v == 0x00020000u;
+    case SCREEN_CLKON: return (v & 0x80000000u) == 0;
     default: return TRUE;
     }
 }
 static VOID run(GPUCC_REPLY *r) {
-    PVOID gcc, gpucc, vote = NULL, smmu = NULL, gr1 = NULL;
+    PVOID gcc, gpucc, vote = NULL, smmu = NULL, gr1 = NULL, pll1 = NULL, gccvote = NULL, cxmisc = NULL, gmucm3 = NULL;
     PHYSICAL_ADDRESS a;
     ULONG i;
     RtlZeroMemory(r, sizeof(*r));
@@ -94,6 +150,9 @@ static VOID run(GPUCC_REPLY *r) {
         TARGET t;
         PUCHAR base;
         if (i < NFIXED) t = targets[i];
+#if defined(STAGE_I) || defined(STAGE_J)
+        else break;
+#else
         else if (i < NFIXED + 2u * NSMRG) {
             BOOLEAN smr = i < NFIXED + NSMRG;
             t.page = SMMU_PAGE;
@@ -105,6 +164,7 @@ static VOID run(GPUCC_REPLY *r) {
             t.off = (k < NCB ? 0u : 0x800u) + 4u * (k % NCB);
             t.screen = SCREEN_NONE;
         }
+#endif
         if (t.page == VOTE_PAGE && !vote) {
             a.QuadPart = VOTE_PAGE;
             vote = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
@@ -117,7 +177,24 @@ static VOID run(GPUCC_REPLY *r) {
             a.QuadPart = SMMU_PAGE;
             smmu = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
         }
-        base = (PUCHAR)(t.page == GCC_PAGE ? gcc : t.page == GPUCC_PAGE ? gpucc : t.page == VOTE_PAGE ? vote : t.page == SMMU_PAGE ? smmu : gr1);
+        if (t.page == PLL1_PAGE && !pll1) {
+            a.QuadPart = PLL1_PAGE;
+            pll1 = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
+        }
+        if (t.page == GCCVOTE_PAGE && !gccvote) {
+            a.QuadPart = GCCVOTE_PAGE;
+            gccvote = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
+        }
+        if (t.page == CXMISC_PAGE && !cxmisc) {
+            a.QuadPart = CXMISC_PAGE;
+            cxmisc = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
+        }
+        if (t.page == GMUCM3_PAGE && !gmucm3) {
+            a.QuadPart = GMUCM3_PAGE;
+            gmucm3 = MmMapIoSpaceEx(a, PAGE_SZ, PAGE_READONLY);
+        }
+        base = (PUCHAR)(t.page == CXMISC_PAGE ? cxmisc : t.page == GMUCM3_PAGE ? gmucm3 : t.page == GCC_PAGE ? gcc : t.page == GPUCC_PAGE ? gpucc : t.page == VOTE_PAGE ? vote :
+                        t.page == SMMU_PAGE ? smmu : t.page == PLL1_PAGE ? pll1 : t.page == GCCVOTE_PAGE ? gccvote : gr1);
         ULONG v0, v1;
         if (!base) { r->stop = i; r->reason = 1; break; }
         v0 = READ_REGISTER_ULONG((volatile ULONG *)(base + t.off));
@@ -127,6 +204,10 @@ static VOID run(GPUCC_REPLY *r) {
         if (v1 == 0xFFFFFFFFu) { r->stop = i; r->reason = 3; break; }
         if (!screen_ok(t.screen, v1)) { r->stop = i; r->reason = 4; break; }
     }
+    if (gmucm3) MmUnmapIoSpace(gmucm3, PAGE_SZ);
+    if (cxmisc) MmUnmapIoSpace(cxmisc, PAGE_SZ);
+    if (gccvote) MmUnmapIoSpace(gccvote, PAGE_SZ);
+    if (pll1) MmUnmapIoSpace(pll1, PAGE_SZ);
     if (gr1) MmUnmapIoSpace(gr1, PAGE_SZ);
     if (smmu) MmUnmapIoSpace(smmu, PAGE_SZ);
     if (vote) MmUnmapIoSpace(vote, PAGE_SZ);

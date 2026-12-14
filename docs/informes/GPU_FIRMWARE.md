@@ -34,7 +34,7 @@ Kernel `request_firmware` (adreno_gen7_gmu.c:1249), copied by kernel only: ITCMâ
 
 ## SQE (OBSERVED)
 
-Raw CP microcode, no header/ELF/MBN/signature, first word 0, no version field found (encoding UNKNOWN). KGSL copies whole file to GPU VA, sets `CP_SQE_INSTR_BASE_LO/HI` + `CP_SQE_CNTL=1` (adreno_gen7.c:764-770), then CP-init submit, then zap, then `CP_SET_SECURE_MODE(0)` (:772-803). Tail (~last 0x200 B) = register-offset/data tables (INFERRED).
+Raw CP microcode, no header/ELF/MBN/signature, first word 0, no version field found (encoding UNKNOWN). KGSL copies file minus first 4 bytes to GPU VA (adreno.c:86-94; dword 0 skipped), sets `CP_SQE_INSTR_BASE_LO/HI` + `CP_SQE_CNTL=1` (adreno_gen7.c:764-770), then CP-init submit, then zap, then `CP_SET_SECURE_MODE(0)` (:772-803). Tail (~last 0x200 B) = register-offset/data tables (INFERRED).
 
 ## GMU power role
 
@@ -54,7 +54,7 @@ Tables (adreno_hfi.h:474-530; adreno_gen7_rpmh.c:382-514): PERF_TBL(4) `{hdr,gpu
 
 1. CX GDSC enable (gate-completion wait 5 s, :255-268) + GMU clocks (:1761-1792).
 2. Map prealloc VAs; copy 4 data blocks (above). Save ITCM shadow for warm reboot (:814-833).
-3. `register_config` (:868-904): FW_INIT_RESULT=0, BOOT_CONFIG=2, QTBL_ADDR/INFO=1, AHB_FENCE_RANGE_0=`0x800c08a0`, CM3_CFG=`0x4052`, GBIF_HALT=0, GENERAL_8/9/10/11=log/VRB/chipid, TCM_RET=1, CX_FAL=1, SYS_BUS/ICACHE/DCACHE=1. IRQs on.
+3. `register_config` (:868-904): FW_INIT_RESULT=0, BOOT_CONFIG=2, QTBL_ADDR/INFO=1, AHB_FENCE_RANGE_0=`0x80c808a0` (`BIT31|0x32<<18|0x8a0`), CM3_CFG=`0x4052`, GBIF_HALT=0, GENERAL_8/9/10/11=log/VRB/chipid, TCM_RET=1, CX_FAL=1, SYS_BUS/ICACHE/DCACHE=1. IRQs on.
 4. DDR BW floor vote during init (cleared after HFI, :1827-1829,:1865).
 5. `CM3_SYSRESET=0`; poll `FW_INIT_RESULT&0x1ff==0x100` (100 ms, :279-302).
 6. PDC (`load_pdc_ucode` :199-220): `SEQ_START_ADDR=0`, `ENABLE_PDC=0x80000001`. RSCC (`load_rsc_ucode` :168-220): STATUS0 bit24, PDC_SLAVE_ID=1, hidden TCS `(0,0)(0,0)(0,0x80000000)` (gen7_2_x: `0x80000021`), OVERRIDE_START=0, PDC_SEQ_START=`0x4520`, MATCH_LO=`0x4510`, MATCH_HI=`0x4514`, 5 host seq words at +`0x600`. GPU.md Routes/platform boundary covers RSCC/PDC; APPS TCS forbidden.
