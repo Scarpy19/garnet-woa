@@ -31,6 +31,7 @@ GROUPS = {
             "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c",
             "Platforms/Xiaomi/garnetPkg/garnet.dsc",
             "Platforms/Xiaomi/garnetPkg/garnet.fdf"],
+        "0012-garnet-phy-gate": ["Platforms/Xiaomi/garnetPkg/garnet.dsc"],
     },
     "Mu_Basecore": {
         "0001-arm-timers": [
@@ -64,6 +65,18 @@ GROUPS = {
             "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
             "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.h",
             "MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf"],
+        "0012-garnet-phy-gate": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf",
+            "MdeModulePkg/MdeModulePkg.dec"],
+        "0013-root-reset-safety": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0014-pending-state-safety": [
+            "MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c",
+            "MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
+        "0015-xhci-ack-fallback-reset": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0016-xhci-parent-lifetime": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
+        "0017-xhci-reset-speed-checks": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0018-xhci-fatal-retry": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
     },
     "Binaries": {"0001-pil-config": ["garnet/RawFiles/uefipil.cfg"]},
 }
@@ -125,8 +138,8 @@ def check_status(config, profile):
             if (repo, name) not in rules:
                 raise ValueError(f"unclassified change: {repo}/{name} ({status})")
             category = rules[(repo, name)]
-            if not (category.startswith("recipe") or category in (
-                    "historical/unused", "DIAG G81 only", "submodule: see below")):
+            if not (category.startswith(("recipe", "historical/unused")) or category in (
+                    "DIAG G81 only", "submodule: see below")):
                 raise ValueError(f"unknown classification {category!r}: {repo}/{name}")
             if category.startswith("recipe") and (repo, name) not in exported:
                 raise ValueError(f"classified recipe has no export mapping: {repo}/{name}")
@@ -176,43 +189,33 @@ def export_patches(stage, config, profile):
         source = LIVE if repo == "Mu-Silicium" else LIVE / repo
         clone = stage / ("repo-" + repo)
         run(["git", "clone", "--shared", "--no-checkout", str(source), str(clone)], ROOT)
-        for topic, files in groups.items():
-            index = stage / ("index-" + repo + "-" + topic)
-            env = dict(os.environ, GIT_INDEX_FILE=str(index))
-            run(["git", "read-tree", "HEAD"], clone, env)
-            for path in files:
-                dest = clone / path
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                data = clean_file(path, config, profile) if repo == "Mu-Silicium" else (source / path).read_bytes()
-                if b"\0" in data:
-                    raise ValueError(f"binary content in text patch input: {repo}/{path}")
-                if topic == "0001-kernel-errata-and-pil" and path == KEP + "KernelErrataPatcherLib.c":
-                    full = data
-                    marker = b"// G60d: clock, configure and send one WCN3990 power-on pulse."
-                    call = b"  KepBtRails ();\n"
-                    if data.count(marker) != 1 or data.count(call) != 1:
-                        raise ValueError("BT split is ambiguous; review patch topics")
-                    start = data.index(marker)
-                    end = data.index(b"STATIC\nVOID\nKepTouchClocks", start)
-                    data = (data[:start] + data[end:]).replace(call, b"", 1)
-                dest.write_bytes(data)
-            run(["git", "add", "--", *files], clone, env)
-            args = ["git", "diff", "--cached", "--binary"]
-            if repo != "Binaries":
-                args.append("--full-index")
-            diff = run(args + ["--", *files], clone, env)
-            if not diff:
-                raise ValueError(f"empty patch: {repo}/{topic}")
-            out = stage / "output/patches" / repo
-            out.mkdir(parents=True, exist_ok=True)
-            (out / (topic + ".patch")).write_bytes(header(topic) + diff)
-            if topic == "0001-kernel-errata-and-pil":
-                (clone / (KEP + "KernelErrataPatcherLib.c")).write_bytes(full)
-                diff = run(["git", "diff", "--binary", "--full-index", "--",
-                            KEP + "KernelErrataPatcherLib.c"], clone, env)
-                if not diff:
-                    raise ValueError("empty BT patch")
-                (out / "0001z-bt-power-on.patch").write_bytes(header("0001z-bt-power-on") + diff)
+        paths = sorted({path for files in groups.values() for path in files})
+        run(["git", "read-tree", "HEAD"], clone)
+        tracked = run(["git", "ls-files", "-z", "--", *paths], clone).split(b"\0")
+        for path in tracked:
+            if path:
+                run(["git", "checkout-index", "-u", "--", path.decode()], clone)
+        expected = set(groups)
+        if repo == "Mu-Silicium":
+            expected.add("0001z-bt-power-on")
+        patches = sorted((HERE / "patches" / repo).glob("*.patch"))
+        if {patch.stem for patch in patches} != expected:
+            raise ValueError(f"unexpected patch topics in {repo}")
+        out = stage / "output/patches" / repo
+        out.mkdir(parents=True, exist_ok=True)
+        for patch in patches:
+            topic = "0001-kernel-errata-and-pil" if patch.stem == "0001z-bt-power-on" else patch.stem
+            touched = run(["git", "apply", "--numstat", str(patch)], clone).decode().splitlines()
+            if any(line.split("\t", 2)[-1] not in groups[topic] for line in touched):
+                raise ValueError(f"unclassified patch path: {repo}/{patch.name}")
+            run(["git", "apply", "--index", "--whitespace=nowarn", str(patch)], clone)
+            (out / patch.name).write_bytes(patch.read_bytes())
+        for path in paths:
+            data = clean_file(path, config, profile) if repo == "Mu-Silicium" else (source / path).read_bytes()
+            if b"\0" in data:
+                raise ValueError(f"binary content in text patch input: {repo}/{path}")
+            if (clone / path).read_bytes() != data:
+                raise ValueError(f"patch series differs from live source: {repo}/{path}")
 
 
 def main():

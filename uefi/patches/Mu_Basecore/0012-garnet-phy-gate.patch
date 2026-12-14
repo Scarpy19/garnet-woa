@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] garnet phy gate
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 360dea8..77b89c3 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -165,8 +165,14 @@ XhcDwc3HostQuirks (
+   };
+   UINT32  Id;
+   UINT32  Value;
++  UINT32  Before[3];
++  UINT32  After[3];
+   UINTN   Index;
+ 
++  if (!FeaturePcdGet (PcdGarnetXhciPhyQuirks)) {
++    return;
++  }
++
+   Id = 0;
+   if (EFI_ERROR (Xhc->PciIo->Mem.Read (Xhc->PciIo, EfiPciIoWidthUint32, XHC_BAR_INDEX, 0xC120, 1, &Id))) {
+     return;
+@@ -193,9 +199,13 @@ XhcDwc3HostQuirks (
+   // speed link may drop right after reset. PHY base 0x088E3000 is in PERIPH_SS.
+   //
+   for (Index = 0; Index < ARRAY_SIZE (Tune); Index++) {
+-    DEBUG ((DEBUG_WARN, "XhcDwc3HostQuirks: phy +%02x was 0x%02x, set 0x%02x\n", Tune[Index].Offset, MmioRead32 (0x088E3000 + Tune[Index].Offset), Tune[Index].Value));
++    Before[Index] = MmioRead32 (0x088E3000 + Tune[Index].Offset);
+     MmioWrite32 (0x088E3000 + Tune[Index].Offset, Tune[Index].Value);
++    After[Index] = MmioRead32 (0x088E3000 + Tune[Index].Offset);
+   }
++
++  DEBUG ((DEBUG_WARN, "Xhc PHY 6c/70/74 %02x/%02x/%02x -> %02x/%02x/%02x\n",
++    Before[0], Before[1], Before[2], After[0], After[1], After[2]));
+ }
+ 
+ /**
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf b/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+index 509bd5d..39df054 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+@@ -59,6 +59,7 @@
+ 
+ [Pcd]
+   gEfiMdeModulePkgTokenSpaceGuid.PcdDelayXhciHCReset  ## CONSUMES
++  gEfiMdeModulePkgTokenSpaceGuid.PcdGarnetXhciPhyQuirks ## CONSUMES
+ 
+ # [Event]
+ # EVENT_TYPE_PERIODIC_TIMER       ## CONSUMES
+diff --git a/MdeModulePkg/MdeModulePkg.dec b/MdeModulePkg/MdeModulePkg.dec
+index 750dcb1..4f70b12 100644
+--- a/MdeModulePkg/MdeModulePkg.dec
++++ b/MdeModulePkg/MdeModulePkg.dec
+@@ -880,7 +880,10 @@
+   gHestTableProtocolGuid = { 0x705bdcd9, 0x8c47, 0x457e, { 0xad, 0x0d, 0xf7, 0x86, 0xf3, 0x4a, 0x0d, 0x63 } }
+   ## MU_CHANGE END
+ 
+-[PcdsFeatureFlag]
++[PcdsFeatureFlag]
++  ## Enable Garnet-specific DWC3/HS PHY programming.
++  #  Only the Garnet platform may enable this feature.
++  gEfiMdeModulePkgTokenSpaceGuid.PcdGarnetXhciPhyQuirks|FALSE|BOOLEAN|0x0001fff0
+   ## Indicates if the platform can support update capsule across a system reset.<BR><BR>
+   #   TRUE  - Supports update capsule across a system reset.<BR>
+   #   FALSE - Does not support update capsule across a system reset.<BR>

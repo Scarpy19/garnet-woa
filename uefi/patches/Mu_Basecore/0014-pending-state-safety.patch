@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] pending state safety
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 360dea8..77b89c3 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -1150,8 +1187,13 @@ XhcControlTransfer (
+   SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
+   if ((SlotId == 0) &&
+       (Request->Request == USB_REQ_SET_ADDRESS) &&
++      (Request->RequestType == USB_REQUEST_TYPE (EfiUsbNoData, USB_REQ_TYPE_STANDARD, USB_TARGET_DEVICE)) &&
+       (DeviceAddress == 0) &&
+       Xhc->PendValid &&
++      (Xhc->PendRoute.Route.RootPortNum != 0) &&
++      (Xhc->PendRoute.Route.RootPortNum <= Xhc->HcSParams1.Data.MaxPorts) &&
++      ((XhcReadOpReg (Xhc, XHC_PORTSC_OFFSET + 0x10 * (Xhc->PendRoute.Route.RootPortNum - 1)) &
++        (XHC_PORTSC_CCS | XHC_PORTSC_PED)) == (XHC_PORTSC_CCS | XHC_PORTSC_PED)) &&
+       (XhcRouteStringToSlotId (Xhc, Xhc->PendRoute) == 0))
+   {
+     //
+@@ -1160,6 +1202,7 @@ XhcControlTransfer (
+     // port, so initialise the slot again and carry on with SET_ADDRESS.
+     //
+     DEBUG ((DEBUG_WARN, "XhcControlTransfer: SET_ADDRESS without slot, re-initialising route 0x%08x\n", Xhc->PendRoute.Dword));
++    Xhc->PendValid = FALSE;
+     if (Xhc->HcCParams.Data.Csz == 0) {
+       XhcInitializeDeviceSlot (Xhc, Xhc->PendParentRoute, Xhc->PendPort, Xhc->PendRoute, Xhc->PendSpeed);
+     } else {
+@@ -1171,9 +1214,11 @@ XhcControlTransfer (
+ 
+   if ((SlotId == 0) &&
+       (Request->Request == USB_REQ_SET_ADDRESS) &&
++      (Request->RequestType == USB_REQUEST_TYPE (EfiUsbNoData, USB_REQ_TYPE_STANDARD, USB_TARGET_DEVICE)) &&
+       (DeviceAddress == 0) &&
+       Xhc->RootResetValid)
+   {
++    Xhc->RootResetValid = FALSE;
+     XhcInitSlotAfterRootReset (Xhc, DeviceSpeed);
+     SlotId = XhcBusDevAddrToSlotId (Xhc, DeviceAddress);
+   }
+@@ -1220,6 +1265,7 @@ XhcControlTransfer (
+     //
+     Xhc->UsbDevContext[SlotId].BusDevAddr = (UINT8)Request->Value;
+     Xhc->PendValid                        = FALSE;
++    Xhc->RootResetValid                   = FALSE;
+     Status                                = EFI_SUCCESS;
+     goto ON_EXIT;
+   }
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+index 4d84673..cde3498 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+@@ -1843,6 +1843,23 @@ XhcPollPortStatusChange (
+   }
+ 
+   SlotId = XhcRouteStringToSlotId (Xhc, RouteChart);
++  if ((ParentRouteChart.Dword == 0) &&
++      ((PortState->PortStatus & USB_PORT_STAT_CONNECTION) == 0) &&
++      Xhc->RootResetValid && (Xhc->RootResetPort == Port))
++  {
++    Xhc->RootResetValid = FALSE;
++  }
++
++  if (((PortState->PortStatus & (USB_PORT_STAT_CONNECTION | USB_PORT_STAT_ENABLE)) !=
++       (USB_PORT_STAT_CONNECTION | USB_PORT_STAT_ENABLE)) &&
++      Xhc->PendValid &&
++      ((Xhc->PendRoute.Dword == RouteChart.Dword) ||
++       ((RouteChart.Route.TierNum == 1) &&
++        (Xhc->PendRoute.Route.RootPortNum == RouteChart.Route.RootPortNum))))
++  {
++    Xhc->PendValid = FALSE;
++  }
++
+   if (SlotId != 0) {
+     if (((PortState->PortChangeStatus & USB_PORT_STAT_C_RESET) == 0) &&
+         ((PortState->PortStatus & USB_PORT_STAT_ENABLE) != 0) &&

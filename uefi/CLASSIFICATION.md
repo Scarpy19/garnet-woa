@@ -192,6 +192,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf` — recipe
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c` — recipe
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h` — recipe
+- `MdeModulePkg/MdeModulePkg.dec` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c` — recipe
 - `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c` — DIAG G81 only

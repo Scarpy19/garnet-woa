@@ -50,7 +50,8 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 
 ## Open
 
-- FVMAIN has 576 B free; a larger USB change needs space elsewhere.
+- FVMAIN free: 576 B in live-tree G97 rebuild (1088 B in tested G97 from `sources/pr1-test`; same XhciDxe `.text`, path strings differ — INFERRED). A larger USB change needs space elsewhere.
+- Astra MINORs left (G98 candidates): SET_ADDRESS(0) fallback not bound to current enumeration route (reachable only after interrupted enumeration); `MAX_UINT32` sentinel accepted in pending-route PORTSC check; hub port 14/15 route alias (pre-existing); no aggregate retry deadline.
 
 ## PR #1 (external contributor, 2026-12-13)
 
@@ -67,4 +68,20 @@ Evidence:
 - With 0007: every attempt `SET_ADDRESS(1) but no pending slot`, no `CC=` line → Address Device never failed — OBSERVED (external user).
 - With 0009/0010: root reset reaches HS `PORTSC 0x00200E03`, then port drops — OBSERVED (external user).
 - Full set 0007–0011 makes the hub work — OBSERVED (external user). Decisive patch UNKNOWN; leading hypothesis HS PHY tune (0011) — INFERRED.
-- Not yet tested on maintainer hub `214b:7250`; follow-up hardening (garnet-only MMIO gating, state clearing) pending.
+
+## Follow-ups 0012–0018 (G96/G97, 2026-12-14)
+
+- `0012-garnet-phy-gate` (Mu_Basecore + Mu-Silicium): DWC3 quirks + HS PHY tune only when FeaturePcd `PcdGarnetXhciPhyQuirks` (DEC FALSE, `garnet.dsc` TRUE); line `Xhc PHY 6c/70/74 <before> -> <after>`.
+- `0013-root-reset-safety`: root reset retry rereads PORTSC, RW mask, bounded waits, errors propagated.
+- `0014-pending-state-safety`: fallbacks only for standard SET_ADDRESS; pending/root-reset state invalidated.
+- `0015-xhci-ack-fallback-reset`: acknowledge fallback-generated PRC before slot init.
+- `0016-xhci-parent-lifetime`: invalidate descendant pending routes; guard missing parent.
+- `0017-xhci-reset-speed-checks`: reject MMIO sentinel, verify PR clear, PSI speed decode, HC reset clears flags.
+- `0018-xhci-fatal-retry`: no slot-init retry on fatal status.
+
+Results:
+- G96 `58f4ba5e…` / G97 `568d0961…` maintainer hub `214b:7250` + SanDisk → Windows OK — OBSERVED (2026-12-14).
+- `Xhc PHY 6c/70/74 83838383/CBCBCBCB/1E1E1E1E -> 67676767/CBCBCBCB/14141414` — OBSERVED: UEFI did not apply stock HS tune before (+6C, +74 changed).
+- DWC3 `C200=0x00002400`, `C2C0=0x0B080402`, `C110=0x00101005` already in target state — OBSERVED: DWC3 quirks are no-ops on garnet.
+- G97 on external ACN-5003: works — OBSERVED (external user, reported by maintainer). Decisive change: HS PHY tune — INFERRED (only effective register change).
+- SanDisk behind hub: 4 slot cycles (`disable slot … chg 0x0010`) = EDK2 UsbBus SuperSpeed retries, present in G89 too — INFERRED (static, UsbEnumer.c:866–875).

@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] garnet phy gate
+
+---
+diff --git a/Platforms/Xiaomi/garnetPkg/garnet.dsc b/Platforms/Xiaomi/garnetPkg/garnet.dsc
+index 61c3f39..7b20ed6 100644
+--- a/Platforms/Xiaomi/garnetPkg/garnet.dsc
++++ b/Platforms/Xiaomi/garnetPkg/garnet.dsc
+@@ -33,6 +33,9 @@
+ 
+ !include NetraniPkg/NetraniPkg.dsc.inc
+ 
++[PcdsFeatureFlag]
++  gEfiMdeModulePkgTokenSpaceGuid.PcdGarnetXhciPhyQuirks|TRUE
++
+ [PcdsFixedAtBuild]
+   #
+   # Screen log level: ERROR|WARN only (recipe, cosmetic)

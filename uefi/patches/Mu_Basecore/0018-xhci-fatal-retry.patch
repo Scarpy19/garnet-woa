@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci stop retries on fatal errors
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+index 11ea35a..e5cad48 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c
+@@ -1951,7 +1951,8 @@ XhcPollPortStatusChange (
+           // time to settle after a failed Address Device before the Disable
+           // Slot / Enable Slot recovery is attempted again.
+           //
+-          if (Retries != 0) {
++          if ((Retries != 0) && (Status != EFI_OUT_OF_RESOURCES) &&
++              (Status != EFI_INVALID_PARAMETER) && (Status != EFI_NOT_FOUND)) {
+             gBS->Stall (XHC_INIT_DEVICE_SLOT_RETRY_DELAY);
+           }
+         }
+@@ -1968,6 +1969,7 @@ XhcPollPortStatusChange (
+     } while ((Status != EFI_SUCCESS) &&
+              (Status != EFI_OUT_OF_RESOURCES) &&
+              (Status != EFI_INVALID_PARAMETER) &&
++             (Status != EFI_NOT_FOUND) &&
+              (Retries-- != 0));
+   } else if ((PortState->PortChangeStatus & USB_PORT_STAT_C_RESET) != 0) {
+     DEBUG ((
