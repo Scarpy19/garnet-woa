@@ -15,6 +15,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g65` | `67a1651d5eba5bd4cf06f077c62ea25ec3bd7122c0ff5741da8b024e091c6130` | BT recipe (G64 + BT summary); boots OK |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |
 | `g8b` | `51b1854c2d4007f8765e849346281b86bd16a09174904b93e245e1f9136fff23` | minimal recipe (detail `REPLICATION_GUIDE.md`) |
+| `g99` | `d7bf91b8ff308e899bdf1b9c80d314568ce8cef8f683f5b2a4cdbbab538a8624` | GPU line current (DIAG, `sources/g85-clean`): G98 recipe + G95 CX hold; booted 2026-12-14: Windows + USB OK, `GD:CXHOLD gdscr=f822f000` (owner `GPU.md` §10/§12) |
 | `g95` | `cdfa6b9fdb952803b54f1d3dd298f60604a5ff72d402d1969ea72b31688a2351` | GPU line (DIAG, from `sources/g85-clean`): CX GDSC kept on into Windows; booted 2026-12-11 (owner `GPU.md` §10/§12) |
 | `g91` | `813f6a51a594cfe5e2b6a3ceef69481b08b9f1f1356ca4e61687c6f3c891843f` | GPU line read-only baseline (DIAG; owner `GPU.md` §12) |
 
@@ -40,7 +41,7 @@ Live tree `sources/Mu-Silicium-v4.1` = G98 recipe (G97 integrated 2026-12-14 + 0
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G95 current** (`cdfa6b9f…`): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`). GPU line (`sources/g85-clean`) is G89-based: next GPU image G99 = G98 recipe + G95 CX hold (`sources/g85-clean`).
+1. **GPU G99 current** (`d7bf91b8…`, G98 + G95 CX hold): CX GDSC on at handoff + in Windows (verified), cmd-db parsed; next = aux→ARC decode, then GMU boot design (`GPU.md` §12, `GPU_FIRMWARE.md`).
 2. Optional USB: remaining Astra MINORs (`USB_HOST_UEFI.md` Open).
 3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
