@@ -24,10 +24,12 @@ post-D0 interrupt service before display-off rail-down.
 1.0.16.0: all `WdfMemoryCreate` buffers `NonPagedPoolNx`. 1.0.16.1-diag (DIAG only): `FtFrameRing` capture, reader `tools/win/ft_frames.ps1`. Live-swap steps are below.
 §3b telemetry needs the diag build. `FtDisableSpi` works in both.
 
-Prerequisite: test signing + the `GARNET TEST SIGNING 2020` certificate
-already imported into `LocalMachine\My`/`Root`/`TrustedPublisher` on the
-device (see `drivers/minipep/INSTALL.md` §1-2 — same cert, do not repeat
-the import if already done for minipep).
+Prerequisite: test signing + your test certificate already in
+`LocalMachine\My`/`Root`/`TrustedPublisher` on the device (setup:
+`drivers/minipep/INSTALL.md`; same cert, do not repeat the import if already
+done for minipep). `build.sh` signs the SYS on Linux with a PFX of that same
+certificate; rules and PFX export: [`docs/DRIVER_KIT.md#signing`](../../docs/DRIVER_KIT.md#signing).
+The maintainer's `CN=GARNET TEST SIGNING 2020` is not distributed.
 
 Run every command from one elevated PowerShell session over SSH, in the
 staging directory containing `Ft3683Touch.inf`, `Ft3683Touch.sys` (signed)
@@ -36,9 +38,7 @@ and the cert files.
 ## 1. Build the catalog
 
 ```powershell
-$cert = Get-ChildItem Cert:\LocalMachine\My |
-        Where-Object { $_.Subject -eq 'CN=GARNET TEST SIGNING 2020' } |
-        Select-Object -First 1
+$cert = Get-Item Cert:\LocalMachine\My\YOUR_THUMBPRINT
 
 New-FileCatalog -Path C:\staging\ft3683touch -CatalogFilePath C:\staging\Ft3683Touch.cat -CatalogVersion 2.0
 Set-AuthenticodeSignature -FilePath C:\staging\Ft3683Touch.cat -Certificate $cert -HashAlgorithm SHA256

@@ -78,4 +78,5 @@ INF/catalog at all.
 **UNVERIFIED:** exact `Wdf01000.sys` runtime binding and SI verification were not independently
 replayed in this offline review; minipep/ft3683touch installation is operational evidence, not a
 replacement for that check. Debug prints need KD/DbgView or registry/RAM breadcrumbs (see
-`drivers/ft3683touch/INSTALL.md`). Keep the test cert private to the test machine.
+`drivers/ft3683touch/INSTALL.md`). `test123` above is a throwaway example; certificate/PFX rules:
+[`docs/DRIVER_KIT.md#signing`](../DRIVER_KIT.md#signing).

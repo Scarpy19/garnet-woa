@@ -1,13 +1,13 @@
 # Garnet agent entry
 
-Windows 11 23H2 ARM64 runs from external USB via RAM-loaded Mu-Silicium. Start with `docs/INDEX.md` → `docs/STATUS.md` → tail of `patches/recipe-20261126/README.md` (maintainer-only, untracked per-boot log). `patches/`, `collect/`, `dumps/`, `sources/` and `tools/local.env` values are maintainer-only. Closed topics/history: `docs/archive/INDEX.md` (maintainer-only, untracked). Terminology: `GLOSSARY.md`; decisions: `docs/adr/`. Documentation edits: `docs/DOCS_PROCESS.md` (snapshot first; one fact, one owner). Public contributors: clone via `uefi/setup.sh` and create their own `tools/local.env`.
+Windows 11 23H2 ARM64 runs from external USB via RAM-loaded Mu-Silicium. Maintainer-only (private, untracked): `patches/`, `collect/`, `dumps/`, `sources/`, `docs/archive/`, `tools/local.env` values. Start with `docs/INDEX.md` → `docs/STATUS.md` → tail of per-boot log `patches/recipe-20261126/README.md`. Closed topics/history: `docs/archive/INDEX.md`. Terminology: `GLOSSARY.md`; decisions: `docs/adr/`. Documentation edits: `docs/DOCS_PROCESS.md` (snapshot first; one fact, one owner). Public contributors: clone via `uefi/setup.sh`.
 
 ## Safety
 
 - **UFS:** stock-like UEFI writes only; Android must remain intact. Never write Android partitions, GPT, RPMB, persistent NV/UEFI variables; never flash, use EDL/Firehose/QFIL, `rawprogram`, `erase*`, or change recovery/bootloader. Keep `PcdEmuVariableNvModeEnable=TRUE`; no Qualcomm VariableDxe. Firmware runs from RAM only. Details: `docs/informes/NOUFS_WRITE_RISK.md`.
 - **Android:** read-only adb; no mounts without approval, no writes or `adb push`; scripts via stdin to `adb -s "$GARNET_ADB_SERIAL" shell -T "su -c sh"`. Never read `/sys/bus/nvmem/devices/qfprom0/nvmem` (reboot risk).
 - **Windows USB:** modify only from running Windows for approved work. No offline DISM or restore points; 23H2 fixed.
-- **Captures:** never reset, reboot or unplug while capturing or a dump is pending. Use only maintainer-audited `sources/qdl/build/qdl` (maintainer-only), SHA256 `e0474abc2537f86347d7cd6369a57372368ae670a04b1c897bef39e3c39d24fe`. `collect/`, `dumps/` and `sources/` are maintainer-only; dumps never upload; new `0700` directory per capture. Procedure: `docs/informes/INFORME_RECOLECCION_LOGS.md`.
+- **Captures:** never reset, reboot or unplug while capturing or a dump is pending. Use only audited `sources/qdl/build/qdl`, SHA256 `e0474abc2537f86347d7cd6369a57372368ae670a04b1c897bef39e3c39d24fe`. Dumps never upload; new `0700` directory per capture. Procedure: `docs/informes/INFORME_RECOLECCION_LOGS.md`.
 - No second ARM64 device; QEMU user-mode only for offline harness checks.
 
 ## Workflow
@@ -21,6 +21,6 @@ Windows 11 23H2 ARM64 runs from external USB via RAM-loaded Mu-Silicium. Start w
 
 ## Build and remote link
 
-- Develop UEFI in maintainer-only `sources/Mu-Silicium-v4.1/`; run `uefi/export.sh` and review its DIAG exclusions before every public commit. Build/verify image: skill `garnet-boot-image`. ACPI source: `Silicium-ACPI/Platforms/Xiaomi/garnet/DSDT.usb5.dsl`; `iasl` never `-p`. Save `.gNN` sources and per-boot log privately in maintainer-only, untracked `patches/recipe-20261126/`; publish only `uefi/`.
+- Develop UEFI in `sources/Mu-Silicium-v4.1/`; run `uefi/export.sh` and review its DIAG exclusions before every public commit. Build/verify image: skill `garnet-boot-image`. ACPI source: `Silicium-ACPI/Platforms/Xiaomi/garnet/DSDT.usb5.dsl`; `iasl` never `-p`. Save `.gNN` sources and per-boot log in `patches/recipe-20261126/`; publish only `uefi/`.
 - Drivers: skill `garnet-driver-deploy`; toolchain `docs/informes/KMDF_TOOLCHAIN.md`. Never redistribute patched Qualcomm binaries. Installation and rollback scripts: `tools/win/`; test-signing ON.
-- Maintainer-only private configuration: `tools/local.env` and device-specific values (untracked); public contributors create their own from `tools/local.env.example`. SSH aliases: `garnet`, `garnet-wifi`, `garnet-esp`. BT link: `sudo python3 -I tools/pc/bt_nap.py --dial "$GARNET_BT_MAC" --dial-minutes 0`. Scripts read `tools/local.env` (Python via `tools/pc/localenv.py`); Windows scripts take values as parameters.
+- Device-specific values live in `tools/local.env` (contributors: copy `tools/local.env.example`). SSH aliases: `garnet`, `garnet-wifi`, `garnet-esp`. BT link: `sudo python3 -I tools/pc/bt_nap.py --dial "$GARNET_BT_MAC" --dial-minutes 0`. Scripts read `tools/local.env` (Python via `tools/pc/localenv.py`); Windows scripts take values as parameters.

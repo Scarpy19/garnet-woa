@@ -58,7 +58,7 @@ For a from-scratch USB, connect a USB mouse and keyboard through the dock and re
 
 ## 4. Test-signed driver install
 
-Build and test-signing setup: [miniPEP installation](../drivers/minipep/INSTALL.md). Touch-specific installation: [touch installation](../drivers/ft3683touch/INSTALL.md). Always `Write-VolumeCache C` after staging: a BSOD can lose unflushed USB writes.
+Build and test-signing setup: [miniPEP installation](../drivers/minipep/INSTALL.md); certificate/PFX rules: [driver kit signing](DRIVER_KIT.md#signing). Touch-specific installation: [touch installation](../drivers/ft3683touch/INSTALL.md). Always `Write-VolumeCache C` after staging: a BSOD can lose unflushed USB writes.
 
 ## 5. Peripherals
 
@@ -74,7 +74,7 @@ Short steps; details in the linked owner.
 
 ## 6. PC ↔ Windows link
 
-PC: `sudo python3 -I tools/pc/bt_nap.py --dial <GARNET_BT_MAC> --dial-minutes 0` (dials the phone PANU, NAP `<BT_BRIDGE_CIDR>` on `br-bt`, `--dial-minutes 0` = keep dialing; allow bridge traffic, e.g. `ufw allow in on br-bt`). Windows: pair the PC in Settings → Bluetooth; do not rely on "Connect using → Access point" (returns `hr=0x80070057`). Install OpenSSH Server ARM64, run `tools/win/ssh_setup.ps1` (key-only auth, `-PubKeyFile` = your PC's SSH public key), then `ssh garnet` (`<WIN_BT_IP>`). Remote shell is PowerShell (quote `'{current}'`). ESP32 fallback: `ssh garnet-esp`, `docs/informes/ESP32C3_SSH_TUNNEL.md`.
+PC: `sudo python3 -I tools/pc/bt_nap.py --dial <GARNET_BT_MAC> --dial-minutes 0` (dials the phone PANU, NAP `<BT_BRIDGE_CIDR>` on `br-bt`, `--dial-minutes 0` = keep dialing; allow bridge traffic, e.g. `ufw allow in on br-bt`). Windows: pair the PC in Settings → Bluetooth; do not rely on "Connect using → Access point" (returns `hr=0x80070057`). Install OpenSSH Server ARM64, run `tools/win/ssh_setup.ps1` (key-only auth, `-PubKeyFile` = your PC's SSH public key), then `ssh garnet` (`<WIN_BT_IP>`). Once Wi-Fi works, add a second `~/.ssh/config` host `garnet-wifi` (`<WIN_WIFI_IP>`, same user and key); scripts use either alias. Remote shell is PowerShell (quote `'{current}'`). ESP32 fallback: `ssh garnet-esp`, `docs/informes/ESP32C3_SSH_TUNNEL.md`.
 
 ## 7. Crashdump capture
 

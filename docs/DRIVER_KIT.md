@@ -9,7 +9,17 @@ The kit stages drivers from pinned upstream sources and applies declarative INF 
 
 Create and trust your test certificate and enable test-signing using the
 [miniPEP signing setup](../drivers/minipep/INSTALL.md). The kit accepts the
-certificate thumbprint (`$cert.Thumbprint`) or a PFX.
+certificate thumbprint (`$cert.Thumbprint`) or a PFX. Rules: [Signing](#signing).
+
+## Signing
+
+- Test-signing must be ON and Secure Boot off. Every SYS and catalog the project signs is test-signed; Windows trusts it only on a machine that has imported your certificate.
+- Use your own certificate. `CN=GARNET TEST SIGNING 2020` in driver READMEs and `tools/win/` scripts is the maintainer's certificate; it is not distributed. Substitute your own thumbprint.
+- `.cer` = public certificate only. Import it into `LocalMachine\Root` and `LocalMachine\TrustedPublisher`; it can be shared.
+- `.pfx` (or `.key`/`.pem`) = private key. Never commit, publish or share it, and never put its password in scripts, docs, command lines or shell history. `.gitignore` excludes `*.cer`, `*.pfx`, `*.key`, `*.pem`. `-PfxPath` asks for the password interactively.
+- Linux-side signing (`drivers/ft3683touch/build.sh`, via `SIGN_PFX`/`SIGN_CER`/`SIGN_PFX_PASS`) needs a PFX of the same certificate. Either export it once on Windows (`Export-PfxCertificate -Cert $cert -FilePath C:\staging\garnet-test.pfx -Password (Read-Host -AsSecureString)`, copy it to a private `0600` file outside the repository, delete the staging copy) or create it with `openssl` ([toolchain](informes/KMDF_TOOLCHAIN.md#signing-works-locally)) and import it on Windows with `Import-PfxCertificate` into `LocalMachine\My` plus the `.cer` into Root/TrustedPublisher.
+- Catalogs: the installer builds them with `New-FileCatalog -CatalogVersion 2.0` (`Inf2Cat.exe` if present) and signs each SYS and the `.cat`. A `New-FileCatalog` catalog is a generic file catalog, not an `Inf2Cat` driver catalog: [catalog acceptance](../drivers/minipep/INSTALL.md#catalog-acceptance).
+- Qualcomm packages: patched SYS/INF are rebuilt by each user and signed with that user's certificate on their own Windows; nothing patched is redistributed ([ADR 0003](adr/0003-reproducible-driver-kit.md)). Unmodified packages keep their Microsoft signature.
 
 ## Build and install
 
@@ -28,7 +38,7 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX.
    ```
 
    Output is grouped under package directories. `--package NAME` builds one package; run `--help` for names and verification options.
-4. Copy the output directory, `tools/win/install-drivers.ps1`, `tools/win/Install-GarnetAmssStats.ps1` and `tools/win/Install-GarnetWlanMac.ps1` (same folder) to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available. In elevated PowerShell, preview, install, then reboot:
+4. Copy the output directory, `tools/win/install-drivers.ps1`, `tools/win/Install-GarnetAmssStats.ps1` and `tools/win/Install-GarnetWlanMac.ps1` (same folder) to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available ([catalog caveat](#signing)). In elevated PowerShell, preview, install, then reboot:
 
    ```powershell
    .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT -WhatIf

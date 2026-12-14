@@ -38,6 +38,9 @@ signtool sign /fd SHA256 /a /s My /sha1 $($cert.Thumbprint) C:\staging\minipep.c
 Move-Item -Force C:\staging\minipep.cat C:\staging\minipep\
 ```
 
+The private key stays in `LocalMachine\My`; only the `.cer` may be shared.
+PFX handling and Linux-side signing: [`docs/DRIVER_KIT.md#signing`](../../docs/DRIVER_KIT.md#signing).
+
 Secure Boot must be off. HVCI compatibility with a test-signed boot-start
 driver is unverified; reboot after enabling test-signing. The device RTC can
 lag real time: certificate validity must cover the device's current date.
