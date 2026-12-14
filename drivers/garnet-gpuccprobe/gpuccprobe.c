@@ -1,9 +1,10 @@
-/* Garnet GPUCC read-only probe (stage C: GPU SMMU power gates, then SMMU ID0/1/2/7 only).
+/* Garnet GPUCC read-only probe (stage D: GPU SMMU power gates, SMMU ID0/1/2/7, then sCR0).
  * One IOCTL, fixed allowlist, PAGE_READONLY maps, no writes, no user address.
  * Each target read twice; stop on mismatch, 0xFFFFFFFF or failed screen.
  * Order (gpu-smmu-ownership.md): GCC CFG_AHB -> GPU_CC CX GDSCR/HW/CX_GMU ->
  * GPU_CC GPU_AHB, HUB_CX_INT -> GCC MEMNOC_GFX, SNOC_DVM_GFX -> SMMU ID0 (0x3da0020;
- * screen S1TS+SMS, NUMSMRG>=6) -> ID1 +0x24, ID2 +0x28, ID7 +0x3c.
+ * screen S1TS+SMS, NUMSMRG>=6) -> ID1 +0x24, ID2 +0x28, ID7 +0x3c
+ * (screen = stage-C values) -> sCR0 +0x000.
  * Branch screen ON: (v & 0x80000001) == 1. GDSC screen ON: (v & 0x80000001) == 0x80000000.
  * Pattern: drivers/garnet-smemprobe (MmMapIoSpaceEx READONLY). */
 #include <ntddk.h>
@@ -13,9 +14,9 @@
 #define GCC_PAGE 0x181000ULL
 #define GPUCC_PAGE 0x3d99000ULL
 #define SMMU_PAGE 0x3da0000ULL
-#define NTARGET 12u
+#define NTARGET 13u
 
-enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_NONE };
+enum { SCREEN_BRANCH, SCREEN_GDSC, SCREEN_HW, SCREEN_IDR0, SCREEN_IDR1, SCREEN_IDR2, SCREEN_IDR7, SCREEN_NONE };
 typedef struct { ULONGLONG page; ULONG off; ULONG screen; } TARGET;
 static const TARGET targets[NTARGET] = {
     {GCC_PAGE, 0x004, SCREEN_BRANCH},   /* 0x181004 GCC_GPU_CFG_AHB */
@@ -27,14 +28,15 @@ static const TARGET targets[NTARGET] = {
     {GCC_PAGE, 0x010, SCREEN_NONE},     /* 0x181010 GCC_GPU_MEMNOC_GFX */
     {GCC_PAGE, 0x018, SCREEN_NONE},     /* 0x181018 GCC_GPU_SNOC_DVM_GFX */
     {SMMU_PAGE, 0x020, SCREEN_IDR0},    /* 0x3da0020 GPU SMMU sIDR0 (only after all gates) */
-    {SMMU_PAGE, 0x024, SCREEN_NONE},    /* 0x3da0024 sIDR1 */
-    {SMMU_PAGE, 0x028, SCREEN_NONE},    /* 0x3da0028 sIDR2 */
-    {SMMU_PAGE, 0x03c, SCREEN_NONE},    /* 0x3da003c sIDR7 */
+    {SMMU_PAGE, 0x024, SCREEN_IDR1},    /* 0x3da0024 sIDR1 */
+    {SMMU_PAGE, 0x028, SCREEN_IDR2},    /* 0x3da0028 sIDR2 */
+    {SMMU_PAGE, 0x03c, SCREEN_IDR7},    /* 0x3da003c sIDR7 */
+    {SMMU_PAGE, 0x000, SCREEN_NONE},    /* 0x3da0000 sCR0 */
 };
 /* stop: index of first target that failed/was not read (NTARGET = all read);
  * reason: 0 ok, 1 map fail, 2 unstable, 3 all-ones, 4 screen off. */
 typedef struct { ULONG value[NTARGET]; ULONG stop, reason; } GPUCC_REPLY;
-C_ASSERT(sizeof(GPUCC_REPLY) == 56);
+C_ASSERT(sizeof(GPUCC_REPLY) == 60);
 
 static UNICODE_STRING linkname = RTL_CONSTANT_STRING(L"\\DosDevices\\GarnetGpucc");
 
@@ -57,6 +59,9 @@ static BOOLEAN screen_ok(ULONG screen, ULONG v) {
     case SCREEN_GDSC: return (v & 0x80000001u) == 0x80000000u;
     case SCREEN_HW: return (v & 0x80000000u) != 0;
     case SCREEN_IDR0: return (v & 0x48000000u) == 0x48000000u && (v & 0xffu) >= 6u;
+    case SCREEN_IDR1: return v == 0x40000016u;
+    case SCREEN_IDR2: return v == 0x00005511u;
+    case SCREEN_IDR7: return v == 0x00000024u;
     default: return TRUE;
     }
 }
