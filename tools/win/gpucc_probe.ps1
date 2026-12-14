@@ -43,19 +43,19 @@ public static class GarnetGpuccRead {
         } finally { CloseHandle(token); }
         using (var h = CreateFile(@"\\.\GarnetGpucc", 0x80000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
             if (h.IsInvalid) throw new Win32Exception();
-            byte[] output = new byte[428];
+            byte[] output = new byte[432];
             int count;
             if (!DeviceIoControl(h, 0x22600C, null, 0, output, output.Length, out count, IntPtr.Zero)) throw new Win32Exception();
-            if (count != 428) throw new InvalidOperationException("Short GPUCC read");
-            string[] n = { "cfg_ahb", "cx_gdscr", "cx_hw", "cx_gmu", "gpucc_ahb", "hub_cx_int", "memnoc_gfx", "snoc_dvm_gfx", "smmu_idr0", "smmu_idr1", "smmu_idr2", "smmu_idr7", "smmu_scr0" };
+            if (count != 432) throw new InvalidOperationException("Short GPUCC read");
+            string[] n = { "cfg_ahb", "cx_gdscr", "cx_hw", "cx_gmu", "gpucc_ahb", "hub_cx_int", "memnoc_gfx", "snoc_dvm_gfx", "smmu_vote", "smmu_idr0", "smmu_idr1", "smmu_idr2", "smmu_idr7", "smmu_scr0" };
             var names = new System.Collections.Generic.List<string>(n);
             for (int k = 0; k < 24; k++) names.Add("smr" + k);
             for (int k = 0; k < 24; k++) names.Add("s2cr" + k);
             for (int k = 0; k < 22; k++) names.Add("cbar" + k);
             for (int k = 0; k < 22; k++) names.Add("cba2r" + k);
             var sb = new StringBuilder();
-            for (int i = 0; i < 105; i++) sb.AppendFormat("{0}={1:x8} ", names[i], BitConverter.ToUInt32(output, i * 4));
-            sb.AppendFormat("stop={0} reason={1}", BitConverter.ToUInt32(output, 420), BitConverter.ToUInt32(output, 424));
+            for (int i = 0; i < 106; i++) sb.AppendFormat("{0}={1:x8} ", names[i], BitConverter.ToUInt32(output, i * 4));
+            sb.AppendFormat("stop={0} reason={1}", BitConverter.ToUInt32(output, 424), BitConverter.ToUInt32(output, 428));
             return sb.ToString();
         }
     }
