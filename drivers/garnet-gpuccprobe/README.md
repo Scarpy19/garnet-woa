@@ -2,7 +2,8 @@
 
 Read-only Windows probe: maps GPU_CC page `0x3d99000` via `MmMapIoSpaceEx`
 (PAGE_READONLY), single-reads CX GDSCR (`+0x108`) and CX HW_STATUS
-(`+0x53c`), returns both via one IOCTL to `tools/win/gpucc_probe.ps1`.
+(`+0x53c`), plus CX_GMU_CBCR (`+0x13c`) only when both show PWR_ON bit31
+(else `ffffffff`); returns all three via one IOCTL to `tools/win/gpucc_probe.ps1`.
 No writes, no user-supplied address. Pattern: `drivers/garnet-smemprobe`.
 
 Build: `./build.sh` (see `docs/informes/KMDF_TOOLCHAIN.md`). Run (elevated,

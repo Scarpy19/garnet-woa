@@ -42,12 +42,12 @@ public static class GarnetGpuccRead {
         } finally { CloseHandle(token); }
         using (var h = CreateFile(@"\\.\GarnetGpucc", 0x80000000, 0, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
             if (h.IsInvalid) throw new Win32Exception();
-            byte[] output = new byte[8];
+            byte[] output = new byte[12];
             int count;
             if (!DeviceIoControl(h, 0x22600C, null, 0, output, output.Length, out count, IntPtr.Zero)) throw new Win32Exception();
-            if (count != 8) throw new InvalidOperationException("Short GPUCC read");
-            return string.Format("gdscr={0:x8} hw={1:x8}",
-                BitConverter.ToUInt32(output, 0), BitConverter.ToUInt32(output, 4));
+            if (count != 12) throw new InvalidOperationException("Short GPUCC read");
+            return string.Format("gdscr={0:x8} hw={1:x8} cbcr={2:x8}",
+                BitConverter.ToUInt32(output, 0), BitConverter.ToUInt32(output, 4), BitConverter.ToUInt32(output, 8));
         }
     }
 }

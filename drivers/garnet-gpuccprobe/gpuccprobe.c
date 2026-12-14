@@ -1,6 +1,7 @@
 /* Garnet GPUCC read-only probe (G95-B Windows check).
  * One IOCTL: maps GPU_CC page 0x3d99000 READONLY, single-reads CX GDSCR
- * (+0x108) and CX HW_STATUS (+0x53c). No writes, no loops, no user address.
+ * (+0x108) and CX HW_STATUS (+0x53c); CX_GMU_CBCR (+0x13c) only if both
+ * report PWR_ON (bit31), else 0xFFFFFFFF. No writes, no loops, no user address.
  * Pattern: drivers/garnet-smemprobe (MmMapIoSpaceEx READONLY). */
 #include <ntddk.h>
 
@@ -9,9 +10,11 @@
 #define GPUCC_PAGE_SIZE 0x1000u
 #define GDSCR_OFF 0x108u /* 0x3d99108 CX GDSCR */
 #define HW_OFF 0x53cu    /* 0x3d9953c CX HW_STATUS */
+#define CBCR_OFF 0x13cu  /* 0x3d9913c CX_GMU_CBCR */
+#define PWR_ON 0x80000000u
 
-typedef struct { ULONG gdscr, hw; } GPUCC_REPLY;
-C_ASSERT(sizeof(GPUCC_REPLY) == 8);
+typedef struct { ULONG gdscr, hw, cbcr; } GPUCC_REPLY;
+C_ASSERT(sizeof(GPUCC_REPLY) == 12);
 
 static UNICODE_STRING linkname = RTL_CONSTANT_STRING(L"\\DosDevices\\GarnetGpucc");
 
@@ -43,8 +46,10 @@ static NTSTATUS ioctl(PDEVICE_OBJECT dev, PIRP irp) {
     if (!mapping) return complete(irp, STATUS_INSUFFICIENT_RESOURCES, 0);
     reply->gdscr = READ_REGISTER_ULONG((volatile ULONG *)((PUCHAR)mapping + GDSCR_OFF));
     reply->hw = READ_REGISTER_ULONG((volatile ULONG *)((PUCHAR)mapping + HW_OFF));
+    reply->cbcr = ((reply->gdscr & PWR_ON) && (reply->hw & PWR_ON))
+        ? READ_REGISTER_ULONG((volatile ULONG *)((PUCHAR)mapping + CBCR_OFF)) : 0xFFFFFFFFu;
     MmUnmapIoSpace(mapping, GPUCC_PAGE_SIZE);
-    DbgPrint("GarnetGpucc: gdscr=%08x hw=%08x\n", reply->gdscr, reply->hw);
+    DbgPrint("GarnetGpucc: gdscr=%08x hw=%08x cbcr=%08x\n", reply->gdscr, reply->hw, reply->cbcr);
     return complete(irp, STATUS_SUCCESS, sizeof(*reply));
 }
 static VOID unload(PDRIVER_OBJECT driver) {
