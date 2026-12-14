@@ -39,7 +39,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `ADSP_LOAD_PLAN.md` | UEFI PIL (FULL_ADSP, base for FULL_WPSS): stock-like UFS route, cfg keys, IRQ masks, memory |
 | `BT_HW_FACTS.md` | BT/WCN399x hardware: LDO rails, UART pulse power-up, SW_CTRL, BDADDR, UEFI power-on (G60a–G65) |
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
-| `GPU.md` | GPU static study; R4 acceleration and R2 display-only routes |
+| `GPU.md` | GPU state, R4/R2/R1 routes, GPU-SMMU contract (§12 1a); full history private in `collect/` |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
 | `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97) |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |

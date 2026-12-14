@@ -1,6 +1,6 @@
 # GPU firmware annex (2026-12-11)
 
-Owner for A710 GMU/SQE blob facts. GPU.md owns routes/power boundary/display; security route gaps in GPU.md §7. Evidence: `collect/gmu_gen70000.bin`, `collect/a710_sqe.fw`. Public: KGSL https://git.codelinaro.org/clo/la/platform/vendor/qcom/opensource/graphics-kernel @`25f92a7d3314`; upstream https://github.com/torvalds/linux @`17e6e84b2d0a` (`drivers/gpu/drm/msm/adreno/`).
+Owner for A710 GMU/SQE blob facts. GPU.md owns routes/power boundary/display; security/firmware route gaps in GPU.md §11. Evidence: `collect/gmu_gen70000.bin`, `collect/a710_sqe.fw`. Public: KGSL https://git.codelinaro.org/clo/la/platform/vendor/qcom/opensource/graphics-kernel @`25f92a7d3314`; upstream https://github.com/torvalds/linux @`17e6e84b2d0a` (`drivers/gpu/drm/msm/adreno/`).
 
 ## Blobs (OBSERVED, sha256 verified 2026-12-11)
 
@@ -30,7 +30,7 @@ Versions read post-load/pre-start from DTCM VA `0x10007fe0/fe4/fe8/fec/ff0` (adr
 
 ## Load path (OBSERVED loader; INFERRED lockdown)
 
-Kernel `request_firmware` (adreno_gen7_gmu.c:1249), copied by kernel only: ITCM→`GMU_CM3_ITCM_START` reg `0x1b400` (phys `0x03d6d000`), DTCM→`0x1c400` (phys `0x03d71000`) via regmap bulk write; others memcpy to backing mem (adreno_gen7_gmu.c:440-494). Parse stops at first `size!=0` (:1273-1294). **No TZ/PIL, no auth/hash check in loader (OBSERVED).** INFERRED: no PAS/SMMU lockdown on GMU/SQE contents at load. Contrast `a710_zap.*` (signed MBN via PIL/TZ, GPU.md §7). Windows KMD can load GMU/SQE from user files; only zap needs secure path.
+Kernel `request_firmware` (adreno_gen7_gmu.c:1249), copied by kernel only: ITCM→`GMU_CM3_ITCM_START` reg `0x1b400` (phys `0x03d6d000`), DTCM→`0x1c400` (phys `0x03d71000`) via regmap bulk write; others memcpy to backing mem (adreno_gen7_gmu.c:440-494). Parse stops at first `size!=0` (:1273-1294). **No TZ/PIL, no auth/hash check in loader (OBSERVED).** INFERRED: no PAS/SMMU lockdown on GMU/SQE contents at load. Contrast `a710_zap.*` (signed MBN via PIL/TZ, GPU.md §11). Windows KMD can load GMU/SQE from user files; only zap needs secure path.
 
 ## SQE (OBSERVED)
 
@@ -57,7 +57,7 @@ Tables (adreno_hfi.h:474-530; adreno_gen7_rpmh.c:382-514): PERF_TBL(4) `{hdr,gpu
 3. `register_config` (:868-904): FW_INIT_RESULT=0, BOOT_CONFIG=2, QTBL_ADDR/INFO=1, AHB_FENCE_RANGE_0=`0x800c08a0`, CM3_CFG=`0x4052`, GBIF_HALT=0, GENERAL_8/9/10/11=log/VRB/chipid, TCM_RET=1, CX_FAL=1, SYS_BUS/ICACHE/DCACHE=1. IRQs on.
 4. DDR BW floor vote during init (cleared after HFI, :1827-1829,:1865).
 5. `CM3_SYSRESET=0`; poll `FW_INIT_RESULT&0x1ff==0x100` (100 ms, :279-302).
-6. PDC (`load_pdc_ucode` :199-220): `SEQ_START_ADDR=0`, `ENABLE_PDC=0x80000001`. RSCC (`load_rsc_ucode` :168-220): STATUS0 bit24, PDC_SLAVE_ID=1, hidden TCS `(0,0)(0,0)(0,0x80000000)` (gen7_2_x: `0x80000021`), OVERRIDE_START=0, PDC_SEQ_START=`0x4520`, MATCH_LO=`0x4510`, MATCH_HI=`0x4514`, 5 host seq words at +`0x600`. GPU.md §5 allowance covers RSCC/PDC; APPS TCS forbidden.
+6. PDC (`load_pdc_ucode` :199-220): `SEQ_START_ADDR=0`, `ENABLE_PDC=0x80000001`. RSCC (`load_rsc_ucode` :168-220): STATUS0 bit24, PDC_SLAVE_ID=1, hidden TCS `(0,0)(0,0)(0,0x80000000)` (gen7_2_x: `0x80000021`), OVERRIDE_START=0, PDC_SEQ_START=`0x4520`, MATCH_LO=`0x4510`, MATCH_HI=`0x4514`, 5 host seq words at +`0x600`. GPU.md Routes/platform boundary covers RSCC/PDC; APPS TCS forbidden.
 7. HFI (`CTRL_INIT=1`, poll STATUS bit0, :308-323): build queues, send START/PERF_TBL/BW_VOTE_TBL/ACD_TBL/FEATURE_CTRL/CORE_FW_START/GX_BW_PERF_VOTE.
 8. GPU boot: HOST2GMU intr OOB, wait ACK, HFI START msg. Poll `GFX_PWR_CLK_STATUS` bits0/1 clear = GX on.
 9. SQE copy + CP regs (above); zap (signed) only after CP init.
@@ -68,7 +68,7 @@ CX-on + GMU clocks; GMU VA map + 4-block copy + ITCM shadow; pre-start regs (ste
 
 ## UNKNOWN
 
-- **cmd-db aux→vote encoding**: Garnet cmd-db dumped + parsed (GPU.md §10: ARC/BCM addresses + 32 B aux tables); translating aux bytes to RPMh ARC/BCM command values per `adreno_gen7_rpmh.c` still pending — PERF/BW tables cannot be filled from blob alone.
+- **cmd-db aux→vote encoding**: decoded 2026-12-14 (`collect/2026-12-11-gpu-analysis/cmddb-votes.md`): aux tables parsed OBSERVED, ARC/BCM vote arrays INFERRED per KGSL gen7. Still UNKNOWN: active DDR type, Windows-side votes and HFI acceptance.
 - PDC sequencer instruction-memory provenance (host fn writes none, :222-245); RSCC warm-boot wake/sleep seqs.
 - Bootstub version-slot overwrite; min core version enforcement on Garnet.
 - SQE encoding/version; A710-vs-A730 SQE/GMU compat (same GMU fw INFERRED, SQE differs).
