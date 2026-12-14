@@ -7,7 +7,6 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | Image | SHA-256 | Role |
 |---|---|---|
 | `g97` | `568d0961c5ab3b7d2f1221407be02bf4c7da27f8fae3fccabc8d34c7dd39f9aa` | **current verified image**: G89 + PR #1 0007–0011 + follow-ups 0012–0018 (garnet HS PHY tune; owner `USB_HOST_UEFI.md`); 2026-12-14: Windows on maintainer hub + external Sitecom ACN-5003 OK |
-| `g96` | `58f4ba5e70b306e460dc79f72b750916b1c804089b48fcfc5a64a57c56776fdd` | G97 minus 0015–0018; maintainer boot OK (superseded) |
 | `g89` | `f9bacaf9bec50d0e06f55993492d092324798b030ddd3406c6ce871b316ceff7` | previous verified image / rollback: Mu XhciDxe from source + DMA bounce + xHCI MMIO window (owner `USB_HOST_UEFI.md`); booted 2026-12-11: Windows, kbd/mouse, Wi-Fi, 0 problem devices |
 | `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | older rollback: clean Wi-Fi recipe rebuilt from the published series; Qualcomm (stock binary) XhciDxe `708007cf…`, not Mu (Mu from G89); G82 boots 1–2 and kit checks (per-boot log 200–206) |
 | `g80` | `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9` | original clean Wi-Fi recipe (2026-12-09): G79 minus deferred-route leftovers; Qualcomm (stock binary) XhciDxe `708007cf…` (Mu only from G89); booted OK |
@@ -18,7 +17,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g95` | `cdfa6b9fdb952803b54f1d3dd298f60604a5ff72d402d1969ea72b31688a2351` | GPU line (DIAG, from `sources/g85-clean`): CX GDSC kept on into Windows; booted 2026-12-11 (owner `GPU.md` §10/§12) |
 | `g91` | `813f6a51a594cfe5e2b6a3ceef69481b08b9f1f1356ca4e61687c6f3c891843f` | GPU line read-only baseline (DIAG; owner `GPU.md` §12) |
 
-Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
+Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
 Live tree `sources/Mu-Silicium-v4.1` = G97 recipe (integrated 2026-12-14; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 
