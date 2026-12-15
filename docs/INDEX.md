@@ -16,7 +16,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
   - `garnet-smemprobe` — read-only SMEM probe, diagnostic only (caused a WHEA BSOD on G76).
   - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU.md` §10).
   - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU.md` §12).
-  - `garnet-gmuboot`, `garnet-scm` — private DIAG GPU bring-up (GMU/CP/ring) and SCM/zap PAS 13 loader; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU.md` §10/§12).
+  - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU.md` §10/§12).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
   - `qcglink7280-garnet`, `qcipcrouter7280-garnet` — GLINK / IPC router review notes.
@@ -28,7 +28,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 ### `docs/informes/` (active topics only)
 | Doc | Owns |
 |---|---|
-| `WIFI_WCN399X_PLAN.md` | Wi-Fi works automatically on G82 (recipe originally G80); startup gap fixed; recipe and remaining confirmations |
+| `WIFI_WCN399X_PLAN.md` | Wi-Fi works automatically on G82/G89 (recipe originally G80); startup gap fixed; recipe and remaining confirmations |
 | `WIFI_QCWLAN_GAP.md` | Historical startup-gap investigation and RE evidence |
 | `WIFI_BRINGUP_ORDER.md` | Historical static WLFW ordering and timing |
 | `WIN_CLEANUP.md` | Windows cleanup inventory + 2026-12-09 applied result (21 packages, rollback) |
@@ -42,7 +42,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
 | `GPU.md` | GPU state, R4/R2/R1 routes, GPU-SMMU contract (§12 1a); full history private in `collect/` |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
-| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97) |
+| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); OTG-adapter regression open |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |

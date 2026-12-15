@@ -32,5 +32,5 @@ Installed 2026-12-07 over garnet-esp SSH: `oem19.inf` published again. OBSERVED:
 radio OK, adapter MAC `<GARNET_BT_MAC>`, 3 Mbaud, `RandomBTAddrEnabled 0`; PC
 re-paired, `bt_nap.py --dial "$GARNET_BT_MAC"` link UP, `ssh garnet` OK.
 
-Windows only; Android/UFS untouched. Android-side address confirmation pending:
-read-only `settings get secure bluetooth_address` on the next Android boot.
+Windows only; Android/UFS untouched. Android-side address confirmed 2026-12-08 (read-only
+`settings get secure bluetooth_address`; `docs/STATUS.md` BT).

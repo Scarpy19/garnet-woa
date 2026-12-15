@@ -84,7 +84,7 @@ Capture only to answer a specific question; follow the [capture procedure](infor
 
 - `_LPI` (CPU C3 idle) withdrawn: watchdog after ~10–24 min idle (G13/G14).
 - 2 GB RAM "hardware reserved": cause not investigated.
-- BT 3.2 Mbaud blocked (51.2 MHz clock absent); Wi-Fi works (MAC source confirmed 2026-12-09) (`docs/informes/WIFI_WCN399X_PLAN.md`); GPU next (`docs/informes/GPU.md`); audio parked.
+- BT 3.2 Mbaud blocked (51.2 MHz clock absent); Wi-Fi works (MAC source confirmed 2026-12-09) (`docs/informes/WIFI_WCN399X_PLAN.md`); GPU in progress: first compute job from Windows on a DIAG image, no acceleration yet (`docs/informes/GPU.md`); audio parked.
 - Phone USB-C is USB 2.0 only; non-ADSP images get no VBUS from the phone.
 - Live touch driver replacement can crash the stack (0xCA / DRIVER_POWER_STATE_FAILURE): `drivers/ft3683touch/INSTALL.md`.
 - Windows RTC lags real time: test certs need an old `NotBefore`.

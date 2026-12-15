@@ -2,7 +2,7 @@
 
 ## Status (2026-12-10, owner of this fact)
 - **OBSERVED G82:** kit qcwlan .4407/oem7 is active; Wi-Fi connected. Its INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. The kit-installer MAC file and current MAC match. See per-boot log entries 204–205. Current cleanup inventory (including UNKNOWN status of staged oem40): [`WIN_CLEANUP.md`](WIN_CLEANUP.md).
-- **Recipe base G80** `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9`; G82 is its published-series rebuild and latest verified image (hash/boots in `STATUS.md`). Earlier G79/.4406 bring-up and timing are historical; current package is .4407/oem7. Historical gap fix: `qcwlan7180` wait reduced 120000→2000 ms in .4406/oem40; patch and evidence: `WIFI_BRINGUP_HISTORY.md`, `collect/2026-12-08-g79-4406`. Whether oem40 remains staged is UNKNOWN; current inventory is `WIN_CLEANUP.md`.
+- **Recipe base G80** `bcd746f6fef8c2fd52873d12bcb408fb2c4625c0c9bcc5d078e483579c8b99b9`; G82 is its published-series rebuild; Wi-Fi also OK on G89 (2026-12-11); current image in `STATUS.md`. Earlier G79/.4406 bring-up and timing are historical; current package is .4407/oem7. Historical gap fix: `qcwlan7180` wait reduced 120000→2000 ms in .4406/oem40; patch and evidence: `WIFI_BRINGUP_HISTORY.md`, `collect/2026-12-08-g79-4406`. oem40 deleted 2026-12-10; current inventory is `WIN_CLEANUP.md`.
 - Earlier G79 "failing" boots (log 139–142) were checked too early; not failures (log 143).
 - G78 deferred base `adf8c0eeb624ea20239e6bed65747eed9646ffb5e2f5f1f2b3a572480571c0bc` and shim START v2: **DISCARDED** (user 2026-12-08); image deleted, sources in recipe log.
 - OBSERVED: mobile hotspot works (user, brief test 2026-12-09).

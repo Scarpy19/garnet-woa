@@ -1,6 +1,6 @@
 # Garnet UEFI series
 
-The series reproduces G89, the current verified image ([status](../docs/STATUS.md)): clean Wi-Fi recipe plus open-source xHCI host, DMA bounce and xHCI MMIO window fix (`docs/informes/USB_HOST_UEFI.md`). G81 GPU diagnostics are excluded. The patches target
+The series carries the G98 recipe, the current verified image ([status](../docs/STATUS.md)): clean Wi-Fi recipe plus open-source xHCI host (G89: DMA bounce, xHCI MMIO window fix) and hub enumeration fixes 0007–0020 (PR #1 + follow-ups, garnet HS PHY tune; `docs/informes/USB_HOST_UEFI.md`). Byte-for-byte reproduction from a fresh checkout was last checked on G80/G82. G81 GPU diagnostics are excluded. The patches target
 Mu-Silicium `6b3d90b79e191e08171bfedd3980234a7e49d340` and its recursively
 pinned submodules. See `CLASSIFICATION.md` for the live-tree inventory.
 
@@ -24,7 +24,7 @@ UEFI_PYTHON=/path/to/venv/bin/python ./uefi/build.sh /path/to/new-checkout
 
 Setup refuses an existing destination, applies the series, checks the upstream
 USB binary hash and verifies the compiled DSDT hash (not the other compiled
-tables); it reconstructs G89 host-mode edits locally. It never
+tables); it reconstructs the host-mode edits (xHCI MMIO window, from G89) locally. It never
 distributes a patched Qualcomm executable. It compiles `DSDT.usb5.dsl` and
 the other table sources, verifies their hashes, and installs them through
 `Silicium-ACPI/Platforms/Xiaomi/garnet/AcpiTables.inf`. DSDT is a project-authored

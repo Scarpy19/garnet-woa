@@ -25,7 +25,8 @@ the project's test-signed drivers, reducing system security.
 | Battery and charging | Brightness control, 120 Hz |
 | Bluetooth (incl. PAN) | Cameras, sensors, modem — not planned |
 | Wi-Fi 2.4 and 5 GHz | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
-| USB 2.0 (hub, storage, input) | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
+| USB 2.0 (hub, storage, input); open-source UEFI xHCI host, external hubs fixed | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
+| | USB-C to USB (OTG-style) adapter not detected since the new USB host (regression, under investigation) |
 
 Hardware support is not guaranteed on another installation; an image alone does
 not provide the drivers. See [current status](docs/STATUS.md) for supported
@@ -88,6 +89,8 @@ Contributors: activate the publication hook with `git config core.hooksPath .git
   for the UEFI foundation.
 - [WOA-Project / Qualcomm-Reference-Drivers](https://github.com/WOA-Project/Qualcomm-Reference-Drivers)
   for upstream driver sources used in this work.
+- [ximiyad123](https://github.com/ximiyad123) for the xHCI hub enumeration
+  fixes (PR #1).
 - [qdl](https://github.com/linux-msm/qdl) contributors for the diagnostic
   capture tool; this project uses an audited local build.
 

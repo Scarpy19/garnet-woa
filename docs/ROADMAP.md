@@ -15,7 +15,7 @@
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-10 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-15 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -31,9 +31,10 @@ Actualizado: 2026-12-10 · Detalle técnico: `docs/STATUS.md`
 | Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
 | Wi-Fi nativo | 7 | G66–G82 | — | ✅ Hecho en G80, verificado en G82 (`qcwlan` .4407): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
-| GPU acelerada | 7 | — | semanas–meses | ⏳ Siguiente; estudio estático hecho | Todo | Muy alto / muy baja |
+| Host USB en UEFI y hubs externos | — | G83–G98 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97) | Adaptador USB-C a USB tipo OTG ya no se detecta (regresión); G98 sin probar en el hub Sitecom | Medio / alta |
+| GPU acelerada | 7 | G85–G99 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | Muchos envíos seguidos, driver KMDF limpio, Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
-| Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
+| Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G98; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | — | Bajo / alta |
 | Simplificar drivers | — | G82 | — | ⏳ Hecho: GLINK como paquete normal sin tareas, 3 valores Wi-Fi en el INF (.4407), MAC desde el instalador, AMSSStats propio mínimo | qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 

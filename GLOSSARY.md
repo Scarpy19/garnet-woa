@@ -82,3 +82,30 @@ A reproducible set of inputs and instructions for obtaining, preparing, and inst
 
 **ImagePath swap**:
 A controlled change to the driver image path used for a boot-time driver test, with a means to restore the prior path.
+
+### Hardware (external terms used in docs)
+
+**XhciDxe**:
+The UEFI USB host (xHCI) driver; Qualcomm stock binary up to G82, Mu source build with project patches from G89.
+
+**HS PHY tune**:
+The stock Android high-speed USB PHY override sequence, applied by the UEFI xHCI host from G97.
+
+**CX GDSC**:
+The GPU CX power domain switch; kept on from UEFI into Windows on GPU DIAG images.
+
+**GMU**:
+The Adreno graphics management unit that powers and clocks the GPU core.
+
+**SQE**:
+The Adreno command-processor microcode (`a710_sqe.fw`).
+
+**Zap shader**:
+The signed firmware that lets the GPU leave secure mode; loaded through **SCM** as PAS ID 13.
+
+**SCM**:
+Secure channel manager: calls from Windows to TrustZone. **PAS**: its peripheral authentication service.
+
+**SMMU context bank**:
+An address-translation context of the GPU SMMU (CB); access needs the HLOS GPU SMMU clock vote.
+

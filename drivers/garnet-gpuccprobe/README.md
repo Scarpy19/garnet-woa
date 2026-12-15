@@ -19,3 +19,5 @@ Build: `./build.sh` (see `docs/informes/KMDF_TOOLCHAIN.md`). Run (elevated,
 on device): copies signed at install time by the script with the
 `CN=GARNET TEST SIGNING 2020` cert by thumbprint; demand-start kernel
 service, removed in `finally`. Do not leave installed.
+Runners: `tools/win/gpucc_probe.ps1` (probe), `tools/win/gpucc_baseline.ps1`
+(read-only WHEA/error baseline).
