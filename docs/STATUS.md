@@ -41,7 +41,7 @@ Live tree `sources/Mu-Silicium-v4.1` = G98 recipe (G97 integrated 2026-12-14 + 0
 
 ## Next (one variable per boot; analyse each result before building)
 
-1. **GPU G99 current** (`d7bf91b8…`): first A710 compute writing memory from Windows (2026-12-15; `gmuboot` v10 A–E + `garnet-scm` zap PAS 13 + `CP_SET_SECURE_MODE(0)`; owner `GPU.md` §10/§12). Next = one-shot runner + repeatability, then clean KMDF and Turnip (user approval per GPU write).
+1. **GPU G99 current** (`d7bf91b8…`): first A710 compute writing memory from Windows (2026-12-15; `gmuboot` v10 A–E + `garnet-scm` zap PAS 13 + `CP_SET_SECURE_MODE(0)`; owner `GPU.md` §10/§12). Repeatable: one-shot runner PASS on 5 fresh boots (2026-12-15). Next = N submissions + ring wrap in one boot, then clean KMDF and Turnip (user approval per GPU write).
 2. Optional USB: remaining Astra MINORs (`USB_HOST_UEFI.md` Open).
 3. Optional: simplify qcipcc + qcpmic into normal packages (Knowledge todo), or performance tweaks (`collect/offtopic/README.md`).
 
