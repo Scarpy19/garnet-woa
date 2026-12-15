@@ -70,16 +70,16 @@ Each line refers only to the specified boot or static analysis; full original te
 
 ## 11. Ranked blockers
 
-1. R4 GMU: CM3 cold boot done from Windows (2026-12-14 `gmuboot`). Remaining: PDC/RSCC local sequencers, HFI transport + validated PERF/BW tables (cmd-db ARC/BCM), ICB GFX→DDR floor visibility, IRQ binding, safe halt/recovery; then GX/SQE/zap.
+1. R4: GMU cold boot, GX, SQE, ring, zap (PAS 13 via own `garnet-scm`) and secure exit done from Windows; first compute PASS 2026-12-15 (§10). Remaining: one-shot runner + repeatability across boots, PDC/RSCC, validated PERF/BW tables, IRQ binding, safe halt/recovery, clean KMDF ABI, Turnip.
 2. R4 safe power ownership: CX/MX/ICC and GMU votes without APPS TCS; local RSCC/PDC permission is narrow. ZAP/PIL/TZ, A710-vs-A740 register/features and display porting remain unresolved.
 3. R2 minimal KMDOD, ACPI/resources, framebuffer ownership and recovery without blanking.
 4. R1 parked: GPU0 + IORT, SOSI, PoFx, security/firmware and A710 feature fit; no small binary-only fix.
 
 ## 12. Resume here
 
-1. **State:** G99 GPU DIAG; `sources/g85-clean` is G98 recipe + G85 DIAG and G95 CX hold. Probe sources `drivers/garnet-gpuccprobe`, `drivers/garnet-cmddbprobe`, `drivers/garnet-smmuvote`; run-once evidence under `collect/`. No route KMD function proven.
+1. **State:** G99 GPU DIAG; `sources/g85-clean` is G98 recipe + G85 DIAG and G95 CX hold. Private DIAG drivers `drivers/garnet-gmuboot` (v10 bring-up A–E) + `drivers/garnet-scm` (SCM INFO + zap PAS 13 loader); compute PASS 2026-12-15 (§10, `collect/2026-12-14-hfi/g99-zap.ybxm7CGJ/`). Secure exit only via zap + `CP_SET_SECURE_MODE(0)`; never touch `RBBM_SECVID_TRUST_CNTL` (0x124).
 1a. **GPU-SMMU access contract from Windows EL1 (2026-12-14, G99; evidence bullets below + `drivers/garnet-smmuvote`):** (i) CB pages `0x03DC0000+n*0x1000` are stage-2 direct; touch only with HLOS vote `0x03D97000` bit0 set and CLK_OFF=0 confirmed, release after (unvoted access = SError → watchdog). (ii) GR0 `0x03DA0000`/GR1 `0x03DA1000` are Gunyah-emulated: map without `PAGE_NOCACHE` (cache maintenance = injected abort → bugcheck 0x124); SMR/S2CR/CBAR type 1 writes accepted; **never write CBAR TYPE=0** (rejected → 0x124); free a CB via SCTLR.M=0. (iii) All 22 CBs and 24 SMRs unprogrammed at Windows runtime. (iv) No ATOS (ID0 ATOSNS=1): translation verifiable only by real stream traffic (CB FSR/FAR). OBSERVED except where bullets say INFERRED.
-2. **Next:** GMU CM3 runs (`drivers/garnet-gmuboot`, `tools/win/gmuboot.ps1`; §10 bullet 2026-12-14). Next: read GMU log/HFI queues for firmware state, then PDC/RSCC (gmu-boot-design.md §4) → HFI_CTRL_INIT → PERF/BW tables from cmd-db. GPU writes require explicit user approval per experiment; APPS RPMh TCS remains forbidden.
+2. **Next:** script A–E + zap + secure exit + compute as one runner (`collect/2026-12-14-hfi/zap-run/PLAN.md`); verify repeatability over fresh boots; then clean KMDF (QUERY/ALLOC/MAP/FREE/SUBMIT/WAIT/STATUS) and Turnip `tu_knl_win32`. GPU writes require explicit user approval per experiment; APPS RPMh TCS remains forbidden.
 3. Draft R2 KMDOD ownership/skeleton; plan R4 A710 KMD against Sharky, isolating nonportable assumptions and AGPL obligations.
 
 ## Sources
