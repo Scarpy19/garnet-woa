@@ -4,7 +4,7 @@ Current status and recipe: `WIFI_WCN399X_PLAN.md`. Evidence: `the per-boot image
 
 ## G79 startup gap and WLFW order
 - OBSERVED static: `cnss_open_ac_target` RVA `0xdc820` loads 120000 ms at RVA `0xdca10` / file offset `0xdbe10`, call at `0xdc998`; `tools/pc/patch_qcwlan7180_trwait.py` guards the original and patches to 2000 ms. Separate WLFW wait is not this gate.
-- OBSERVED G79: Tree Pass Through `{ae865c08-4a07-404d-be51-d9a0465e23e5}` and SK Service `{b726cd96-88c9-4562-af45-45dd2b96e32e}` providers absent. Event requires both arrivals. Patch bypasses the wait, not the missing interfaces. Historical traces `collect/2026-12-08-g79-gap405/`, `collect/2026-12-08-g79-4406/`, `collect/2026-12-08-g79-timing/`; .4406 2.007 s wait, fw ready +32.5 s. Current association evidence: plan.
+- OBSERVED G79: Tree Pass Through `{ae865c08-4a07-404d-be51-d9a0465e23e5}` and SK Service `{b726cd96-88c9-4562-af45-45dd2b96e32e}` providers absent. Event requires both arrivals. Patch bypasses the wait, not the missing interfaces. Historical traces `collect/2026-12-08-g79-gap405/` (removed 2026-12-10; private removal log), `collect/2026-12-08-g79-4406/`, `collect/2026-12-08-g79-timing/` (removed 2026-12-10; private removal log); .4406 2.007 s wait, fw ready +32.5 s. Current association evidence: plan.
 - OBSERVED static WLFW order, not a G79 trace: service `0x45`, registration QMI `0x20` (RVA `0xf7a38`), optional ready status bit 2, MSA info `0xf7c00`, MSA ready `0xf7e30`, capability `0xf6688`, fw-ready indication `0xf6b94`; readiness may be signalled by status or indication. Firmware replay and retry semantics UNKNOWN. Earlier timing and causal hypotheses in `WIFI_BRINGUP_ORDER.md` and `WIFI_QCWLAN_GAP.md` are historical.
 
 ## QRTR and parent

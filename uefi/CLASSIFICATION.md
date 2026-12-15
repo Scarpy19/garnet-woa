@@ -1,6 +1,6 @@
 # Live tree classification
 
-Snapshot of `git status --porcelain --untracked-files=all`; ignored build outputs excluded. Mixed files use configured G81 exclusions from the live tree. Historical files are retained, not deleted. Other nested submodules were clean.
+Snapshot of `git status --porcelain --untracked-files=all`; ignored build outputs excluded. Live tree is DIAG-free since 2026-12-11 (G81 DIAG removed); former mixed recipe/G81 files are pinned by `clean_sha256` in `export-diag.json`. Historical files are retained, not deleted. Other nested submodules were clean.
 
 ## .
 
@@ -9,16 +9,16 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `Mu_Basecore` — submodule: see below
 - `Platforms/Xiaomi/garnetPkg/Include/APRIORI.inc` — recipe
 - `Platforms/Xiaomi/garnetPkg/Include/DXE.inc` — recipe
-- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c` — recipe + G81 DIAG; configured exclusion
+- `Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c` — recipe (former G81 mixed file; clean hash pinned)
 - `Platforms/Xiaomi/garnetPkg/garnet.dsc` — recipe
 - `Platforms/Xiaomi/garnetPkg/garnet.fdf` — recipe
 - `Silicium-ACPI` — submodule: see below
 - `Silicon/Qualcomm/QcomPkg/Library/ErrataPatchesLib/ErrataPatchesLib.c` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf` — recipe
-- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c` — recipe + G81 DIAG; configured exclusion
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c` — recipe (former G81 mixed file; clean hash pinned)
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.h` — recipe
-- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf` — recipe + G81 DIAG; configured exclusion
+- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf` — recipe (former G81 mixed file; clean hash pinned)
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/MemoryAttribute.c` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/Winload.c` — recipe
 - `Silicon/Silicium/SiliciumPkg/SiliciumPkg.dsc.inc` — recipe
@@ -58,7 +58,6 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf.preg59.bak` — historical/unused
 - `Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.c.preclean.bak` — historical/unused
 - `Silicon/Silicium/SiliciumPkg/Library/FrameBufferSerialPortLib/FrameBufferSerialPortLib.c.pretext.bak` — historical/unused
-- `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/GpuDiagG81.inc` — DIAG G81 only
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g29.bak` — historical/unused
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g30.bak` — historical/unused
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c.g31.bak` — historical/unused
@@ -195,7 +194,6 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `MdeModulePkg/MdeModulePkg.dec` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c` — recipe
-- `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c` — DIAG G81 only
 - `SecurityPkg/Library/AuthVariableLib/AuthService.c` — recipe
 - `SecurityPkg/Library/AuthVariableLib/AuthVariableLib.inf` — recipe
 - `ArmPkg/Drivers/TimerDxe/TimerDxe.c.pctrace.orig` — historical/unused
@@ -204,7 +202,6 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.diag.orig` — historical/unused
 - `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.preclean` — historical/unused
 - `MdeModulePkg/Core/Dxe/DxeMain/DxeMain.c.robust2.orig` — historical/unused
-- `MdeModulePkg/Core/Dxe/DxeMain/GpuDiagG81.inc` — DIAG G81 only
 - `MdeModulePkg/Core/Dxe/Event/Event.c.callertrace.orig` — historical/unused
 - `MdeModulePkg/Core/Dxe/Event/Event.c.diag.orig` — historical/unused
 - `MdeModulePkg/Core/Dxe/Event/Event.c.preclean` — historical/unused

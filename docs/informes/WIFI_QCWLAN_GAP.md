@@ -8,7 +8,7 @@ all addresses below are RVAs, image base `0x140000000`.
 
 - G79 timing reported for this investigation: qcwlan activity 06:00:10,
   next burst 06:02:10, Wi-Fi up 06:02:22, BT PAN/SSH 06:02:24.
-  Raw evidence `collect/2026-12-08-g79-timing/qcsubsys-boot.etl`.
+  Raw evidence `collect/2026-12-08-g79-timing/qcsubsys-boot.etl` (removed 2026-12-10; private removal log).
   This ETL was not decoded in this static pass; event boundaries and exact
   wait count remain unverified. BT timing does not establish a WLAN dependency.
 - Registry descriptor at RVA `0x22b838` (name string RVA `0x1deee8`)
@@ -128,7 +128,7 @@ the next G79 boot.
 
 OBSERVED. G79 a145c1c2+oem38 boot, phone clock matched host this boot.
 Boot `20:20:51.470`. ETL pulled after clean `logman stop GarnetGapTest -ets`
-into `collect/2026-12-08-g79-gap405/` (`gap-boot.etl` SHA-256 `31c63cd9…`,
+into `collect/2026-12-08-g79-gap405/` (removed 2026-12-10; private removal log) (`gap-boot.etl` SHA-256 `31c63cd9…`,
 CSV `c7c4a2fe…`, XML `39cd9e4e…`); autologger `Start=0` afterwards.
 `waitWlfwSvcTimeout=0xa` effective (class Parameters), device .4405/oem38.
 
