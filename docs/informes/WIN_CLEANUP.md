@@ -14,7 +14,7 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 - Post-check (OBSERVED, no reboot): Wi-Fi connected, touch OK, no problem devices; `qcwlan`, `qcsubsys`, `GarnetAmssStats` Running.
 - Supersedes ASK below: oem37/oem38, oem36/oem39 with service cleanup, `C:\drivers` evidence. `ACPI\QCOM0A0B\1` outcome UNKNOWN.
 
-## Active Garnet driver set (OBSERVED G82, per-boot log 202–206; unchanged on G89–G98 except GPU DIAG test services)
+## Active Garnet driver set (OBSERVED G82, per-boot log 202–206; not re-inventoried on G89–G99)
 
 - GLINK: kit `qcglink7280`, oem6, DriverVer 1.0.4195.6501, patched G7 SYS SHA-256 `42D59DC4…`. Old oem14 package deleted. `GarnetGlinkBootFix` and `GarnetGlink7280Rescue` tasks deleted.
 - WLAN: kit qcwlan .4407, oem7; INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Old .4406/oem40 (OBSERVED 2026-12-10): still staged and unbound (WLAN device bound to oem7), exported to `collect/2026-12-10-qcwlan-oem40/` then deleted; only oem7 qcwlan package remains, Wi-Fi connected, device Started.
