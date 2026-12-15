@@ -9,12 +9,12 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 - Scripts: one-off 2026-12-08 cleanup (removed) + one-off 2026-12-09 final cleanup script (removed 2026-12-10). Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.
 - Deleted 19 unbound packages: oem0, 6, 7, 9, 12, 17, 21, 22, 24, 26–32, 35, 37 (.4404), 38 (.4405). Then oem36 qctftp + oem39 qcpil, with services `QcTftpKmdf` / `qcPILC` deleted. 184 phantom devices removed. 21 packages remain.
 - Deleted all ETL/CSV/XML in `C:\garnet` and `C:\drivers` (copies retained in `collect/`). Deleted obsolete `C:\drivers` items: diag/stage dirs, old scripts, smem/smp2p dumps, old `qcwlan7180-garnet` source. Kept `espbridge` (task `GarnetEspSshBridge`), `qcglink7280` (task `GarnetGlink7280Rescue`), `garnet-wpss` (`PDDumpPath`), active package sources + install scripts.
-- Deleted `C:\Windows\System32\drivers\macaddress.txt`; driver reads `ServiceState\qcwlan\Data`. Next boot confirms MAC source (owner `MAC_AUTOSOURCE.md`).
+- Deleted `C:\Windows\System32\drivers\macaddress.txt`; driver reads `ServiceState\qcwlan\Data`. MAC source confirmed 2026-12-09 (owner `MAC_AUTOSOURCE.md`).
 - Autologgers `GarnetGapTest` / `GarnetShutdown` removed. `SoftwareDistribution\Download` deletion launched detached; user accepts if unfinished.
 - Post-check (OBSERVED, no reboot): Wi-Fi connected, touch OK, no problem devices; `qcwlan`, `qcsubsys`, `GarnetAmssStats` Running.
 - Supersedes ASK below: oem37/oem38, oem36/oem39 with service cleanup, `C:\drivers` evidence. `ACPI\QCOM0A0B\1` outcome UNKNOWN.
 
-## Current active Garnet driver set (OBSERVED, G82; per-boot log entries 202–206)
+## Active Garnet driver set (OBSERVED G82, per-boot log 202–206; unchanged on G89–G98 except GPU DIAG test services)
 
 - GLINK: kit `qcglink7280`, oem6, DriverVer 1.0.4195.6501, patched G7 SYS SHA-256 `42D59DC4…`. Old oem14 package deleted. `GarnetGlinkBootFix` and `GarnetGlink7280Rescue` tasks deleted.
 - WLAN: kit qcwlan .4407, oem7; INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Old .4406/oem40 (OBSERVED 2026-12-10): still staged and unbound (WLAN device bound to oem7), exported to `collect/2026-12-10-qcwlan-oem40/` then deleted; only oem7 qcwlan package remains, Wi-Fi connected, device Started.
