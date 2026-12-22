@@ -2,7 +2,7 @@
 
 **[Installation steps](INSTALL.md)** · [Driver kit](DRIVER_KIT.md) · [Current status](STATUS.md)
 
-Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated). 25H2 Pro on a USB SSD also reached the desktop on G107 (2026-12-22; no project driver installed yet; [first boot](#first-boot-of-the-ssd)).
+Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated). 25H2 Pro on a USB SSD is the main version since 2026-12-22, with every project driver working ([first boot](#first-boot-of-the-ssd), [driver evidence](DRIVER_KIT.md#verification-status)).
 
 ## 0. Prerequisites and safety
 
@@ -89,17 +89,19 @@ If you do it by hand:
 - BCD-SYS names the fallback loader `BOOTX64.efi`; copy `bootmgfw.efi` to `EFI/BOOT/bootaa64.efi` yourself. It does not turn `testsigning` on.
 - Its AppImage bundles its own tools: `attr`, `fatattr`, `pev` and `libhivex-bin` are not needed.
 
-**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). With no network connected, "I don't have internet" was offered and used (the `BypassNRO` route, INFERRED). **UNKNOWN:** first start with network (`HideOnlineAccountScreens`). Method suggested by a contributor.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created ([first boot](#first-boot-of-the-ssd); OBSERVED, user). With no network connected, "I don't have internet" was offered and used (the `BypassNRO` route, INFERRED). **UNKNOWN:** first start with network (`HideOnlineAccountScreens`). Method suggested by a contributor.
 
 - Not chosen: hand-made BCD — BCD-SYS already does it.
+- Not chosen: shawcx/wintogo, langstsr-web/wintogo-creator, fstanis win2usb.sh — not tried; ARM64 support unverified or missing.
+- Not chosen: Rufus or `bcdboot` for the SSD — need a Windows PC.
 
 ### First boot of the SSD
 
-**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. Desktop checks: Disk Management shows only the SSD (no UFS), 8 processors, test mode on. Devices without a driver (Code 28): `QCOM06E1`, `QCOM0A0C`, `GRNT0001`, `QCOM0A2D`, `QCOM0A88`; the three `ACPI0011` button devices wait for another device (Code 51). **UNKNOWN:** the other BCD values.
+**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported. Desktop checks, before any project driver: Disk Management shows only the SSD (no UFS), 8 processors, test mode on. Devices without a driver (Code 28): `QCOM06E1`, `QCOM0A0C`, `GRNT0001`, `QCOM0A2D`, `QCOM0A88`; the three `ACPI0011` button devices wait for another device (Code 51). **UNKNOWN:** the other BCD values.
 
 The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub is needed by then. Swap only while Windows is off.
 
-[First boot](INSTALL.md#3-start-windows) · [Read-only desktop checks](INSTALL.md#4-check-the-desktop) · [Optional settings](INSTALL.md#5-optional-windows-settings) · [Recovery](INSTALL.md#how-to-go-back). SSH and project drivers were validated only on 23H2.
+[First boot](INSTALL.md#3-start-windows) · [Read-only desktop checks](INSTALL.md#4-check-the-desktop) · [Optional settings](INSTALL.md#5-optional-windows-settings) · [Recovery](INSTALL.md#how-to-go-back). Project drivers and SSH over Wi-Fi work on 25H2; SSH over Bluetooth was validated only on 23H2.
 
 ### Windows settings
 
@@ -107,7 +109,7 @@ The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub i
 
 Logs on the data stick: `results\before.txt`, `apply.txt`, `after.txt`, `problem_devices.csv` (devices without a working driver). First-run backup: `C:\garnet\settings_backup.xml`.
 
-**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`, G107, no network):** apply ended without errors and, after a restart, every row matched `Wanted`, Defender included. This run used the maintainer's earlier launcher with the same settings; the public `first_run.ps1` itself has only run against a simulated Windows. **UNKNOWN:** whether Windows Update honours the pause once online, and `-Rollback` on a real Windows. The Windows clock read 2024-04-01 in that boot.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`, G107, no network):** apply ended without errors and, after a restart, every row matched `Wanted`, Defender included. This run used the maintainer's earlier launcher with the same settings; the public `first_run.ps1` itself has only run against a simulated Windows. Once online, the pause values were found cleared; after reapplying them they stayed, but Windows reported pause status 2. `NoAutoUpdate` held and no update was installed. **UNKNOWN:** the cause, and `-Rollback` on a real Windows. The Windows clock read 2024-04-01 in that boot.
 
 ## 4. Test-signed driver install
 
@@ -136,7 +138,7 @@ Capture only to answer a specific question; follow the [capture procedure](infor
 ## 8. Known issues
 
 - `_LPI` (CPU C3 idle) withdrawn: watchdog after ~10–24 min idle (G13/G14).
-- 2 GB RAM "hardware reserved": cause not investigated.
+- About 1 GB of RAM stays hidden from Windows (6953 MB visible since G107): regions and what can be returned in `docs/informes/HW_TUNING.md`.
 - BT 3.2 Mbaud blocked (51.2 MHz clock absent); Wi-Fi works (MAC source confirmed 2026-12-09) (`docs/informes/WIFI_WCN399X_PLAN.md`); GPU in progress: first compute job from Windows on a DIAG image, no acceleration yet (`docs/informes/GPU.md`); audio parked.
 - Phone USB-C is USB 2.0 only; non-ADSP images get no VBUS from the phone.
 - Live touch driver replacement can crash the stack (0xCA / DRIVER_POWER_STATE_FAILURE): `drivers/ft3683touch/INSTALL.md`.

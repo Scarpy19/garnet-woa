@@ -39,7 +39,7 @@ Compile: `clang-cl --target=aarch64-pc-windows-msvc -m64 /kernel /nologo /c /Od 
 Link: `lld-link /nologo /dll /driver /machine:arm64 /subsystem:native /entry:FxDriverEntry
 /nodefaultlib /out:hello.sys hello.obj <ntoskrnl,hal,bufferoverflowfastfailk>.lib
 <wdfldr,wdfdriverentry>.lib` → 7168B COFF-ARM64, `IMAGE_SUBSYSTEM_NATIVE`, entry `FxDriverEntry`,
-imports `WDFLDR.SYS`. KMDF 1.15 drivers run fine on Windows 11 23H2 (build-old/run-new).
+imports `WDFLDR.SYS`. KMDF 1.15 drivers run fine on Windows 11 23H2 and 25H2 (build-old/run-new).
 
 ## Signing (works locally)
 ```sh

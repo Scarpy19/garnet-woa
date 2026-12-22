@@ -33,8 +33,7 @@ the project's test-signed drivers, reducing system security.
 | Battery and charging | Brightness control, 120 Hz |
 | Bluetooth (incl. PAN) | Cameras, sensors, modem — not planned |
 | Wi-Fi 2.4 and 5 GHz | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
-| USB 2.0 (hub, storage, input); open-source UEFI xHCI host, external hubs fixed | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
-| | USB-C to USB (OTG-style) adapter not detected since the new USB host (regression, under investigation) |
+| USB 2.0 (hub, passive USB-C to USB adapter, storage, input); open-source UEFI xHCI host, external hubs fixed | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
 
 Hardware support is not guaranteed on another installation; an image alone does
 not provide the drivers. See [current status](docs/STATUS.md) for supported

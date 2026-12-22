@@ -1,69 +1,38 @@
-# Wi-Fi MAC / BDADDR autosource (2026-12-08; no values; private data in `collect/2026-12-08-macs/`)
+# Wi-Fi MAC / BDADDR source (closed; no values here, private data in `collect/2026-12-08-macs/`)
 
-## Status (2026-12-10)
-- BT BDADDR: DONE (NVM tag 2 = Android `bt.mac`; `BT_HW_FACTS.md`). Untouched by the Wi-Fi run below.
-- Wi-Fi MAC: DONE on G79. Real Android value collected (`collect/2026-12-08-macs/`, private), written to `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt`; after reboot adapter MAC = real (masked `<GARNET_WLAN_MAC>`, hash match, `PermanentAddress` too). File 17 B, mtime 21:29:16 pre-boot (not regenerated). Legacy `drivers\macaddress.txt` was also real until 2026-12-09 cleanup deletion (`WIN_CLEANUP.md`); earlier boot with only that file was generic. BT BDADDR unchanged real (masked `<GARNET_BT_MAC>`).
-- **OBSERVED G82 (2026-12-10):** kit installer wrote `ServiceState\qcwlan\Data\macaddress.txt`; file content matches adapter MAC and `GARNET_WLAN_MAC` (value not recorded). Evidence: per-boot log entry 205. Installer behavior and current cleanup state: [`WIN_CLEANUP.md`](WIN_CLEANUP.md).
-- `NetworkAddress` (adapter class key): IGNORED. G78 after child restart kept generic (log 137); G79 fresh boot kept generic with it set (log 138).
-- `drivers\macaddress.txt` (colon, 17 B): WRITTEN on G79 with the real MAC via the former manual MAC script (read-back 17 B, 5 colons, no CR/LF, unicast/globally-administered). Earlier tests were INCONCLUSIVE (slow boots, WLAN up only after ~120 s; log 139–143). File absent before; BT NVM not touched (no `.garnet-orig` created).
-- Scripts: `tools/pc/provision_macs.py --from-android` extracts; the [driver kit](../DRIVER_KIT.md) applies (below).
+## Status
 
-## Source (OBSERVED, Android, read-only)
-- `/vendor/bin/nv_mac` (oneshot, init.target.rc) reads both from **modem NV over a Xiaomi extend QMI service**, writes 6 raw bytes (MSB first) to `/data/vendor/mac_addr/{wlan,bt}.mac`. Strings show a random-MAC fallback.
-- BT HAL reads `bt.mac` (also has libbtnv modem-NV path). WLAN: `cnss-daemon`/cnss_utils hand the host MAC to cld3 (INFERRED from logs/strings). `wlan0` = `wlan.mac`; Android BT address = `bt.mac`; Wi-Fi = BT + 1 on this unit (do not assume).
-- No copy in persist, qmcs, devinfo, modemst*, fsg (plain/reversed/ASCII search), DT or boot props. Only hits: text in `oops`, `rescue`, `minidump` logs.
-- `/data` is FBE-encrypted. INFERRED: NV lives in modemst*/fsg EFS in a non-plaintext format.
+- Wi-Fi: DONE. The driver reads `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt`. OBSERVED on G79 (2026-12-08 and 2026-12-09 00:49:51, after the System32 copy was deleted: sole source) and G82 (2026-12-10, file written by the kit installer): adapter MAC = Android factory MAC.
+- Bluetooth: DONE. NVM tag 2 (`BT_HW_FACTS.md`).
+- Both are per-device constants on the USB Windows; repeat only for another phone or a new install.
 
-## Options
-- (a) UEFI reads at boot: **rejected**. No stable plaintext source; `/data` unreadable; parsing modem EFS or scraping logs is fragile. (No ext4 reader needed.)
-- (b) Firmware reports MAC: **not usable** (INFERRED: host-provided on this stack; modem is not run in Windows).
-- (b') `qcwlan7180.sys` host inputs (static): `\SystemRoot\System32\drivers\macaddress.txt` (registry `MacLocation` path override), DPP via `\DosDevices\QcSOCPartitionDevice` (absent here), NDIS `NetworkAddress` (tested: ignored, above).
-- (c) One-time extraction: **recommended**. Values are per-device constants.
+## How to provision
 
-## Sketch: `tools/pc/provision_macs.py` (exists)
-1. Phone in Android: `adb -s <serial> shell -T "su -c sh"`, `od -An -tx1` both files. Check: 6 bytes, unicast, non-zero, globally administered (rejects random fallback only partly: also require `wlan0` match).
-2. Save 0600 under `collect/`.
-3. Next Windows boot, over SSH:
-   - Wi-Fi: write `macaddress.txt` (ASCII `XX:XX:XX:XX:XX:XX`, no newline). Parser takes hex with `:`; exact accepted length UNKNOWN, verify via adapter MAC. Fallback: `NetworkAddress` (12 hex) on the adapter class key; ignored so far (above).
-   - BT: patch NVM tag 2 (little-endian) in `crnv32.bin`/`crnv32u.bin`, `RandomBTAddrEnabled=0` (existing method, `BT_HW_FACTS.md`).
-4. Persists on the USB Windows; rerun only for another phone or reinstall. No UFS/Android writes.
+[Driver kit, Phone data](../DRIVER_KIT.md#phone-data): `tools/pc/make_driver_folder.sh` reads both addresses without root. `tools/pc/provision_macs.py --from-android` does it with root. By hand: set `GARNET_WLAN_MAC` / `GARNET_BT_MAC` in `tools/local.env`, build, install.
 
-Publish: ship the script, never values; scrub real addresses from docs and `AGENTS.md` (checklist in `STATUS.md`).
-
-## Applying values (driver kit)
-Set `GARNET_WLAN_MAC` / `GARNET_BT_MAC` in `tools/local.env`, then build and install ([driver kit](../DRIVER_KIT.md)).
-- Wi-Fi: `tools/win/Install-GarnetWlanMac.ps1` writes `ServiceState\qcwlan\Data\macaddress.txt` (OBSERVED 2026-12-10: reboot OK, MAC matches). Rollback: `-Rollback`.
-- BT: the build writes the address into NVM tag 2 (offset 0x14, LSB first) of `crnv32.bin` / `crnv32u.bin`; the INF sets `RandomBTAddrEnabled=0`. Changing it means rebuild and reinstall.
-- BT without `GARNET_BT_MAC`: the NVM files are used as supplied, so their address applies; the kit generates no random one.
+- Wi-Fi: `tools/win/Install-GarnetWlanMac.ps1` writes the file (`-Rollback` restores). Format: ASCII `XX:XX:XX:XX:XX:XX`, 17 bytes, no newline.
+- BT: the build writes tag 2 (offset 0x14, LSB first) of `crnv32.bin` / `crnv32u.bin`; the INF sets `RandomBTAddrEnabled=0`. A change means rebuild and reinstall. Without `GARNET_BT_MAC` the supplied NVM address stays.
 - `C:\QCOM\BT.PROVISION` (location UNKNOWN) would override NVM.
+- INFERRED: uninstalling the qcwlan service deletes its state folder; without the file the driver generates a generic address (`02:03:7f…`).
 
-## Plan B (2026-12-08): solved on G79
-Policy: the REAL Wi-Fi MAC is required; keep trying routes until it works.
-G79 boot with `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` (real, mtime 21:29:16): adapter MAC real (masked `<GARNET_WLAN_MAC>`), `PermanentAddress` too. Earlier boot with only `drivers\macaddress.txt` was generic `<generic MAC>`, so the ServiceState path is the effective one (INFERRED; 2026-12-09 cleanup deleted the System32 file — next boot confirms sole source; `WIN_CLEANUP.md`).
-1. WLAN fully up: DONE (interface present, radio on, 8 networks visible) — MAC real.
-2. Static RE of the `macaddress.txt` caller and enable flag/precedence (`MacLocation`, `MacAddress`, `NdisReadNetworkAddress`) in `qcwlan7180.sys`; patch the driver enable path if needed (test-signed).
-3. Alternative sources: DPP `QcSOCPartitionDevice` (absent here), BDF/`DPP_BD_STRING` source in the DriverStore package (inspect for an embedded MAC; patch if present).
-Only if the real MAC is unavoidable to miss: fallback = driver generic MAC, NOT random LAA. Random LAA is dropped for Wi-Fi (no value in a fake address).
+## Where Android gets them (OBSERVED, read-only)
 
-## Static binary follow-up (2026-12-08)
-- OBSERVED, original `qcwlan7180.sys` (pinned CAB, `tools/qc-drivers/sources.json`), image base `0x140000000`: generic file reader RVA `0x137e08` recognizes the relative name `macaddress.txt`; if a directory handle is available it opens relative to it, otherwise substitutes `\SystemRoot\System32\drivers\macaddress.txt` (RVA `0x137e2c–0x137f60`). It queries size, allocates that size and reads the file (`0x137f98–0x13806c`). This alone does not establish when the MAC caller invokes it.
-- OBSERVED: `DPP_BD_STRING` selects a separate DPP reader; all other names go to the file reader (RVA `0x1369b8–0x136a30`). `MacLocation`, `NetworkAddress`, and `MacAddress` strings exist. UNKNOWN: their configuration-key mapping, `MacAddress` value type, file enable flag, MAC parser validation, and precedence versus `NdisReadNetworkAddress`. No claim that registry or file input wins without tracing the caller.
+- `/vendor/bin/nv_mac` reads both from modem NV over a Xiaomi QMI service and writes 6 raw bytes, MSB first, to `/data/vendor/mac_addr/{wlan,bt}.mac`. On this unit Wi-Fi = BT + 1; do not assume it elsewhere.
+- No plaintext copy in persist, qmcs, devinfo, modemst*, fsg, DT or boot props. `/data` is encrypted. INFERRED: the NV lives in modem EFS in another format.
 
-## RE .4406 MAC path
-- OBSERVED (static, staged `drivers/qcwlan7180-garnet-4406/qcwlan7180.sys`; image base `0x140000000`; RVAs): `0x128108` calls selector `0x133f08`. Config accessor `0x3e660` index 4 selects descriptor `NetworkAddress` at `0x230380`. At `0x133f50–0x133fc8` its six-byte value must be nonzero, unicast **and locally administered** (bit 1 set); otherwise it is bypassed. A globally administered real address therefore fails this branch regardless of validity. G78/79 results are consistent; actual effective config and any other NetworkAddress path remain unverified.
-- OBSERVED: selector then tries a cached address, an ASCII configuration value, and a pre-existing address at context `+0x90`; a valid unicast nonzero `+0x90` bypasses file reading (`0x13427c–0x13439c`). Only after these fail and context `+0x85cc` is invalid does it fetch configuration index 0 and inspect DWORD `+0x534` (`0x13443c–0x134460`). Its descriptor `0x22b574` is `EnableRandomMacFile`, default 3, min 0, max 255; nonzero with bit 1 set calls file MAC parser `0x1366f0`. Nonzero without bit 1 generates a random address; zero selects default. No INF override found. Effective G79 value and earlier source are UNKNOWN; default 3 does not prove execution.
-- OBSERVED: `0x1366f0` → `0x1369b8` → file reader `0x137e08`; DPP name dispatch is generic, not proof DPP is read first for this MAC. MAC parser accepts file lengths 12–17 bytes, hex digits case-insensitively and separators `:`, `-`, `.`, and requires six parsed bytes (`0x136784–0x1368d0`). G79's 17-byte colon format is compatible. Exact handling of malformed separator sequences is not characterized.
-- OBSERVED: disabled/default branch `0x1344e8–0x134518` explicitly seeds `<generic MAC>`; subsequent multi-address generation exists. INFERRED: this is a plausible ancestor of the observed generic address, not proof of its last three bytes' provenance. Firmware/BDF contribution, WLFW MAC request builder/caller, chip/OEM gates, and actual selected branch are UNKNOWN.
-- Cheapest candidates: (1) trace effective `EnableRandomMacFile`, cached/pre-existing `+0x90` and selector entry before changes; `EnableRandomMacFile=3` helps only if its branch is reached; (2) registry `NetworkAddress` with bit 1 set tests its path but changes a globally administered real address, so is not an acceptable final fix; (3) investigate a test-signed selector precedence patch forcing the file path, preserving valid-input/error fallback; exact safe patch not yet established; (4) BDF MAC modification only after proving its field and firmware usage. No file rename/format change is supported by current evidence.
+## Driver behaviour (static, `qcwlan7180.sys`, image base `0x140000000`, RVAs)
 
-### Follow-up: G79 read-only + earlier ETLs
-- OBSERVED: `collect/2026-12-08-g79-4406/gap-boot-decoded.txt` and `collect/2026-12-08-g79-gap405/gap-boot-messages.txt` (removed 2026-12-10; private removal log) both show `Reading Mac Addr from DPP fails`, followed by `change string to mac address success`, `Successfully read mac file:macaddress.txt`, then the generic address. Both traces **predate provisioning the real System32 file**; they establish earlier successful file selection, not the result of the later boot. The prior inference that the file reader was not called is superseded; post-provisioning winner remains UNKNOWN.
-- OBSERVED: G79 read-only registry: class `0014` and `0014\Parameters`, service `qcwlan\Parameters` contain none of `NetworkAddress`, `MacAddress`, `MacLocation`, `EnableRandomMacFile`. `0014\Ndi\params\NetworkAddress` contains only UI metadata (empty default, limit 12); class Parameters has `waitWlfwSvcTimeout=60`. No runtime flag read; default is inferred from descriptor, not measured. `C:\Windows\System32\drivers\macaddress.txt` still exists, 17 bytes. Read-only filename search found no other `macaddress.txt` under DriverStore or System32 DriverData; data directory mapping remains UNKNOWN.
-- OBSERVED selector order: `0x133f3c–0x13406c` `NetworkAddress`, trace `Use Mac Address in Registry table`; `0x134070–0x134114` cached WLAN-load MAC, trace `At wlan load use Mac Address in DPP`; `0x134118–0x134278` ASCII configuration field following the six-byte NetworkAddress, trace `change mac address to` (registry name UNKNOWN); `0x13427c–0x13439c` already-populated context `+0x90`; `0x1343a8–0x134524` existing `+0x85cc`, then `EnableRandomMacFile` bit 1 file (`Successfully read mac file`), random generation, or disabled default. Branch traces alone do not identify upstream origins. MAC path uses `MacLocation` descriptor RVA `0x22b170`, config offset `0x3f4`, 260-byte destination; `0x136354–0x136380` appends `macaddress.txt` to a nonempty location.
-- OBSERVED: `0x136130–0x136164` resolves `IoGetDriverDirectory`. For the literal `macaddress.txt`, `0x137e74–0x137f0c` calls it with directory type 1 (`DriverDirectoryData`) and opens relative to the returned handle; only when the function is unavailable does it use `\SystemRoot\System32\drivers\macaddress.txt`. Other filenames are opened as supplied with null root (`0x137f10–0x137f60`). A returned error does not trigger the fallback. See [Microsoft IoGetDriverDirectory](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdriverdirectory).
-- ONE proposed next change, not applied: set `MacLocation` to the NT directory `\SystemRoot\System32\drivers\` (trailing backslash required), so the driver appends `macaddress.txt` and opens the absolute path instead of DriverDirectoryData. Verify exact registry key/type via config loader before installation; class vs class Parameters is not established. Rollback: delete the added value if absent before, or restore its exact previous type/data. Test on a later approved restart with a fresh decoded trace and compare adapter address privately. This is a targeted candidate, not proof: later precedence or a different effective path could still win.
+- Selector `0x133f08` (called at `0x128108`), in order: `NetworkAddress`; cached DPP address; an ASCII configuration value; an address already in context `+0x90`; then the file, a random address or the generic default.
+- `NetworkAddress` is accepted only if locally administered (`0x133f50–0x133fc8`), so a real address is ignored there. OBSERVED on G78 and G79: ignored.
+- `EnableRandomMacFile` (descriptor `0x22b574`, default 3): bit 1 enables the file parser `0x1366f0`, which takes 12–17 bytes with separators `:`, `-`, `.`.
+- The file reader `0x137e08` opens the name relative to `IoGetDriverDirectory(DriverDirectoryData)`, INFERRED to be `ServiceState\qcwlan\Data`. `\SystemRoot\System32\drivers\macaddress.txt` is used only when that function does not exist, so a file placed there has no effect on this Windows. See [Microsoft IoGetDriverDirectory](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdriverdirectory).
 
-- OBSERVED (G79, read-only): `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` exists (17 B, mtime 2026-11-28T05:10:22, owner BUILTIN\Administrators, SHA-256 `C5378A22…`) and holds the generic MAC `<generic MAC>`; `C:\Windows\System32\drivers\macaddress.txt` (17 B, mtime 2026-12-08T21:08:34, same owner, SHA-256 `2E3356DA…`) holds the real MAC. `C:\Windows\System32\DriverData` absent; `C:\Windows\System32\drivers\DriverData` empty; `C:\Windows\System32\DriverState` only `Devices`; qcwlan service key has no DriverData/macaddress values. INFERRED: ServiceState\qcwlan\Data is the `IoGetDriverDirectory(DriverDirectoryData)` target, so the driver reads the generic file.
+## Not chosen
 
-- OBSERVED (G79, approved write, no reboot): `C:\Windows\ServiceState\qcwlan\Data\macaddress.txt` backed up to `C:\garnet\macaddress.servicestate.generic.bak` (generic, SHA-256 `C5378A22…`) and overwritten with the 17 bytes of `C:\Windows\System32\drivers\macaddress.txt` (real, masked `<GARNET_WLAN_MAC>`, SHA-256 `2E3356DA…`); read-back size 17, hash match, owner and ACE list unchanged (DACL auto-inherit flag added by the restore). The former manual script targeted this path. Reboot check: superseded by confirmation at top of this doc.
-- 2026-12-08 doc check (no phone): qcwlan service name confirmed in `drivers/qcwlan7180-garnet-4406/qcwlan7180-garnet.inf` (`AddService = qcwlan`, `ServiceBinary = %13%\qcwlan7180.sys`). Microsoft documents `IoGetDriverDirectory` (Win10 1803+) as returning an OS-supplied per-driver directory and `DriverDirectoryData` as private driver state, but never the literal path: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdriverdirectory · https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ne-wdm-_driver_directory_type · https://learn.microsoft.com/en-us/windows-hardware/drivers/develop/driver-isolation. `%SystemRoot%`+service name → `C:\Windows\ServiceState\qcwlan\Data` is INFERRED, not documented. winsvc docs: state dirs persist across reboots/OS updates, survive driver update/reinstall, are deleted on service uninstall, write ACL to SYSTEM + service SID: https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-getservicedirectory. Fresh install: no real MAC persists; `EnableRandomMacFile=3` (bit 1) reads/creates a generic file (`02:03:7f…`), so regeneration is INFERRED to yield a non-real address.
+- Not chosen: UEFI reads the address at boot — no stable plaintext source.
+- Not chosen: firmware reports it — INFERRED host-provided on this stack.
+- Not chosen: registry `NetworkAddress` — tried, ignored (above).
+- Not chosen: `MacLocation` registry override or a patched selector — not needed once the ServiceState file worked.
+- Not chosen: random address — the real one is required (user).
+
+Publish the scripts, never values.

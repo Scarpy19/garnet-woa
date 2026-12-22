@@ -37,10 +37,10 @@
 - **INFERRED:** Wi-Fi is not the cause: connection/SYN-ACK/banner measurements were healthy and no WLAN event overlapped the stalls.
 - OpenSSH bug #2501 does not explain the timeouts: no other live session was logged then.
 
-## Changes applied + rollback
+## Changes applied on the 23H2 stick + rollback
 - **Change 1 (2026-12-22 15:31, user):** Edge/WebView2 auto-update disabled using `tools/win/edge_update.ps1` (2 tasks, 2 services; verified). Rollback: `-Rollback`. Edge/WebView2 receive no security fixes while disabled; update by hand.
-- Leftover autologger `glink7280` writes `C:\Users\Scarpy\boot_glink7280.etl`; candidate for removal.
+- Leftover autologger `glink7280` writes `C:\Users\Scarpy\boot_glink7280.etl`; candidate for removal (23H2 stick only).
 
 ## Open / next
-- **Decision (user, 2026-12-22):** install Windows on the SSD (`STATUS.md` Next).
+- **DONE (2026-12-22):** Windows 25H2 runs from the SSD (`STATUS.md`). UNKNOWN: write latency while booted from it; no stall reported so far.
 - 30-minute soak dropped by the user (2026-12-22): do not run it. No valid soak exists after change 1.

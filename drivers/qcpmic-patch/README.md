@@ -1,5 +1,7 @@
 # qcpmic-patch — qcpmic7280.sys PM6450 subtype patch
 
+**New install: use the [driver kit](../../docs/DRIVER_KIT.md#qcpmic-and-qcipcc)**, which ships this patch as a normal package (OBSERVED on 25H2, 2026-12-22). The manual swap and recovery below are the 23H2 record.
+
 ## Why
 `qcpmic7280` 1.0.4056.4400 rejects REVID subtype `0x4D` (PM6450, SID1); only
 subtypes in its hardcoded jump-table are accepted. On garnet SID1 is PM6450, so its

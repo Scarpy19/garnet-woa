@@ -1,7 +1,8 @@
 # qcipcc-patch — qcipcc8280.sys IPCC MMIO base for garnet
 
 ## Status
-Installed as `oem15.inf`; **works on G57/G59** (battery chain OK; `docs/STATUS.md`). OBSERVED = bytes/disassembly + runtime;
+**New install: use the [driver kit](../../docs/DRIVER_KIT.md#qcpmic-and-qcipcc)**, which ships this patch (client24 variant) as a normal package (OBSERVED on 25H2, 2026-12-22). The manual install and rollback below are the 23H2 record.
+On 23H2: `oem15.inf`, **works on G57/G59**. OBSERVED = bytes/disassembly + runtime;
 INFERRED = runtime effect; UNKNOWN = remaining unverified paths.
 Register/offset inventory: `docs/informes/WIN_BATTERY.md`.
 
