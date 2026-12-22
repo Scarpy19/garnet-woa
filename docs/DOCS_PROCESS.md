@@ -10,7 +10,7 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 | Entry | `README.md` (root) | public quick start, essential warnings, links | concise |
 | Map | `docs/INDEX.md` | live docs + ≤2-line summary each | ≤8 KB |
 | State | `docs/STATUS.md` | images, working/in-progress, next step, user decisions | ≤5 KB |
-| Evidence log | `the per-boot image history` | per-boot results (append-only history) | — |
+| Evidence log | `the per-boot image history` | one short entry per image or driver change | — |
 | Topic docs | `docs/informes/<TOPIC>.md` | verified facts per subsystem | ≤8 KB each |
 | Guides | `docs/REPLICATION_GUIDE.md` | public replication procedure | — |
 | Private archive | maintainer archive | originals, historical evidence and snapshot index | load on demand |
@@ -22,8 +22,11 @@ A fact lives in exactly one place (its owner); others link to it. State changes 
 - Token-efficient English (user talks Spanish; docs never). Tables/bullets over prose. Keep addresses, hashes, RVAs, GUIDs, paths, decisions.
 - Label claims OBSERVED / INFERRED / UNKNOWN; cite evidence (`path:line`, boot tag, dump dir). Never mix boots.
 - Corrected facts only; a superseded claim gets at most one line "superseded by X (evidence)".
+- **Only what was done.** Document the option carried out: what, why, evidence. Each option not taken gets one line in the same owner doc: `Not chosen: X — reason`; if it was tried, add the evidence (boot tag or path). ADRs follow the same rule.
+- Hazards found while trying an option (hang, reset, data risk) stay as warnings, whatever happened to the option.
+- Undecided options live in a Knowledge plan, not in `docs/`. Once one is carried out, write it in the owner doc with a line per option not taken, and delete those options from the plan. Parked ideas and user discards: `docs/ROADMAP.md`, under its own rules. `STATUS.md` lists no discarded options.
 - One topic doc per subsystem (touch/SPI, PEP/minipep, PMIC/SPMI/buttons, Android facts, dump/forensics, toolchain, safety). New investigation → add a section to the topic doc, not a new file, unless it is a new subsystem.
-- Per-boot log: append, never rewrite history; fix language/typos only.
+- Per-boot log: one short entry per image or driver change: hash, variable, result, evidence path. Each boot updates that entry (the first replaces `Boot: pending`); failures get one line too. Keep results of different boots distinguishable. Entries up to G108 keep their old form.
 - Dumps are private: cite paths and offsets, never copy dump contents beyond what a finding needs.
 
 ## 3. Curation procedure (safe order)
@@ -32,17 +35,10 @@ A fact lives in exactly one place (its owner); others link to it. State changes 
 3. **Verify before rewriting.** Check claims against ground truth, in priority: source/ACPI/driver code → per-boot log → `STATUS.md` → file hashes. Findings list: `file:line | WRONG|STALE|CONTRADICTS|DEADREF|DUP | claim | evidence`.
 4. **Rewrite/merge** from the verified list: fix WRONG/STALE, resolve CONTRADICTS to the evidenced value, merge DUPs into the owner doc.
 5. **Diff check.** For every rewritten/merged doc, extract identifiers (hex `0x…`, hashes, GUIDs, `path:`/file names, boot tags) from snapshot vs new; every identifier dropped must be either intentionally dropped (wrong/superseded) or present in another live doc. Script: `tools/docs_ident_diff.py <old_dir> <new_dir>`.
-6. **Archive** originals of ARCHIVE/MERGE items into a private dated tarball (`xz -t`, list count) → only then delete them. Add ≤2-line summaries to the private archive index.
-7. **References.** Run `tools/docs_check.py` (links, cited paths, image hashes). Grep live docs for every removed name; repoint to the owner doc. Historical log may keep old names (the archive rule in `AGENTS.md` resolves them).
-8. **Indexes + Knowledge.** Regenerate `docs/INDEX.md`; update Knowledge notes that cite moved docs; check for duplicated/conflicting rules (model policy, writes, pauses, capture type) across `AGENTS.md`, Knowledge, plan, guides.
+6. **Archive** originals of ARCHIVE/MERGE items into a private dated tarball (`xz -t`, list count) → only then delete them. Add ≤2-line summaries to the private archive index. Only the main session deletes or moves files, never a subagent.
+7. **References.** Run `tools/docs_check.py` (links, cited paths, image hashes; size warnings against §1 do not fail it). Grep live docs for every removed name; repoint to the owner doc. Historical log may keep old names (the archive rule in `AGENTS.md` resolves them).
+8. **Indexes + Knowledge.** Regenerate `docs/INDEX.md`; update Knowledge notes that cite moved docs; check for duplicated/conflicting rules (writes, pauses, capture type) across `AGENTS.md`, Knowledge, plan, guides.
 9. **Workspace.** Scratch/draft dirs of finished analyses → `collect/<date>-workdirs.tar.xz` (0600, private) then delete; user-provided PDFs → `docs/refs/`; build logs kept only for images still on disk.
 
-## 4. Subagents for curation
-- Verification/inventory/diff (mechanical): free OpenCode models (`opencode/subq-savant-1.4-free`, `opencode/deepseek-v4.1-flash-free`).
-- Merging/rewriting facts that land, hard judgement: GPT (`openai/gpt-6.1-terra`) after checking quota (OpenChamber usage).
-- Claude models only with explicit user permission.
-- Prompts carry: file list, ground-truth sources, known corrected facts, output format, "do not edit outside your files". Never let a subagent delete or move files; the parent does it after snapshot.
-- Parent reviews every subagent result (spot-check identifiers, language) before archiving.
-
-## 5. Archive inventory
+## 4. Archive inventory
 Maintainers keep tarball hashes and summaries in the private archive index.

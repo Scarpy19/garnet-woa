@@ -16,7 +16,8 @@ Windows 11 ARM64 (currently 23H2) runs from external USB via RAM-loaded Mu-Silic
 - One variable per image or driver change; analyze each result before the next. Three boots without progress → static analysis. Three-second screen pauses only in approved DIAG images.
 - For each image give exact `fastboot boot` command in a bash block and screen-line prefixes, expectations and meaning. Ask for the last visible line only when error/hang expected; otherwise do not ask to confirm boot—user reports failures. Transcribe lines before photos; photos → vision model. Tell user as soon as phone is no longer needed in current boot.
 - Use raw, uncompacted shell output on first run for `iasl`, `git diff`, bisects, boot logs, dumps, and RE/forensic analysis; for large builds, keep diagnostics uncompacted or save full raw output to a log.
-- Per-boot log: one short line per change with hash, variable and result; detail in topic owner.
+- Document only the option carried out (what, why, evidence); each option not taken gets one line with its reason. Undecided options live in Knowledge, not `docs/`. Full rule: `docs/DOCS_PROCESS.md` §2.
+- Per-boot log: one short entry per image or driver change (hash, variable, result, evidence path); boot results replace `Boot: pending` in it. Detail in topic owner.
 - Put user scripts in `tools/win/`; only short one-liners inline. Syntax-check PowerShell with host `pwsh` parser before transfer; multiline scripts via `scp` and `-File`, never stdin.
 - Analyze, instrument, build and install test-signed drivers over SSH without asking (includes `bcdedit`, registry, services, Windows reboots when no capture/dump is pending, and net/BT/USB drivers). Capture only for a specific question. Record findings before deleting obsolete dumps/logs; may delete without asking once clearly no longer needed.
 

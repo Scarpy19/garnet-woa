@@ -62,7 +62,7 @@ The result of a **Capture**, retained for a specific diagnostic question.
 Any evidence other than a **Dump**: LOGFS text, Windows events, UART output.
 
 **Per-boot log**:
-The append-only **Log** of image boots and changes, with concise outcomes and references to detailed evidence.
+The **Log** of image boots and changes, one short entry per image or driver change, with concise outcomes and references to detailed evidence.
 
 ### Documentation
 

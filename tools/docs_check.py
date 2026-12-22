@@ -2,7 +2,7 @@
 """Check live docs: links, cited repo paths, and image hashes in docs/STATUS.md.
 
 Usage: python3 -I tools/docs_check.py
-Prints one line per problem; exit 1 if any. Missing maintainer-only evidence
+Prints one line per problem; exit 1 if any. Docs over their size target only warn. Missing maintainer-only evidence
 (collect/, dumps/, ...) is a problem only when that directory exists here. It is
 counted as removed on purpose when docs/archive/REMOVED.md names it or the citation
 is followed by "(archived ..." or "(deleted ...".
@@ -14,6 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ("collect", "dumps", "sources", "patches", "downloads", "docs/archive")
+# Size targets in KiB, from docs/DOCS_PROCESS.md section 1.
+LIMITS = {"AGENTS.md": 8, "docs/INDEX.md": 8, "docs/STATUS.md": 5}
 LINK = re.compile(r"\]\(([^)#\s]+)")
 CITED = re.compile(r"`((?:docs|tools|uefi|drivers(?!/gpu/drm)|collect|dumps|sources|patches|downloads)/[\w./-]+)`(\s*\((?:archived|deleted))?")
 IMAGE = re.compile(r"^\| `(g\w+)` \| `([0-9a-f]{64})`", re.M)
@@ -28,6 +30,10 @@ def main():
     problems, known = [], 0
     for doc in filter(Path.exists, docs):
         name = doc.relative_to(ROOT)
+        limit = LIMITS.get(name.as_posix(), 8 if doc.parent.name == "informes" else None)
+        size = doc.stat().st_size / 1024
+        if limit and size > limit:
+            print(f"warning: {name} is {size:.1f} KiB, target {limit}", file=sys.stderr)
         for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
             for target in LINK.findall(line):
                 if "://" not in target and not target.startswith("mailto:") and not (doc.parent / target).exists():
