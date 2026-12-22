@@ -1,4 +1,4 @@
-# Docs index (2026-12-14)
+# Docs index (2026-12-22)
 
 Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (append-only; read the tail). Minimal recipe: `the minimal recipe history`.
 
@@ -29,6 +29,8 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | Doc | Owns |
 |---|---|
 | `WIFI_WCN399X_PLAN.md` | Wi-Fi works automatically on G82/G89 (recipe originally G80); startup gap fixed; recipe and remaining confirmations |
+| `WIN_DISK_STALLS.md` | Windows USB system-disk stalls behind SSH timeouts; evidence, mitigation and next test |
+| `WIN_VERSIONS.md` | Windows build support/status for the UEFI KEP boot patcher |
 | `WIFI_QCWLAN_GAP.md` | Historical startup-gap investigation and RE evidence |
 | `WIFI_BRINGUP_ORDER.md` | Historical static WLFW ordering and timing |
 | `WIN_CLEANUP.md` | Windows cleanup inventory + 2026-12-09 applied result (21 packages, rollback) |
@@ -43,6 +45,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `GPU.md` | GPU state, R4/R2/R1 routes, GPU-SMMU contract (§12 1a); full history private in `collect/` |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
 | `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); OTG-adapter regression open |
+| `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control route |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |

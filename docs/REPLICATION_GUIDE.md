@@ -38,7 +38,7 @@ Unpowered hub (G59/ADSP only): boot G59 with the PC cable, swap to the unpowered
 - Windows 11 23H2 ARM64, build 22631.2715, CLIENT ESD, English (UK, `en-gb`), Professional edition installed. ESD SHA-1 `ba1791a1d488b2b53e8d8c7737399f6b1f82da86` (verify before converting).
 - Source: official Microsoft ESD listed at [WoR Project ESD Image Downloader](https://worproject.com/esd). Converted to ISO with [abbodi1406's ESD>ISO converter](https://github.com/abbodi1406/BatUtil/tree/master/esd-decrypter-wimlib): place the ESD beside `decrypt.cmd` and run it.
 - We do not host or redistribute Windows ISO/ESD files; Microsoft licensing applies.
-- 24H2 was briefly tried but not fully tested. 23H2 was selected on community recommendation. **UNKNOWN:** whether 24H2 works.
+- 24H2 was briefly tried but not fully tested. 23H2 was selected on community recommendation. **UNKNOWN:** whether 24H2 works; version and KEP evidence: [`WIN_VERSIONS.md`](informes/WIN_VERSIONS.md).
 
 ### Rufus
 

@@ -50,9 +50,13 @@ G89 patch (`uefi/xhci-emul.json`): at `0x1720`, `orr w8,w26,#3` → `mov w8,#0xd
 
 ## Open
 
-- Low priority (user 2026-12-15). Regression (OBSERVED, user 2026-12-15): USB-C to USB OTG-style adapter worked on an earlier image, not detected on the current image. Last working image, exact failing image and screen lines UNKNOWN; candidate cause = Mu XhciDxe switch (G89) or PR #1/follow-up changes (INFERRED). Next: boot G82 (stock XhciDxe) / G89 / G98 with the adapter, transcribe `XhcPollPortStatusChange`/`XhcControlTransfer` lines.
+- Low priority (user 2026-12-15). Regression (OBSERVED, user 2026-12-15): USB-C to USB OTG-style adapter worked on an earlier image, not detected on the current image. Last working image, exact failing image and screen lines UNKNOWN; candidate cause = Mu XhciDxe switch (G89) or PR #1/follow-up changes (INFERRED). Static study 2026-12-22: `collect/2026-12-22-offline-research/otg/REPORT.md` (read its addendum first).
+  - Setup (user): passive single-port C-to-A adapter, only the Windows SanDisk `0781:5591`. So the phone must source VBUS and a SuperSpeed-capable stick sits on the root port.
+  - OBSERVED in code: `UsbEnumer.c` re-enumerates any SS-capable non-hub device running below SuperSpeed until retries run out (3 extra resets, here on the root port). The port is USB 2.0 only, so it can never gain speed. INFERRED suspect: a failed retry drops a working stick; not proven.
+  - Next: one G98 boot, swap to adapter + stick at the menu, wait 10 s, count `XhcSetRootHubPortFeature: reset port`. None = no connect (VBUS/role); 1–3 then error or nothing = lost in the SS retries; 4 and `USB: 0781:5591 … OK` = USB fine, check boot menu. `Device is gone. Don't reset the port` = connection lost before a retry. G82/G89 only if ambiguous.
+  - Candidate fix (not applied): skip the SS retry on garnet, gated by a FeaturePcd.
 - FVMAIN free: 576 B in live-tree G97 rebuild (1088 B in tested G97 from `sources/pr1-test`; same XhciDxe `.text`, path strings differ — INFERRED). A larger USB change needs space elsewhere.
-- Astra MINORs left: SET_ADDRESS(0) fallback not bound to current enumeration route (reachable only after interrupted enumeration); no aggregate retry deadline. (Sentinel + port 14/15 alias fixed in G98.)
+- Astra MINORs left: SET_ADDRESS(0) fallback not bound to current enumeration route (reachable only after interrupted enumeration); no aggregate retry deadline. (Pending-route sentinel + port 14/15 alias fixed in G98.) Static, no effect seen on garnet: `XhcGetRootHubPortStatus` does not reject a `MAX_UINT32` PORTSC read.
 
 ## PR #1 (external contributor, 2026-12-13)
 

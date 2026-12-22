@@ -18,7 +18,7 @@
 4. **DSDT QWLN `_CRS`** (garnet DT): CE membase `0x22800000/0x800000` first, filler `0x17210040/0x10`, MSA `0x82A00000/0x300000` third, 12 CE IRQs Level. Source: `.g77` = `.g73` + this only (images deleted 2026-12-08; DSDT sources kept).
 5. **UEFI SMMU map** for WLAN SIDs `0x4c0`, `0x4c1` (`mKepMapSids`; screen SMMU count 2→4). Without it the first CE DMA gets AXI_ERROR → WPSS assert → TZ watchdog (OBSERVED dump `dumps/ramdump_g77-qcwlan-attemptd_47e6da0a_20261208_172005/ANALYSIS.md` (removed 2026-12-10; private removal log); G78 no crash).
 6. **WPSS start**: UEFI FULL_WPSS PIL (`uefipil.g79.cfg` = the G73 UEFI configuration; `GarnetWpssDeferDxe` inert). Detail: `WIFI_BRINGUP_HISTORY.md`.
-7. **qcwlan registry** (adapter; rollback = delete value): `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Workarounds, not fixes; necessity UNTESTED (see open items).
+7. **qcwlan registry** (adapter; rollback = delete value): `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Workarounds, not fixes; keep all three (see open item 6).
 
 ## Dead ends (do not retry)
 - qcwlan7280 (package deleted 2026-12-08; QMI err 94); firmware-path leftovers in parent (Code 43); G77 without SIDs 0x4c0/0x4c1 (G77 image deleted 2026-12-08; AXI fault, first CE DMA).
@@ -34,10 +34,17 @@
 3. **BDF:** OBSERVED packaged garnet `bdwlan.bin` read from DriverStore on G79; no install or overwrite needed. At next independently needed boot confirm board/path, scan and available regulatory evidence; RF calibration remains UNKNOWN; long-run stability confirmed OK (user 2026-12-10). Evidence and hashes: `WIFI_BRINGUP_HISTORY.md`.
 4. **Sleep/restart stability:** auto-reconnect after restart observed; prior shutdown 6006→13 17 s (1074→6006 21 s; Diag-Perf 200 = 81 s) contaminated (clock +37 s at boot + background rd of SoftwareDistribution\Download) ⇒ INFERRED, not clean. Long-run stability confirmed OK (user 2026-12-10). Shutdown and sleep evidence: `WIFI_BRINGUP_HISTORY.md`; UI lag: `collect/offtopic/UI_LAG.md` (off-topic).
 5. **Connect test: DONE 2026-12-08** (G79 .4406): association, DHCP, DNS, ping, 124 Mbps verified; no WLAN-AutoConfig/qcwlan errors since boot. Still open: sleep/restart. Long-run stability confirmed OK (user 2026-12-10). Gotcha: PowerShell `Invoke-WebRequest`/`WebClient` silently kill the remote session (HTTPS via `curl.exe` OK; cause UNKNOWN).
-6. **Registry test values**: `enableFwVerValidation=0` bypasses the fatal gate only. Event 5006 "version incorrect" (FW BuildNum 32767 vs driver 775); not attributed. Re-check each value's necessity.
+6. **Registry test values**: `enableFwVerValidation=0` bypasses the fatal gate only. Event 5006 "version incorrect" (FW BuildNum 32767 vs driver 775); not attributed. **Keep all three zeros** (static RE 2026-12-22, `.4406`/`.4407` SYS `b140d138…`; driver default is 1 for each; `collect/2026-12-22-offline-research/wifi-flags/REPORT.md`). INFERRED: removing any one stops Wi-Fi; not tested one by one on the phone.
+   - `enableSMMU`: nonzero registers an SMMU interface Windows does not provide (OBSERVED G77 `0xc0000001`). Zero does not disable the physical SMMU; the UEFI SID map is still required.
+   - `ClaimACForMSA0`: nonzero claims MSA memory through the absent Tree driver (OBSERVED G77 `Failed to claim msa mm`).
+   - `enableFwVerValidation`: nonzero needs exact BuildNum equality; no exception for 32767 in the compare. Least invasive if ever retested (one value per boot).
 7. **WPSS node 13 after scan**: present at G79 boot; state after scan UNKNOWN. (G78: node 13 absent after qcwlan init, log 130; UNKNOWN why.)
 8. **Cleanup: DONE 2026-12-09** (owner `WIN_CLEANUP.md`): 21 packages remain; 184 phantoms removed; ETL/CSV/XML and obsolete C:\drivers items deleted (evidence copies in `collect/`); autologgers gone. `System32\drivers\macaddress.txt` deleted → MAC source CONFIRMED sole at boot 00:49:51 (owner `MAC_AUTOSOURCE.md`). Earlier plan (oem35/36/38/39, qcsubsys leftovers, `start_wpss_deferred_g73.ps1`, obsolete driver dirs) superseded.
 9. **Pre-publish**: scrub BDADDR `<GARNET_BT_MAC>` and all MAC values from public files (`PUBLISH_PLAN.md`); see STATUS pre-publish checklist.
+
+SSH stalls were traced to the Windows USB system disk, not Wi-Fi; details and next test: [`WIN_DISK_STALLS.md`](WIN_DISK_STALLS.md).
+- Separate: on battery Wi-Fi Power Saving Mode = 2 (AC 0); idle PC-to-phone ping avg 67 ms. Candidate: DC 0, rollback DC 2.
+- Separate: standby and display timeout 20 min; Modern Standby 15:01:36-15:03:34 disconnected Wi-Fi.
 
 ## Map
 Topic docs: `WIFI_SMP2P_PROBE.md`, `WIFI_BRINGUP_HISTORY.md`, `WIFI_ANDROID_SEQUENCE.md`. Images: `STATUS.md`.
