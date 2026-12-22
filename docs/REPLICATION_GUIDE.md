@@ -1,6 +1,6 @@
 # Replication guide — Windows 11 23H2 ARM64 on `garnet` from USB
 
-Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated).
+Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated). 25H2 Pro on a USB SSD also reached the desktop on G107 (2026-12-22; no project driver installed yet; [first boot](#first-boot-of-the-ssd)).
 
 ## 0. Prerequisites and safety
 
@@ -93,13 +93,15 @@ If you do it by hand:
 - BCD-SYS names the fallback loader `BOOTX64.efi`; copy `bootmgfw.efi` to `EFI/BOOT/bootaa64.efi` yourself. It does not turn `testsigning` on.
 - Its AppImage bundles its own tools: `attr`, `fatattr`, `pev` and `libhivex-bin` are not needed.
 
-**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). **UNKNOWN:** booting the result on garnet, and the local account at first start (OBSERVED: this build's setup files contain both setting names). Method suggested by a contributor.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). **UNKNOWN:** which of `BypassNRO`/`HideOnlineAccountScreens` applied (both setting names are in this build's setup files), network state, restart count, keyboard/mouse connection, and the step-4 desktop checks. Method suggested by a contributor.
 
 - Not chosen: hand-made BCD — BCD-SYS already does it.
 
 ### First boot of the SSD
 
-**UNTESTED on garnet** (procedure prepared 2026-12-22; replace this line with the result).
+**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, local account created, desktop reached; no errors reported, no project driver installed yet. **UNKNOWN:** which local-account setting applied, whether the network was connected, number of restarts, how keyboard/mouse were connected, and all step-4 checks (disks, cores, BCD, problem devices).
+
+The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub is needed by then. Swap only while Windows is off.
 
 Before: the script must have ended with `OK: Windows is on ...`. Connect only the SSD, a USB keyboard and a USB mouse to the powered hub. Disconnect every other Windows disk (the 23H2 stick, the installer stick), so there is one boot candidate, and leave the hub's network cable out.
 

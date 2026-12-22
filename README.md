@@ -42,6 +42,9 @@ components, evidence and limitations.
 - A separate Windows PC and Rufus were used to prepare the Windows To Go drive.
   Rufus settings are recorded in the [replication guide](docs/REPLICATION_GUIDE.md#windows-usb).
   BCD settings (read back 2026-12-10) are in the same section.
+- 25H2 Pro written to a USB SSD from Linux also reached the desktop on G107
+  (2026-12-22; no project drivers installed yet):
+  [first boot](docs/REPLICATION_GUIDE.md#first-boot-of-the-ssd).
 
 ## Quick start
 
