@@ -15,7 +15,7 @@
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-15 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -31,30 +31,31 @@ Actualizado: 2026-12-15 · Detalle técnico: `docs/STATUS.md`
 | Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
 | Wi-Fi nativo | 7 | G66–G82 | — | ✅ Hecho en G80, verificado en G82 (`qcwlan` .4407): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
-| Host USB en UEFI y hubs externos | — | G83–G98 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97) | Adaptador USB-C a USB tipo OTG ya no se detecta (regresión); G98 sin probar en el hub Sitecom | Medio / alta |
-| GPU acelerada | 7 | G85–G99 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | Muchos envíos seguidos, driver KMDF limpio, Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
+| Host USB en UEFI y hubs externos | — | G83–G98 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97) | Adaptador USB-C a USB simple con el pendrive de Windows ya no se detecta (regresión): hay un sospechoso en el código, falta un arranque con G98; G98 sin probar en el hub Sitecom | Medio / alta |
+| GPU acelerada | 7 | G85–G99 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | 20 envíos seguidos OK (2026-12-22); faltan driver KMDF limpio y Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G98; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
-| Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | — | Bajo / alta |
+| Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El pendrive de Windows aún se bloquea a veces hasta 3 min y corta SSH (no es el Wi-Fi); actualización de Edge desactivada; falta probar un SSD USB como segundo disco | Bajo / alta |
 | Simplificar drivers | — | G82 | — | ⏳ Hecho: GLINK como paquete normal sin tareas, 3 valores Wi-Fi en el INF (.4407), MAC desde el instalador, AMSSStats propio mínimo | qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 
 ## Aparcado: ya hay algo que funciona
 
 | Mejora | Hoy | Objetivo | Esfuerzo | Notas |
 |---|---|---|---|---|
-| Brillo ajustable | Fijo, heredado del arranque | Control desde Windows | Medio | Exige otro driver de pantalla en UEFI; riesgo de arranque |
+| Brillo ajustable | Fijo, heredado del arranque | Control desde Windows con una herramienta propia (sin el deslizador de Windows) | Medio-alto | Viable sobre el papel, sin cambiar la UEFI; falta comprobar desde Windows que la pantalla se puede leer (riesgo de cuelgue) |
 | 120 Hz | 60 Hz | 120 Hz | Medio | Sin probar |
-| Frecuencia de CPU | Fija (grandes a 1 901 MHz) | Escalado por Windows (CPPC) | Alto | Borrador nunca arrancado |
-| Más RAM | 1,5 GB reservados | Recuperar parte (~220 MB) | Medio-alto | No se sabe quién usa esas zonas |
-| Altavoces internos | Audio por BT | Ruta B: Windows maneja LPASS directo | Alto | Sin probar |
+| Frecuencia de CPU | Fija (grandes a 1 901 MHz) | Escalado por Windows (CPPC) | Alto | Se queda igual. Los pequeños admiten como máximo un 8,5 % más; los grandes ignoraron el cambio, no se sabe por qué |
+| Más RAM | ~1,24 GB ocultos a Windows | Recuperar hasta ~741 MB (485 si se conserva el bloque Kernel) | Medio | Android usa esas zonas como RAM normal; sin probar. Primera prueba, 252 MB: imagen G100 construida, sin arrancar |
+| Altavoces internos | Audio por BT | Ruta B: Windows maneja LPASS directo | Alto | No viable con lo que se sabe hoy; retomar solo si aparece documentación del chip |
 | Velocidad BT | 3 Mbaud | 3,2 Mbaud y probar DMA | Medio | Falta reloj de 51,2 MHz; ganancia pequeña |
 | BT con pantalla apagada | Latencia y algún timeout | Ajustar reposo IBS | Medio | Aceptado por ahora |
 | Límite de carga | El ADSP carga al máximo | Límite configurable | Medio-alto | Alarga vida de la batería |
 | Táctil más rápido | Bus a 1 MHz | 12 MHz | Bajo-medio | Ganancia sin demostrar |
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
+| Windows nuevo en SSD USB | 23H2 en pendrive | 26H2 en SSD, y después tiny11 | Medio-alto | Aplazado por el usuario. La UEFI reconoce 26H2 (análisis, sin arrancar); usar una imagen con la corrección de G101 |
 | Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
 | Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
-| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Quitar los que sobren; SMMU activo | Medio | No se sabe cuáles hacen falta; un arranque por valor. Ya van en el INF (`qcwlan` .4407) |
+| Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Mantenerlos | — | Quitar cualquiera dejaría probablemente sin Wi-Fi (análisis del driver, sin probar uno a uno). Ya van en el INF (`qcwlan` .4407) |
 | Recuperación del firmware Wi-Fi | Si el WPSS se cae, sin Wi-Fi hasta reiniciar | Reinicio automático del subsistema (SSR) | Alto | Prioridad baja; sin fallos vistos; riesgo de watchdog al probar |
 | Dominio regulatorio Wi-Fi | Canales y potencia por defecto del firmware | Datos regulatorios de Xiaomi (`regdb_xiaomi.bin`, país ES) | Medio | Sin comprobar qué aplica hoy |
 | Calibración del cristal Wi-Fi (DPP) | Calibración por defecto del firmware | Calibración de fábrica como en Android | Medio-alto | Prioridad baja; ganancia sin demostrar |
