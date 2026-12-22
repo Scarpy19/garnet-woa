@@ -31,6 +31,11 @@ The kit downloads pinned Qualcomm packages, applies declarative edits and builds
 | `wifi_mac.txt` | `dumpsys wifi`, factory address | Wi-Fi address |
 | `bt_mac.txt` | `settings get secure bluetooth_address` | Bluetooth address |
 
+**ROM dependent.** OBSERVED only on one phone with a custom ROM based on global HyperOS `OS3.0.304.0`, where root was available but not used. Another ROM, stock included, may hide the log or the addresses, or report another device name. Then create the files yourself in `~/garnet-phone-data` and run the script again; with all three present it does not touch the phone:
+
+- `wifi_mac.txt`, `bt_mac.txt`: one line, `XX:XX:XX:XX:XX:XX`, from **Settings → About phone → Status**. Use the device's address, not the random one shown for a Wi-Fi network.
+- `bd_n16g.bin`: the `image/adrastea/bd_*.bin` for your model, from `NON-HLOS.bin` in the official ROM (7-Zip opens it). Which letter belongs to which region is UNKNOWN beyond `g` = global.
+
 On the phone the board file is `/vendor/firmware_mnt/image/adrastea/`, readable only with root. [`provision_macs.py`](informes/MAC_AUTOSOURCE.md) reads the addresses with root.
 
 Bluetooth firmware and NVM come from the pinned CAB. Do not replace them with Android's `crnv32*.bin`: the radio goes to [Error](informes/BT_HW_FACTS.md#known-failure-modes).
@@ -114,4 +119,5 @@ The required WLAN extension/BDF and subsystem WPSS resource CABs are also listed
 - OBSERVED: kit outputs match the maintainer's reference files (GLINK: signed active SYS equals the generated one excluding signature/checksum; registry DWORDs match). The optional WLAN MAC file is not covered.
 - OBSERVED (2026-12-10): the GLINK package works on-device over two boots (battery, Wi-Fi, Bluetooth, `qcipcc`; no bugchecks). It was installed with the same force-bind method, not through `install-drivers.ps1`.
 - OBSERVED (2026-12-22, fresh 25H2 `26200.6584`, G107): all 21 packages installed with `DRIVERS.cmd`, one group per boot; every device Code 0, no crash; the user confirmed touch, buttons, battery, Bluetooth and Wi-Fi.
-- UNKNOWN: all groups in one run (the default) on a phone; any removal or rollback.
+- OBSERVED (2026-12-22, same install): `REMOVE_DRIVERS.cmd` removed all of it in two runs, then `DRIVERS.cmd` installed all 21 packages in one run (62 s, one restart): no problem devices, no crash, user confirmed everything works.
+- UNKNOWN: one run on a freshly written SSD, 23H2 with this installer, `install-drivers.ps1 -Rollback`.

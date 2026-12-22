@@ -1,6 +1,6 @@
 # Garnet Windows on ARM
 
-Experimental Windows 11 23H2 ARM64 port for the Xiaomi Redmi Note 13 Pro 5G
+Experimental Windows 11 ARM64 (25H2) port for the Xiaomi Redmi Note 13 Pro 5G
 (`garnet`, SM7435). Windows runs from an external USB drive. Mu-Silicium UEFI is
 loaded into RAM with `fastboot boot` and is never flashed.
 
@@ -9,8 +9,8 @@ loaded into RAM with `fastboot boot` and is never flashed.
 **[Start here: run Windows from a USB SSD](docs/INSTALL.md)**
 
 Follow one page from Linux setup to the Windows desktop. Read the driver
-limits before erasing a disk. All drivers also work on a fresh 25H2 install;
-installing them in a single run is still being tested.
+limits before erasing a disk. One command builds the drivers and a double click
+installs them.
 
 ## Risk and disclaimer
 

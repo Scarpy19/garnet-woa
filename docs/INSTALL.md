@@ -3,25 +3,25 @@
 Windows lives on the external drive. Each time you want Windows, a Linux PC
 sends a small boot image to the phone's memory. Android stays on the phone.
 
-**Which version?** Use Windows 11 **23H2 ARM64 Pro** for driver work.
-On a fresh **25H2 Pro** SSD made with the steps below, every driver in this
-guide works too: touch, buttons, battery, Bluetooth and Wi-Fi. They were
-installed there one group at a time. **Installing all of them in one run, as
-section 6 does, is not tested on a phone yet.**
+**Which version?** Use Windows 11 **25H2 ARM64 Pro**. Touch, buttons, battery,
+Bluetooth and Wi-Fi work on it with the steps below, tested on one phone.
+23H2 works too, but this driver installer was not tested on it.
 
 ## What you need
 
 - Xiaomi Redmi Note 13 Pro 5G (`garnet`) with an **already unlocked bootloader**.
   Stop if it is locked. Unlocking can erase the phone.
   Root is not needed.
+- Android as it came from Xiaomi, or a custom ROM. The test phone runs a
+  **custom ROM**, so the step that reads the phone (section 1, step 4) may
+  behave differently on yours. If it fails, see [Common problems](#common-problems).
 - A 64-bit Intel or AMD Linux PC with internet, administrator access and a
   USB data cable. Commands below use Debian or Ubuntu and Bash.
 - A spare USB SSD (at least 60 GB), powered USB-C hub, USB keyboard and mouse.
   Touch won't work during setup. Use a separate FAT32 or exFAT USB stick for files.
 - A licensed Windows 11 **ARM64** image containing **Windows 11 Pro**.
-  For 23H2, look for the English (UK) **Client ESD** on the
-  [WoR download list](https://worproject.com/esd). An ESD is a Windows
-  image file. The script reads it directly. [Exact images and sources](REPLICATION_GUIDE.md#image-source).
+  Microsoft offers the ISO on its [Windows 11 Arm64 page](https://www.microsoft.com/software-download/windows11arm64);
+  it may be newer than the tested build. [Exact images and sources](REPLICATION_GUIDE.md#image-source).
 
 **Back up the phone and SSD first.** This is experimental. The SSD will be
 erased. Use `fastboot boot` only. **Never flash the phone.** Windows test
@@ -85,7 +85,7 @@ Run each block in order. Stop if a command fails.
 
 Linux puts Windows directly on the drive. The normal Windows installer refuses USB targets.
 
-1. Save your 23H2 file as `Win11.esd` in your Linux home folder.
+1. Save the Windows ISO as `Win11.iso` in your Linux home folder.
 2. Disconnect other USB drives from the PC.
 3. Plug in the SSD. If Linux opens it, **unmount** its volumes in the Disks app. Leave it plugged in.
 4. List the available drives:
@@ -97,11 +97,10 @@ Linux puts Windows directly on the drive. The normal Windows installer refuses U
    A `Usage:` line is normal. Find the SSD by size and label.
 
 5. Paste the following block. At the prompt paste **only** the SSD path
-   starting with `/dev/disk/by-id/usb-`. For an ISO, change `Win11.esd`
-   to the actual ISO filename in your home folder first.
+   starting with `/dev/disk/by-id/usb-`.
 
    ```bash
-   read -r -p "SSD path: " ssd && sudo tools/pc/make_wintogo_ssd.sh "$HOME/Win11.esd" "$ssd"
+   read -r -p "SSD path: " ssd && sudo tools/pc/make_wintogo_ssd.sh "$HOME/Win11.iso" "$ssd"
    ```
 
 6. Check the displayed model, size and Windows edition. **This erases the entire selected disk.**
@@ -155,7 +154,7 @@ Before going online or adding drivers, check what Windows can see.
    Get-CimInstance Win32_PnPEntity | Where-Object ConfigManagerErrorCode -ne 0 | Format-Table Name,PNPDeviceID,ConfigManagerErrorCode
    ```
 
-3. Check for build `22631` (23H2) or `26200` (25H2), **8** processors and
+3. Check for build `26200` (25H2) or `22631` (23H2), **8** processors and
    **only the USB SSD**. If internal storage appears, cancel any prompts and
    stop. Never initialise or format it.
 4. Look for `testsigning Yes`, `recoveryenabled No` and `hypervisorlaunchtype Off`
@@ -209,7 +208,7 @@ If Windows crashes or a driver fails, [install one group at a time](DRIVER_KIT.m
 - **Previous Windows drive:** with Windows off, swap drives and [boot again](#3-start-windows).
 - **Remove the drivers:** open `REMOVE_DRIVERS.cmd` on the stick and type `y`. Restart,
   [boot again](#3-start-windows) and open it once more. Look for `ALL DRIVERS REMOVED`.
-  Use a USB mouse and keyboard. Not tested on the phone yet.
+  Use a USB mouse and keyboard.
 - **Undo optional settings:** in an administrator PowerShell window, change
   to the stick's folder and run the command below, then restart.
   This restores the saved settings only. Rollback is untested on the phone.
@@ -225,6 +224,8 @@ If Windows crashes or a driver fails, [install one group at a time](DRIVER_KIT.m
 - **`destination exists`:** setup needs a new `garnet-boot` folder.
   Rename the previous folder before retrying.
 - **`cannot read the Wi-Fi address`:** turn Wi-Fi and Bluetooth on in Android, then run the script again.
+- **`this phone is '...', not garnet`, or the phone's data still can't be read:** your ROM
+  hides it or names it differently. [Write the three files by hand](DRIVER_KIT.md#phone-data).
 - **`Android's log no longer shows the Wi-Fi file`:** restart the phone, unlock it, wait a minute and try again.
 - **`driver build failed`:** the script shows the last lines and the path of the full log.
 - **No fastboot device:** check the FASTBOOT screen and use a data cable directly to the PC.
