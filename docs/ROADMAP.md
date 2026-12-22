@@ -21,9 +21,9 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 
 | Bloque | Pasos | Arranques | Tiempo | Estado | Pendiente | Esfuerzo / probabilidad |
 |---|---|---|---|---|---|---|
-| Imagen limpia y receta mínima | 1–2 | G1–G5, G80 | ~4 h | ✅ Hecho; imagen limpia con BT y Wi-Fi: G80; imagen verificada actual: G82 (misma receta desde la serie publicada) | — | Bajo / alta |
+| Imagen limpia y receta mínima | 1–2 | G1–G5, G80 | ~4 h | ✅ Hecho; imagen limpia con BT y Wi-Fi: G80; imagen verificada actual: G107 (receta pública) | — | Bajo / alta |
 | Núcleos (4+4, PPTT) | 3 | G7 | ~1 h | ✅ Hecho | — | — |
-| RAM reservada | 4 | G8, G8b | ~2 h | ✅ 512 MB de MTE recuperados | Ver aparcados | — |
+| RAM reservada | 4 | G8, G8b, G100 | ~2 h | ✅ 512 MB de MTE y 252 MB más recuperados; Windows ve 6 953 MB (G107) | El resto, aparcado | — |
 | Apagado, reinicio, suspensión | 5 | — | ~1 h | ✅ Hecho | — | — |
 | Pantalla y rotación | 6 | — | ~1 h | ✅ Hecho | Ver aparcados | — |
 | Táctil (Ft3683Touch 1.0.16.2) | 7 | G28–G48 | días | ✅ Pruebas P1–P7 e inactividad OK | — | Bajo / alta |
@@ -31,10 +31,10 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | Batería, carga y VBUS | 7 | G57–G59 | días | ✅ ADSP cargado por UEFI; hub sin alimentación OK | — | — |
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
 | Wi-Fi nativo | 7 | G66–G82 | — | ✅ Hecho en G80, verificado en G82 (`qcwlan` .4407): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
-| Host USB en UEFI y hubs externos | — | G83–G98 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97) | Adaptador USB-C a USB simple con el pendrive de Windows ya no se detecta (regresión): hay un sospechoso en el código, falta un arranque con G98; G98 sin probar en el hub Sitecom | Medio / alta |
-| GPU acelerada | 7 | G85–G99 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | 20 envíos seguidos OK (2026-12-22); faltan driver KMDF limpio y Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
+| Host USB en UEFI y hubs externos | — | G83–G108 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97); hub o adaptador conectado con el menú ya abierto: fallo intermitente resuelto (G106/G107); Windows arranca solo con el adaptador USB-C a USB (G108) | Sin probar en el hub Sitecom desde G98 | Medio / alta |
+| GPU acelerada | 7 | G85–G108 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | 20 envíos seguidos OK (2026-12-22); faltan driver KMDF limpio y Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
-| Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G98; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
+| Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El pendrive de Windows aún se bloquea a veces hasta 3 min y corta SSH (no es el Wi-Fi); actualización de Edge desactivada; probado un SSD USB en el mismo hub (2026-12-22): sin bloqueos, así que el culpable es el pendrive; falta migrar Windows al SSD | Bajo / alta |
 | Simplificar drivers | — | G82 | — | ⏳ Hecho: GLINK como paquete normal sin tareas, 3 valores Wi-Fi en el INF (.4407), MAC desde el instalador, AMSSStats propio mínimo | qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 
@@ -45,7 +45,7 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | Brillo ajustable | Fijo, heredado del arranque | Control desde Windows con una herramienta propia (sin el deslizador de Windows) | Medio-alto | Viable sobre el papel, sin cambiar la UEFI; falta comprobar desde Windows que la pantalla se puede leer (riesgo de cuelgue) |
 | 120 Hz | 60 Hz | 120 Hz | Medio | Sin probar |
 | Frecuencia de CPU | Fija (grandes a 1 901 MHz) | Escalado por Windows (CPPC) | Alto | Se queda igual. Los pequeños admiten como máximo un 8,5 % más; los grandes ignoraron el cambio, no se sabe por qué |
-| Más RAM | ~1,24 GB ocultos a Windows | Recuperar hasta ~741 MB (485 si se conserva el bloque Kernel) | Medio | Android usa esas zonas como RAM normal; sin probar. Primera prueba, 252 MB: imagen G100 construida, sin arrancar |
+| Más RAM | ~986 MB aún ocultos a Windows (252 MB ya recuperados en G107) | Recuperar ~233 MB más (489 con el bloque Kernel) | Medio | Aparcado por el usuario (2026-12-22). Android usa esas zonas como RAM normal; sin probar en Windows; un bloque por imagen |
 | Altavoces internos | Audio por BT | Ruta B: Windows maneja LPASS directo | Alto | No viable con lo que se sabe hoy; retomar solo si aparece documentación del chip |
 | Velocidad BT | 3 Mbaud | 3,2 Mbaud y probar DMA | Medio | Falta reloj de 51,2 MHz; ganancia pequeña |
 | BT con pantalla apagada | Latencia y algún timeout | Ajustar reposo IBS | Medio | Aceptado por ahora |
@@ -53,7 +53,7 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | Límite de carga | El ADSP carga al máximo | Límite configurable | Medio-alto | Alarga vida de la batería |
 | Táctil más rápido | Bus a 1 MHz | 12 MHz | Bajo-medio | Ganancia sin demostrar |
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
-| Windows nuevo en SSD USB | 23H2 en pendrive | 26H2 en SSD, y después tiny11 | Medio-alto | Siguiente tras la G102 (usuario, 2026-12-22). La UEFI reconoce 26H2 (análisis, sin arrancar); usar una imagen con la corrección de G101 |
+| Windows nuevo en SSD USB | 23H2 en pendrive | 26H2 en SSD, y después tiny11 | Medio-alto | Es lo siguiente (usuario, 2026-12-22), con la imagen G107. La UEFI reconoce 26H2 (análisis, sin arrancar) |
 | Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
 | Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
 | Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Mantenerlos | — | Quitar cualquiera dejaría probablemente sin Wi-Fi (análisis del driver, sin probar uno a uno). Ya van en el INF (`qcwlan` .4407) |

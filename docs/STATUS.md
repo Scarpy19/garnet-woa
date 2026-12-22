@@ -24,9 +24,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g95` | `cdfa6b9fdb952803b54f1d3dd298f60604a5ff72d402d1969ea72b31688a2351` | GPU line (DIAG, from `sources/g85-clean`): CX GDSC kept on into Windows; booted 2026-12-11 (owner `GPU.md` §10/§12) |
 | `g91` | `813f6a51a594cfe5e2b6a3ceef69481b08b9f1f1356ca4e61687c6f3c891843f` | GPU line read-only baseline (DIAG; owner `GPU.md` §12) |
 
-Also on disk, intermediates of the late-plug fix, not for use: `g103` and `g105` (DIAG trace), `g104` (never booted), `g106` (PASS, superseded by G107); hashes in the per-boot log.
-
-Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
+Deleted 2026-12-22: `g103`–`g106` (late-plug intermediates, superseded by G107; hashes and results: per-boot log). Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
 Live tree `sources/Mu-Silicium-v4.1` = G107 since 2026-12-22 (G98 recipe + memory-map entry removed, GIC registers, HS PHY release, no SuperSpeed retries); do not run `uefi/export.sh` for publishing without user approval. `sources/g85-clean` = G108. G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 

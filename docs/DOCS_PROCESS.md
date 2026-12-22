@@ -33,7 +33,7 @@ A fact lives in exactly one place (its owner); others link to it. State changes 
 4. **Rewrite/merge** from the verified list: fix WRONG/STALE, resolve CONTRADICTS to the evidenced value, merge DUPs into the owner doc.
 5. **Diff check.** For every rewritten/merged doc, extract identifiers (hex `0x…`, hashes, GUIDs, `path:`/file names, boot tags) from snapshot vs new; every identifier dropped must be either intentionally dropped (wrong/superseded) or present in another live doc. Script: `tools/docs_ident_diff.py <old_dir> <new_dir>`.
 6. **Archive** originals of ARCHIVE/MERGE items into a private dated tarball (`xz -t`, list count) → only then delete them. Add ≤2-line summaries to the private archive index.
-7. **References.** Grep live docs for every removed name; repoint to the owner doc. Historical log may keep old names (the archive rule in `AGENTS.md` resolves them).
+7. **References.** Run `tools/docs_check.py` (links, cited paths, image hashes). Grep live docs for every removed name; repoint to the owner doc. Historical log may keep old names (the archive rule in `AGENTS.md` resolves them).
 8. **Indexes + Knowledge.** Regenerate `docs/INDEX.md`; update Knowledge notes that cite moved docs; check for duplicated/conflicting rules (model policy, writes, pauses, capture type) across `AGENTS.md`, Knowledge, plan, guides.
 9. **Workspace.** Scratch/draft dirs of finished analyses → `collect/<date>-workdirs.tar.xz` (0600, private) then delete; user-provided PDFs → `docs/refs/`; build logs kept only for images still on disk.
 
