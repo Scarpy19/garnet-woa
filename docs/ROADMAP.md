@@ -15,7 +15,7 @@
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-23 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -35,7 +35,7 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | GPU acelerada | 7 | G85–G108 | semanas–meses | ⏳ En curso: GMU arrancada desde Windows, primeros comandos y primer cálculo de la GPU escribiendo en memoria (repetible en 5 arranques) | 20 envíos seguidos OK (2026-12-22); faltan driver KMDF limpio y Turnip; sin aceleración de pantalla ni 3D | Muy alto / baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
-| Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El pendrive de Windows aún se bloquea a veces hasta 3 min y corta SSH (no es el Wi-Fi); actualización de Edge desactivada; probado un SSD USB en el mismo hub (2026-12-22): sin bloqueos, así que el culpable es el pendrive; falta migrar Windows al SSD | Bajo / alta |
+| Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El culpable de los bloqueos de hasta 3 min era el pendrive; Windows ya funciona desde el SSD USB (25H2, 2026-12-22) | Bajo / alta |
 | Simplificar drivers | — | G82 | — | ⏳ Hecho: GLINK como paquete normal sin tareas, 3 valores Wi-Fi en el INF (.4407), MAC desde el instalador, AMSSStats propio mínimo | qcipcc y qcpmic como paquete normal (como GLINK) | Medio / media |
 
 ## Aparcado: ya hay algo que funciona
@@ -53,7 +53,7 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | Límite de carga | El ADSP carga al máximo | Límite configurable | Medio-alto | Alarga vida de la batería |
 | Táctil más rápido | Bus a 1 MHz | 12 MHz | Bajo-medio | Ganancia sin demostrar |
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
-| Windows nuevo en SSD USB | 23H2 en pendrive | 26H2 en SSD, y después tiny11 | Medio-alto | Es lo siguiente (usuario, 2026-12-22), con la imagen G107. La UEFI reconoce 26H2 (análisis, sin arrancar) |
+| Windows nuevo en SSD USB | 25H2 en SSD USB, con todos los drivers (2026-12-22); el pendrive 23H2 queda de reserva | tiny11 (basado en 25H2) o 26H2 | Medio | No se prueba por ahora (usuario, 2026-12-23). tiny11 debería funcionar y la UEFI reconoce 26H2 (ambos por análisis, sin arrancar) |
 | Firma de drivers | Modo test, sin Secure Boot | Firma de producción | Alto | Tiene coste |
 | Arranque sin PC | `fastboot boot` desde el PC | Desde Android o recovery | Alto | Exige cambiar reglas (flashear o kexec) |
 | Ajustes de prueba del Wi-Fi | 3 valores de registro de prueba (`enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`) | Mantenerlos | — | Quitar cualquiera dejaría probablemente sin Wi-Fi (análisis del driver, sin probar uno a uno). Ya van en el INF (`qcwlan` .4407) |

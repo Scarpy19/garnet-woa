@@ -86,7 +86,7 @@ No global safety guarantee or runtime timeout guarantee follows from per-edge fa
 
 ## Installation / rollback notes — staged only
 
-Preferred first test: **ImagePath-resolved file replacement**, like tools/win/install_qcipcc_c24.ps1, not INF rebinding.
+Preferred first test: **ImagePath-resolved file replacement**, like the archived `install_qcipcc_c24.ps1`, not INF rebinding.
 Before mutation, export Services\qcGLINK, record ImagePath, resolved filename/hash, Parameters and existing OEM INF.
 Back up exact resolved G8 file once to a unique protected directory; never overwrite that backup.
 Copy staged G7 to a separate C:\drivers staging directory; sign with existing GARNET TEST SIGNING 2020 certificate;

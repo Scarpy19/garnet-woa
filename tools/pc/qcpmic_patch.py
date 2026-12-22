@@ -4,7 +4,7 @@
 Maps PMIC REVID subtype 0x4D (PM6450, SID1) to model 0x30 (PM7325) in the
 subtype gate of qcpmic7280.sys 1.0.4056.4400, strips the old Authenticode
 signature and recomputes the PE checksum. Output is UNSIGNED; sign on device
-(tools/win/qcpmic_swap.ps1).
+(qcpmic_swap.ps1, archived; new installs use the driver kit).
 
 usage: qcpmic_patch.py <original qcpmic7280.sys> <output.sys>
 Design/review: drivers/qcpmic-patch/README.md

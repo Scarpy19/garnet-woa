@@ -47,6 +47,7 @@ remap to 0x30 (PM7325) and fall through to the accept block. Original Authentico
 stripped (SecurityDir zeroed, file truncated to `0x51A00`), PE checksum recomputed.
 
 ## Install on device (Windows, elevated PowerShell)
+**Archived 2026-12-23 (user):** `qcpmic_swap.ps1` is no longer in the tree; get it with `git show 26d3fa0:tools/win/qcpmic_swap.ps1`. Only the 23H2 stick uses its result.
 Prerequisites: test-signing ON (`bcdedit /set testsigning on`, then reboot).
 Cert: your own test code-signing certificate imported to `LocalMachine\My`, `Root`, and
 `TrustedPublisher` — see `drivers/minipep/INSTALL.md`.
