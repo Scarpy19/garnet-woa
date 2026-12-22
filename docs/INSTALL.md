@@ -13,7 +13,7 @@ section 6 does, is not tested on a phone yet.**
 
 - Xiaomi Redmi Note 13 Pro 5G (`garnet`) with an **already unlocked bootloader**.
   Stop if it is locked. Unlocking can erase the phone.
-  Android must be **rooted** to read the phone's own Wi-Fi and Bluetooth data.
+  Root is not needed.
 - A 64-bit Intel or AMD Linux PC with internet, administrator access and a
   USB data cable. Commands below use Debian or Ubuntu and Bash.
 - A spare USB SSD (at least 60 GB), powered USB-C hub, USB keyboard and mouse.
@@ -40,7 +40,7 @@ Run each block in order. Stop if a command fails.
    sudo apt install git fastboot python3 python3-venv python3-pip python3-git \
      build-essential mono-devel uuid-dev nasm gcc-aarch64-linux-gnu \
      binutils-aarch64-linux-gnu clang llvm lld gettext locales gnupg \
-     ca-certificates acpica-tools adb cabextract unzip curl wimtools ntfs-3g gdisk dosfstools libwin-hivex-perl
+     ca-certificates acpica-tools adb cabextract p7zip-full unzip curl wimtools ntfs-3g gdisk dosfstools libwin-hivex-perl
    iasl -v
    ```
 
@@ -74,8 +74,9 @@ Run each block in order. Stop if a command fails.
    tools/pc/make_driver_folder.sh "$HOME/garnet-usb"
    ```
 
-   Accept the USB debugging and root prompts on the phone. The script only
-   reads from it: the Wi-Fi board file and the two network addresses.
+   Accept the USB debugging prompt on the phone. The script only reads its
+   Wi-Fi and Bluetooth addresses and model, and downloads the matching
+   Wi-Fi file from Xiaomi's official ROM.
    Look for `OK: 21 driver packages`.
 5. Copy the `garnet-usb` folder to the separate USB stick and eject it.
    **Don't share this folder.** It holds your phone's addresses.
@@ -223,7 +224,8 @@ If Windows crashes or a driver fails, [install one group at a time](DRIVER_KIT.m
   Use `acpica-tools` with `iasl` version `20251212`. Never bypass a failed file check.
 - **`destination exists`:** setup needs a new `garnet-boot` folder.
   Rename the previous folder before retrying.
-- **`no root access`:** allow the shell in your root app on the phone, then run the script again.
+- **`cannot read the Wi-Fi address`:** turn Wi-Fi and Bluetooth on in Android, then run the script again.
+- **`Android's log no longer shows the Wi-Fi file`:** restart the phone, unlock it, wait a minute and try again.
 - **`driver build failed`:** the script shows the last lines and the path of the full log.
 - **No fastboot device:** check the FASTBOOT screen and use a data cable directly to the PC.
 - **No Windows logo:** check hub power and that the SSD is the only Windows disk.

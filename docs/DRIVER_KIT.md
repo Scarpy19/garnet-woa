@@ -23,12 +23,15 @@ The kit downloads pinned Qualcomm packages, applies declarative edits and builds
 
 ## Phone data
 
-`make_driver_folder.sh` reads these from your own Android (rooted, read-only) into `~/garnet-phone-data` and reuses them. Never use another phone's.
+`make_driver_folder.sh` keeps these in `~/garnet-phone-data` and reuses them. No root: OBSERVED 2026-12-22 as the plain ADB shell user, same values as with root. Never use another phone's.
 
 | File | Source | Used for |
 |---|---|---|
-| `bd_n16g.bin` | `/vendor/firmware/adrastea/` | Wi-Fi board data |
-| `wifi_mac.txt`, `bt_mac.txt` | `tools/pc/provision_macs.py` ([MAC notes](informes/MAC_AUTOSOURCE.md)) | Wi-Fi and Bluetooth addresses |
+| `bd_n16g.bin` | Xiaomi's official fastboot ROM (`NON-HLOS.bin`, `image/adrastea/bd_*.bin`), pinned by hash | Wi-Fi board data. Regional models use different files (`bd_n16g` = global, the only one tested in Windows); the Android log names the right one. Always saved as `bd_n16g.bin` |
+| `wifi_mac.txt` | `dumpsys wifi`, factory address | Wi-Fi address |
+| `bt_mac.txt` | `settings get secure bluetooth_address` | Bluetooth address |
+
+On the phone the board file is `/vendor/firmware_mnt/image/adrastea/`, readable only with root. [`provision_macs.py`](informes/MAC_AUTOSOURCE.md) reads the addresses with root.
 
 Bluetooth firmware and NVM come from the pinned CAB. Do not replace them with Android's `crnv32*.bin`: the radio goes to [Error](informes/BT_HW_FACTS.md#known-failure-modes).
 
