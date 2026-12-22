@@ -23,8 +23,12 @@
   "qcglink7280": {
     "sections": {
       "glink_device.nt.hw": {
-        "remove": ["addreg=glinkacl"],
-        "add": ["AddReg = GLINKACL,Garnet_Device"]
+        "remove": [
+          "addreg=glinkacl"
+        ],
+        "add": [
+          "AddReg = GLINKACL,Garnet_Device"
+        ]
       },
       "garnet_device": {
         "new": true,
@@ -561,6 +565,30 @@
       "wlanfwfiles": {
         "remove": [
           "wlanmdsp.mbn"
+        ]
+      }
+    }
+  },
+  "qcpmic": {
+    "sections": {
+      "version": {
+        "remove": [
+          "driverver=06/12/2024,1.0.4056.4400"
+        ],
+        "add": [
+          "DriverVer = 12/22/2026,1.0.4056.4401"
+        ]
+      }
+    }
+  },
+  "qcipcc": {
+    "sections": {
+      "version": {
+        "remove": [
+          "driverver=12/16/2024,1.0.4195.6500"
+        ],
+        "add": [
+          "DriverVer = 12/22/2026,1.0.4195.6501"
         ]
       }
     }

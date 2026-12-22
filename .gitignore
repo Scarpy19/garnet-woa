@@ -34,6 +34,8 @@
 /tools/qc-drivers/cache/
 /tools/qc-drivers/out/
 /tools/qc-drivers/PROGRESS.md
+/tools/kmdf_toolchain/.ready
+/tools/kmdf_toolchain/setup.*/
 /tools/kmdf_toolchain/sdk/
 /tools/kmdf_toolchain/wdk/
 /tools/kmdf_toolchain/osslsigncode-pkg/

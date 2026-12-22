@@ -22,9 +22,8 @@ qcuart table). DriverVer `12/07/2026,1.0.1030.0001`. Details:
 Prereq: test-signing ON; cert `CN=GARNET TEST SIGNING 2020` in `LocalMachine\My`,
 `Root`, `TrustedPublisher`. Stage files under `C:\drivers\qcbt7180_garnet`, then
 run `New-FileCatalog` + `Set-AuthenticodeSignature` (verify `Signature verified`).
-Record the published oem name first; then:
+Then (never delete an `oemNN` name copied from here: the numbers differ on every PC):
 ```powershell
-pnputil /delete-driver oem19 /uninstall /force
 pnputil /add-driver C:\drivers\qcbt7180_garnet\qcbtfmuart7180.inf /install
 Write-VolumeCache C
 ```

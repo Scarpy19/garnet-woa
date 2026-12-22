@@ -12,7 +12,7 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 | State | `docs/STATUS.md` | images, working/in-progress, next step, user decisions | ≤5 KB |
 | Evidence log | `the per-boot image history` | one short entry per image or driver change | — |
 | Topic docs | `docs/informes/<TOPIC>.md` | verified facts per subsystem | ≤8 KB each |
-| Guides | `docs/REPLICATION_GUIDE.md` | public replication procedure | — |
+| Guides | `docs/INSTALL.md`, `docs/REPLICATION_GUIDE.md` | public installation steps; technical reference and evidence | — |
 | Private archive | maintainer archive | originals, historical evidence and snapshot index | load on demand |
 | Knowledge | OpenChamber notes/todos/plan | resume pointers, rules digest, plan | short; link, don't copy |
 

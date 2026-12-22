@@ -1,5 +1,5 @@
 # Started elevated by GARNET.cmd. First run: baseline and settings. After the reboot: check.
-# Logs go to results\ next to this file. Steps: docs/REPLICATION_GUIDE.md, "First boot of the SSD".
+# Logs go to results\ next to this file. Steps: docs/INSTALL.md, section 5.
 $ErrorActionPreference = 'Continue'
 $script = Join-Path $PSScriptRoot 'garnet_settings.ps1'
 $log = Join-Path $PSScriptRoot 'results'
@@ -30,6 +30,9 @@ if (-not (Test-Path -LiteralPath $backup)) {
         Select-Object Name, PNPDeviceID, ConfigManagerErrorCode |
         Export-Csv (Join-Path $log 'problem_devices.csv') -NoTypeInformation -Encoding UTF8
 }
+# The phone clock can start in 2024, before the start of the Windows Update pause.
+$newest = (Get-ChildItem -LiteralPath $PSScriptRoot -File | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime
+if ($newest -and (Get-Date) -lt $newest) { Set-Date $newest | Out-Null; Write-Host "Clock moved forward to $(Get-Date -Format 'yyyy-MM-dd HH:mm')" }
 Write-Host "`nWindows will get no automatic security updates. Turning Defender off also leaves it without antivirus." -ForegroundColor Yellow
 $option = if ((Read-Host 'Turn Defender off too? (y/N)') -eq 'y') { '-Defender' }
 while ($option -and (Get-MpComputerStatus).IsTamperProtected -ne $false) {

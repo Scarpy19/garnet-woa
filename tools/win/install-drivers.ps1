@@ -9,10 +9,10 @@ param(
 $ErrorActionPreference = 'Stop'
 # Unmodified Microsoft-signed packages: installed as published, never re-signed.
 $stock = @('qcgpio7280','qcspmi8380','qcpmicgpio7280','qcgpi7280','qcspi8380','qcuart7180','qcrpen','qcpmicglink8280','qcbattminiclass8280','qcbtaddvscregistry7180')
-$packages = @('qcgpio7280','qcspmi8380','qcpmicgpio7280','qcgpi7280','qcspi8380','qcuart7180',
-    'qcsubsys7280','qcpdsr','qcipcc','qcipcrouter7280','qcrpen','qcglink7280','qcpmicglink8280','qcbattminiclass8280',
-    'qcpmic','amssstats','qcwlan7180','qcbtaddvscregistry7180','qcbt7180')
-$services = @{ qcpmic='qcpmic'; qcipcc='qcipcc' }
+# minipep before qcspi8380: the SPI device must find its power plugin registered.
+$packages = @('qcgpio7280','qcspmi8380','qcgpi7280','minipep','qcspi8380','ft3683touch','qcuart7180',
+    'qcpmic','qcpmicgpio7280','qcipcc','qcrpen','qcglink7280','qcpmicglink8280','qcbattminiclass8280','qcipcrouter7280','qcsubsys7280','qcpdsr',
+    'amssstats','qcwlan7180','qcbtaddvscregistry7180','qcbt7180')
 $backupRoot = 'C:\drivers\garnet-driver-backup'
 
 if (-not [Environment]::Is64BitOperatingSystem -or
@@ -32,13 +32,13 @@ function Get-GlinkInf {
 }
 function Invoke-PnpUtil {
     param([string[]]$Arguments)
-    & pnputil.exe @Arguments
+    & pnputil.exe @Arguments | Out-Host
     # 259: nothing to update; 3010: reboot required
     if ($LASTEXITCODE -notin @(0,259,3010)) { throw "pnputil $($Arguments -join ' ') failed ($LASTEXITCODE)" }
 }
-# A Microsoft-signed qcglink8280 outranks the test-signed package, so force the binding.
-function Set-GlinkBinding {
-    param([string]$Inf)
+# For packages that a Microsoft-signed driver could outrank (qcglink8280, inbox genpass on IPCC).
+function Set-ForcedBinding {
+    param([string]$HardwareId, [string]$Inf)
     if (-not ('GarnetNewDev' -as [type])) {
         Add-Type @'
 using System;
@@ -53,23 +53,15 @@ public static class GarnetNewDev {
 '@
     }
     $reboot = $false
-    if (-not [GarnetNewDev]::UpdateDriverForPlugAndPlayDevicesW([IntPtr]::Zero, 'ACPI\QCOM0684', $Inf, 1, [ref]$reboot)) {
+    if (-not [GarnetNewDev]::UpdateDriverForPlugAndPlayDevicesW([IntPtr]::Zero, $HardwareId, $Inf, 1, [ref]$reboot)) {
         throw "UpdateDriverForPlugAndPlayDevicesW failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
     }
-    if ($reboot) { Write-Warning 'GLINK binding requires a reboot.' }
+    if ($reboot) { Write-Warning "$HardwareId binding requires a reboot." }
 }
 $amssScript = Join-Path $PSScriptRoot 'Install-GarnetAmssStats.ps1'
 $macScript = Join-Path $PSScriptRoot 'Install-GarnetWlanMac.ps1'
 foreach ($helper in $amssScript, $macScript) {
     if (-not (Test-Path -LiteralPath $helper)) { throw "Copy $helper next to this script." }
-}
-function Set-DriverStoreFile {
-    param([string]$From, [string]$To)
-    & takeown.exe /f $To | Out-Null
-    & icacls.exe $To /grant '*S-1-5-32-544:F' | Out-Null
-    Copy-Item -LiteralPath $From -Destination $To -Force
-    if ((Get-FileHash -LiteralPath $To).Hash -ne (Get-FileHash -LiteralPath $From).Hash) { throw "Copy verification failed: $To" }
-    Write-VolumeCache C
 }
 if ($Rollback) {
     foreach ($name in $packages) {
@@ -80,21 +72,9 @@ if ($Rollback) {
             if (-not $old) { Write-Warning 'No previous GLINK package saved; nothing restored.'; continue }
             if ($PSCmdlet.ShouldProcess($glinkId, "Restore previous GLINK package $($old.Name)")) {
                 Invoke-PnpUtil @('/add-driver', $old.FullName)
-                Set-GlinkBinding $old.FullName
+                Set-ForcedBinding 'ACPI\QCOM0684' $old.FullName
             }
             continue
-        }
-        $state = Join-Path "$backupRoot\$name" 'ImagePath.json'
-        if (Test-Path $state) {
-            $saved = Get-Content -Raw $state | ConvertFrom-Json
-            if ($PSCmdlet.ShouldProcess($saved.Path, "Restore $($saved.Name) ImagePath")) {
-                $dest = Join-Path $env:SystemRoot ($saved.Value -replace '^\\SystemRoot\\','')
-                if (-not [IO.Path]::IsPathRooted($dest)) { $dest = Join-Path $env:SystemRoot $dest }
-                $orig = Join-Path $backupRoot "$name\orig.sys"
-                if (-not (Test-Path -LiteralPath $orig)) { throw "Missing boot-driver backup: $orig" }
-                Set-DriverStoreFile $orig $dest
-                Set-ItemProperty -LiteralPath $saved.Path -Name ImagePath -Value $saved.Value
-            }
         }
     }
     return
@@ -106,8 +86,7 @@ if ($CertThumbprint) {
     if (-not $cert.HasPrivateKey) { throw 'Selected LocalMachine\My certificate has no private key.' }
 } else {
     if (-not (Test-Path -LiteralPath $PfxPath -PathType Leaf)) { throw "PFX not found: $PfxPath" }
-    $password = Read-Host 'PFX password' -AsSecureString
-    $cert = Get-PfxCertificate -FilePath $PfxPath -Password $password
+    $cert = Get-PfxCertificate -FilePath $PfxPath  # asks for the password; Windows PowerShell 5.1 has no -Password
     if (-not $cert.HasPrivateKey) { throw 'PFX certificate has no private key.' }
 }
 
@@ -128,40 +107,6 @@ foreach ($name in $packages) {
         }
         continue
     }
-    # qcpmic / qcipcc: no INF of their own; the patched SYS replaces the installed stock one.
-    if ($services.ContainsKey($name)) {
-        $reg = "HKLM:\SYSTEM\CurrentControlSet\Services\$($services[$name])"
-        $prop = Get-ItemProperty -LiteralPath $reg -Name ImagePath -ErrorAction SilentlyContinue
-        if (-not $prop) {
-            Write-Warning "$name NOT PATCHED: service $($services[$name]) is not installed. Install its stock package first (docs/DRIVER_KIT.md), then rerun with -Package $name."
-            continue
-        }
-        $dest = Join-Path $env:SystemRoot ($prop.ImagePath -replace '^\\SystemRoot\\','')
-        if (-not [IO.Path]::IsPathRooted($dest)) { $dest = Join-Path $env:SystemRoot $dest }
-        if ($PSCmdlet.ShouldProcess($dest, "Replace with patched $name SYS")) {
-            $files = @(Get-ChildItem -LiteralPath $source -Filter '*.sys' -File)
-            if ($files.Count -ne 1) { throw "$name output must hold exactly one SYS." }
-            $state = Join-Path $backupRoot $name
-            New-Item -ItemType Directory -Force -Path $state | Out-Null
-            $signed = Join-Path $state $files[0].Name
-            Copy-Item -LiteralPath $files[0].FullName -Destination $signed -Force
-            $result = Set-AuthenticodeSignature -LiteralPath $signed -Certificate $cert -HashAlgorithm SHA256
-            if ($result.Status -ne 'Valid') { throw "Signing failed for $($files[0].Name): $($result.Status)" }
-            if ((Get-FileHash -LiteralPath $dest).Hash -eq (Get-FileHash -LiteralPath $signed).Hash) {
-                Write-Host "$name already patched."
-                continue
-            }
-            $statePath = Join-Path $state 'ImagePath.json'
-            if (-not (Test-Path -LiteralPath $statePath)) {
-                @{Name=$services[$name]; Path=$reg; Value=$prop.ImagePath} | ConvertTo-Json | Set-Content -LiteralPath $statePath
-            }
-            $orig = Join-Path $state 'orig.sys'
-            if (-not (Test-Path -LiteralPath $orig)) { Copy-Item -LiteralPath $dest -Destination $orig }
-            Set-DriverStoreFile $signed $dest
-            Write-Host "$name patched; reboot to load."
-        }
-        continue
-    }
     $glink = $name -eq 'qcglink7280'
     $stage = if ($glink) { "C:\drivers\garnet-kit\$name" } else { "C:\drivers\$name" }
     if ($PSCmdlet.ShouldProcess($stage, "Stage and install $name")) {
@@ -176,19 +121,24 @@ foreach ($name in $packages) {
         $inf = Get-ChildItem -LiteralPath $stage -Filter '*.inf' -File | Select-Object -First 1
         if (-not $inf) { Write-Warning "$name has no INF; staged only, skipped pnputil."; continue }
         $cat = Join-Path $stage ([IO.Path]::ChangeExtension($inf.Name, '.cat'))
+        function Set-Signature([string]$Path) {
+            $result = Set-AuthenticodeSignature -LiteralPath $Path -Certificate $cert -HashAlgorithm SHA256
+            if ($result.Status -ne 'Valid') { throw "Signing failed for ${Path}: $($result.Status)" }
+        }
+        # Sign the SYS first: the catalog must describe the final files, and not itself.
+        if (Test-Path -LiteralPath $cat) { Remove-Item -LiteralPath $cat -Force }
+        Get-ChildItem -LiteralPath $stage -Filter '*.sys' -File | ForEach-Object { Set-Signature $_.FullName }
         if (Get-Command New-FileCatalog -ErrorAction SilentlyContinue) {
-            if (Test-Path $cat) { Remove-Item -LiteralPath $cat -Force }
-            New-FileCatalog -Path $stage -CatalogFilePath $cat -CatalogVersion 2.0 | Out-Null
+            $newCat = Join-Path (Split-Path $stage) "$name.cat"
+            New-FileCatalog -Path $stage -CatalogFilePath $newCat -CatalogVersion 2.0 | Out-Null
+            Move-Item -LiteralPath $newCat -Destination $cat -Force
         } elseif (Get-Command Inf2Cat.exe -ErrorAction SilentlyContinue) {
             & (Get-Command Inf2Cat.exe).Source /driver:$stage /os:10_ARM64
             if ($LASTEXITCODE -ne 0) { throw "Inf2Cat failed for $name ($LASTEXITCODE)" }
         } else {
             throw 'New-FileCatalog and Inf2Cat.exe unavailable.'
         }
-        foreach ($file in @((Get-ChildItem -LiteralPath $stage -Filter '*.sys' -File)) + @(Get-Item -LiteralPath $cat)) {
-            $result = Set-AuthenticodeSignature -LiteralPath $file.FullName -Certificate $cert -HashAlgorithm SHA256
-            if ($result.Status -ne 'Valid') { throw "Signing failed for $($file.Name): $($result.Status)" }
-        }
+        Set-Signature $cat
         if ($glink) {
             if (Get-PnpDevice -InstanceId $glinkId -PresentOnly -ErrorAction SilentlyContinue) {
                 $newHash = (Get-FileHash -LiteralPath $inf.FullName -Algorithm SHA256).Hash
@@ -201,7 +151,7 @@ foreach ($name in $packages) {
                     Invoke-PnpUtil @('/export-driver', $old, $previous)
                 }
                 Invoke-PnpUtil @('/add-driver', $inf.FullName)
-                Set-GlinkBinding $inf.FullName
+                Set-ForcedBinding 'ACPI\QCOM0684' $inf.FullName
                 $bound = Get-GlinkInf
                 if (-not $bound -or (Get-FileHash -LiteralPath "$env:SystemRoot\INF\$bound" -Algorithm SHA256).Hash -ne $newHash) {
                     throw "GLINK binding not confirmed (bound: $bound); old package retained."
@@ -216,8 +166,12 @@ foreach ($name in $packages) {
             Unregister-ScheduledTask -TaskName GarnetGlink7280Rescue -Confirm:$false -ErrorAction SilentlyContinue
             Disable-ScheduledTask -TaskName GarnetGlinkBootFix -ErrorAction SilentlyContinue | Out-Null
         } else {
-            & pnputil.exe /add-driver $inf.FullName /install
-            if ($LASTEXITCODE -notin @(0,3010)) { throw "pnputil failed for $name ($LASTEXITCODE)" }
+            Invoke-PnpUtil @('/add-driver', $inf.FullName, '/install')
+            if ($name -eq 'qcipcc') {
+                $bound = (Get-PnpDeviceProperty -InstanceId 'ACPI\QCOM06C2\0' -KeyName 'DEVPKEY_Device_DriverInfPath' -ErrorAction SilentlyContinue).Data
+                Write-Host "IPCC bound: $bound"
+                if ($bound -and $bound -notlike 'oem*') { Set-ForcedBinding 'ACPI\QCOM06C2' $inf.FullName }
+            }
         }
         if ($name -eq 'qcwlan7180') {
             $mac = Join-Path $source 'macaddress.txt'

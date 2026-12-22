@@ -4,6 +4,14 @@ Experimental Windows 11 23H2 ARM64 port for the Xiaomi Redmi Note 13 Pro 5G
 (`garnet`, SM7435). Windows runs from an external USB drive. Mu-Silicium UEFI is
 loaded into RAM with `fastboot boot` and is never flashed.
 
+## Quick start
+
+**[Start here: run Windows from a USB SSD](docs/INSTALL.md)**
+
+Follow one page from Linux setup to the Windows desktop. Read the driver
+limits before erasing a disk. All drivers also work on a fresh 25H2 install;
+installing them in a single run is still being tested.
+
 ## Risk and disclaimer
 
 This is experimental, unsupported work with no warranty. The project is designed
@@ -32,45 +40,6 @@ Hardware support is not guaranteed on another installation; an image alone does
 not provide the drivers. See [current status](docs/STATUS.md) for supported
 components, evidence and limitations.
 
-## Requirements
-
-- Redmi Note 13 Pro 5G (`garnet`) with unlocked bootloader; Linux PC with
-  `fastboot`, Git, Python, LLVM/clang, AArch64 binutils and ACPICA `iasl`
-  20251212. See [UEFI build prerequisites](uefi/README.md).
-- External USB drive with Windows 11 23H2 ARM64, a USB-C hub and input devices.
-  A powered hub is recommended; the phone's USB-C connection is USB 2.0.
-- A separate Windows PC and Rufus were used to prepare the Windows To Go drive.
-  Rufus settings are recorded in the [replication guide](docs/REPLICATION_GUIDE.md#windows-usb).
-  BCD settings (read back 2026-12-10) are in the same section.
-- 25H2 Pro written to a USB SSD from Linux also reached the desktop on G107
-  (2026-12-22; no project drivers installed yet):
-  [first boot](docs/REPLICATION_GUIDE.md#first-boot-of-the-ssd).
-
-## Quick start
-
-Read the [replication guide](docs/REPLICATION_GUIDE.md) and
-[UEFI instructions](uefi/README.md) first. Prepare the Windows USB before booting;
-see the guide's [Windows USB preparation](docs/REPLICATION_GUIDE.md#windows-usb)
-section.
-
-```bash
-./uefi/setup.sh /path/to/new-checkout
-python3 -m venv /path/to/venv
-/path/to/venv/bin/pip install -r /path/to/new-checkout/pip-requirements.txt
-UEFI_PYTHON=/path/to/venv/bin/python ./uefi/build.sh /path/to/new-checkout
-fastboot boot /path/to/new-checkout/Mu-garnet.img
-```
-
-Connect the Windows USB through the hub before booting. After each Windows
-restart, repeat `fastboot boot`. Install the project's own drivers following
-their instructions, including [miniPEP](drivers/minipep/INSTALL.md) and
-[touch](drivers/ft3683touch/INSTALL.md). Test-signing and additional setup are
-required. The [Qualcomm driver kit](docs/DRIVER_KIT.md) builds the Qualcomm
-drivers from pinned sources (fresh install not yet tested end-to-end); no
-Qualcomm binaries are distributed.
-Wi-Fi, Bluetooth and battery require additional Qualcomm drivers and
-configuration; see the [replication guide](docs/REPLICATION_GUIDE.md).
-
 ## Repository
 
 | Path | Contents |
@@ -84,7 +53,7 @@ configuration; see the [replication guide](docs/REPLICATION_GUIDE.md).
 ## Documentation and agents
 
 Start with the [documentation index](docs/INDEX.md),
-[status](docs/STATUS.md), and [replication guide](docs/REPLICATION_GUIDE.md).
+[status](docs/STATUS.md), and [technical reference](docs/REPLICATION_GUIDE.md).
 AI agents must read [AGENTS.md](AGENTS.md) for safety and workflow rules.
 Contributors: activate the publication hook with `git config core.hooksPath .githooks`.
 

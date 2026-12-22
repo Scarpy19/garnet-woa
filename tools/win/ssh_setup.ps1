@@ -15,7 +15,7 @@ Set-Service sshd -StartupType Automatic
 # Admin authorized key (Windows OpenSSH reads this file for Administrators group)
 $ak = Join-Path $prog 'administrators_authorized_keys'
 Get-Content -Raw $keyFile | Set-Content -Encoding ascii -NoNewline $ak
-icacls $ak /inheritance:r /grant 'Administrators:F' /grant 'SYSTEM:F' | Out-Null
+icacls $ak /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F' | Out-Null
 
 # Key-only auth
 $cfg = Join-Path $prog 'sshd_config'

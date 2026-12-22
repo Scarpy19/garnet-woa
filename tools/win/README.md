@@ -12,12 +12,19 @@ The former Windows task scripts (`btpan_autoconnect.ps1`, `install_btpan_task.ps
 
 ## Windows settings
 
-Steps: [replication guide](../../docs/REPLICATION_GUIDE.md#windows-settings).
+Steps: [optional Windows settings](../../docs/INSTALL.md#5-optional-windows-settings).
 
 - `GARNET.cmd` — double-click launcher; starts `first_run.ps1` elevated.
 - `first_run.ps1` — baseline, settings, and the check after the restart; logs in `results\`.
 - `garnet_settings.ps1` — the settings (`-Defender`, `-Read`, `-Rollback`); works alone too.
 - `*.test.ps1` — self-checks, run on Linux with `pwsh -NoProfile -File`.
+
+## Drivers
+
+Steps: [install the drivers](../../docs/INSTALL.md#6-install-the-drivers). Reference: [driver kit](../../docs/DRIVER_KIT.md).
+
+- `DRIVERS.cmd` — double-click launcher; starts `drivers_step.ps1` elevated (`-ByGroup`, `-Remove`).
+- `drivers_step.ps1` — certificate, install, and the check after the restart; log in `results\`.
 
 ## Disk
 

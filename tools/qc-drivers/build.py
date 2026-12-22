@@ -308,6 +308,11 @@ def build(package, firmware_dir=None, out_root=None):
         if package == "qcwlan7180" and wlan_mac:
             (out / "macaddress.txt").write_bytes(
                 ":".join(f"{byte:02X}" for byte in wlan_mac).encode("ascii"))
+        if package in ("qcpmic", "qcipcc"):
+            # Stock INF with a higher version, so it wins over the unpatched package.
+            inf = Path(tmp) / (Path(filename).stem + ".inf")
+            checked(inf, spec["files"][inf.name])
+            transform_inf(inf, out / inf.name, RECIPES[package])
         if package == "qcpmic":
             command = ["qcpmic_patch.py", str(src), str(dst)]
         elif package in ("qcipcc", "qcwlan7180"):
@@ -418,9 +423,28 @@ def build_amssstats(out_root=None):
         shutil.copyfile(Path(tmp) / "amssstats.sys", out / "amssstats.sys")
 
 
+OWN = {  # own drivers, built from repo source (need the KMDF toolchain): SYS, INF
+    "minipep": ("minipep/minipep-unsigned.sys", "minipep/minipep.inf"),
+    "ft3683touch": ("ft3683touch/Ft3683Touch-unsigned.sys", "ft3683touch/src/Ft3683Touch.inf"),
+}
+
+
+def build_own(package, out_root=None):
+    out = (out_root or HERE / "out") / package
+    out.mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k not in ("SIGN_PFX", "FT_DIAG")}
+    run = subprocess.run(["sh", str(ROOT / "drivers" / package / "build.sh")],
+                         capture_output=True, text=True, env=env)
+    if run.returncode:
+        raise ValueError(f"{package} build failed:\n" + run.stderr[-2000:])
+    sys_file, inf = (ROOT / "drivers" / f for f in OWN[package])
+    shutil.copyfile(sys_file, out / sys_file.name.replace("-unsigned", ""))
+    shutil.copyfile(inf, out / inf.name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", choices=[*STOCK, *FILES, "amssstats"])
+    parser.add_argument("--package", choices=[*STOCK, *FILES, *OWN, "amssstats"])
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--firmware-dir", type=Path)
     parser.add_argument("--out-dir", type=Path)
@@ -428,7 +452,7 @@ def main():
                         help="read-only capture containing active qcglink8280.inf/.cat/.sys")
     args = parser.parse_args()
     failed = False
-    for package in [args.package] if args.package else [*STOCK, *FILES, "amssstats"]:
+    for package in [args.package] if args.package else [*STOCK, *FILES, *OWN, "amssstats"]:
       try:
         if package in STOCK:
             out = build_stock(package, args.out_dir)
@@ -437,6 +461,10 @@ def main():
                 print(f"{package}: PASS ({count}/{len(SOURCES[package]['files'])} files)")
             else:
                 print(f"{package}: staged (unmodified)")
+            continue
+        if package in OWN:
+            build_own(package, args.out_dir)
+            print(f"{package}: built from repo source, unsigned")
             continue
         if package == "amssstats":
             build_amssstats(args.out_dir)

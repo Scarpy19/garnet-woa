@@ -1,4 +1,6 @@
-# Replication guide — Windows 11 23H2 ARM64 on `garnet` from USB
+# Technical reference — Windows 11 ARM64 on `garnet` from USB
+
+**[Installation steps](INSTALL.md)** · [Driver kit](DRIVER_KIT.md) · [Current status](STATUS.md)
 
 Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi Redmi Note 13 Pro 5G (`garnet`, SM7435-AB), booted from an external USB drive via a Mu-Silicium v4.1 image loaded in RAM with `fastboot boot`. Phase 2 = peripherals + publication. Current state/next step: `docs/STATUS.md`; per-boot log is maintainer-only/private. Evidence tags: PROVEN (isolated), BUNDLED (with other changes), CARRIED (never isolated). 25H2 Pro on a USB SSD also reached the desktop on G107 (2026-12-22; no project driver installed yet; [first boot](#first-boot-of-the-ssd)).
 
@@ -16,18 +18,15 @@ Read the mandatory [safety rules](../AGENTS.md#safety) before proceeding; see al
 
 ## 1. Build
 
-Public setup and build: [UEFI instructions](../uefi/README.md). Maintainer builds use `sources/Mu-Silicium-v4.1`; its `Silicium-ACPI/Platforms/Xiaomi/garnet/` is untracked in its submodule, so a submodule checkout does not restore it. Do not pass `-c` or `-u` to the upstream build script. Recipe evidence: the private per-boot image history.
+Public setup and build: [UEFI instructions](../uefi/README.md). In the maintainer build tree, `Silicium-ACPI/Platforms/Xiaomi/garnet/` is untracked in its submodule, so a submodule checkout does not restore it. Do not pass `-c` or `-u` to the upstream build script. Recipe evidence: the private per-boot image history.
 
 ## 2. Images and boot
 
-Current images, hashes and roles: [status](STATUS.md). The public build produces `Mu-garnet.img`.
+Current images, hashes and roles: [status](STATUS.md). Public image: `Mu-garnet.img`.
 
-```sh
-fastboot devices
-fastboot boot /path/to/new-checkout/Mu-garnet.img
-```
+[Boot procedure](INSTALL.md#3-start-windows). Original 23H2 sequence: fastboot → UEFI DEBUG lines → Windows logo/spinner → "Getting ready" (several automatic restarts) → OOBE (mouse + on-screen keyboard) → desktop, 8 cores, 8 GB RAM (2 GB "hardware reserved").
 
-`fastboot boot` does not persist: after every Windows reboot the phone returns to Android and the command must be repeated. Connect the USB drive to the dock **before** booting. Expected first boot: fastboot → UEFI DEBUG lines → Windows logo/spinner → "Getting ready" (several automatic restarts, repeat `fastboot boot`) → OOBE (mouse + on-screen keyboard) → desktop, 8 cores, 8 GB RAM (2 GB "hardware reserved"). For every compiled image report the SHA-256, the exact `fastboot boot` line and the DEBUG lines to transcribe (prefix, expected value, meaning) before any photo.
+For every compiled image report the SHA-256, the exact `fastboot boot` line and the DEBUG lines to transcribe (prefix, expected value, meaning) before any photo.
 
 Unpowered hub (G59/ADSP only): boot G59 with the PC cable, swap to the unpowered hub at the boot menu, wait ~10 s → USB Storage; never unplug the hub while Windows runs (change PD chargers with Windows off; unplug can BSOD 0x7B).
 
@@ -54,7 +53,9 @@ Rufus ran on a separate Windows PC. Settings used:
 
 BCD read back on the running Windows USB (2026-12-10): `{current}` winload.efi, `locale en-GB`, `testsigning Yes`, `recoveryenabled No`, `nx OptIn`, `bootmenupolicy Standard`, `isolatedcontext Yes`; `{bootmgr}` default `{current}`, `timeout 30`. Only `testsigning` was set by hand (section 4); the rest are Rufus/Windows defaults.
 
-For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on 23H2: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
+[First boot and restart procedure](INSTALL.md#3-start-windows).
+
+After first desktop, optional settings used on 23H2: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
 
 ### Windows 11 25H2 installer USB
 
@@ -71,13 +72,7 @@ For a from-scratch USB, connect a USB mouse and keyboard through the dock and re
 
 ### Windows on a USB SSD from Linux
 
-One command writes Windows 11 ARM64 to a USB disk, Windows To Go style. Input: the ISO above, or any ARM64 `.wim`/`.esd`. **It erases the disk**; it shows the disk and asks for `ERASE` first.
-
-```sh
-sudo apt install wimtools ntfs-3g gdisk dosfstools libwin-hivex-perl curl
-tools/pc/make_wintogo_ssd.sh        # lists USB disks
-sudo tools/pc/make_wintogo_ssd.sh Win11_ARM64.iso /dev/disk/by-id/usb-...
-```
+[Linux commands and disk selection](INSTALL.md#2-write-windows-to-the-ssd). `tools/pc/make_wintogo_ssd.sh` applies Windows To Go style to a USB disk. Input: the ISO above or an ARM64 `.wim`/`.esd`. Defaults: `Windows 11 Pro`, `en-gb`. **`ERASE` destroys the selected disk.**
 
 | Step | What it does |
 |---|---|
@@ -99,55 +94,19 @@ If you do it by hand:
 
 ### First boot of the SSD
 
-**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. Desktop checks: Disk Management shows only the SSD (no UFS), 8 processors, test mode on. **UNKNOWN:** the other BCD values and the problem device list.
+**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. Desktop checks: Disk Management shows only the SSD (no UFS), 8 processors, test mode on. Devices without a driver (Code 28): `QCOM06E1`, `QCOM0A0C`, `GRNT0001`, `QCOM0A2D`, `QCOM0A88`; the three `ACPI0011` button devices wait for another device (Code 51). **UNKNOWN:** the other BCD values.
 
 The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub is needed by then. Swap only while Windows is off.
 
-Before: the script must have ended with `OK: Windows is on ...`. Connect only the SSD, a USB keyboard and a USB mouse to the powered hub. Disconnect every other Windows disk (the 23H2 stick, the installer stick), so there is one boot candidate, and leave the hub's network cable out.
-
-1. Boot the image listed in [status](STATUS.md) as public recipe with `fastboot boot`, then connect the hub. Touch does not work until its driver is installed.
-2. Windows restarts by itself during "Getting ready" (once in the boot above). Each restart returns the phone to Android: go to fastboot and repeat the same `fastboot boot`.
-3. At first start choose the option to continue without internet and create a local account. If only a Microsoft account is offered, stop and note the exact screen.
-4. On the desktop, before connecting the network or installing drivers, run these read-only checks in an elevated PowerShell:
-
-   ```powershell
-   [Environment]::OSVersion.Version; (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
-   Get-Disk | Format-Table Number,FriendlyName,BusType,Size,OperationalStatus
-   bcdedit /enum '{current}'
-   Get-CimInstance Win32_PnPEntity | Where-Object ConfigManagerErrorCode -ne 0 | Format-Table Name,PNPDeviceID,ConfigManagerErrorCode
-   ```
-
-   | Check | Expected |
-   |---|---|
-   | Version / processors | build 26200 / 8 |
-   | Disks | only the USB SSD. If internal storage (UFS) appears, do not bring it online, initialise or format it |
-   | BCD | `testsigning Yes`, `recoveryenabled No`, `hypervisorlaunchtype Off` |
-   | Problem devices | some, until the project drivers are installed |
-
-5. Optional, before connecting any network: apply the [Windows settings](#windows-settings).
-6. Then SSH ([section 6](#6-pc--windows-link)) and drivers ([section 4](#4-test-signed-driver-install), [driver kit](DRIVER_KIT.md)). They were only validated on 23H2.
-
-If it fails: note the last visible line or the stop code. To go back, disconnect the SSD and boot the previous Windows disk with the same image.
+[First boot](INSTALL.md#3-start-windows) · [Read-only desktop checks](INSTALL.md#4-check-the-desktop) · [Optional settings](INSTALL.md#5-optional-windows-settings) · [Recovery](INSTALL.md#how-to-go-back). SSH and project drivers were validated only on 23H2.
 
 ### Windows settings
 
-Optional. Stops background disk and network work on the USB system disk: Windows Update, driver downloads, Store and Edge updates, SysMain, hibernation, USB selective suspend and, if you choose, Defender. **Security cost:** no automatic security updates; with Defender off, no antivirus either.
+[Launcher steps](INSTALL.md#5-optional-windows-settings) · [Rollback](INSTALL.md#how-to-go-back). `GARNET.cmd` starts `first_run.ps1` elevated. `garnet_settings.ps1` targets Windows Update, driver downloads, Store and Edge updates, SysMain, hibernation and USB selective suspend. Optional `-Defender` leaves Windows without antivirus and requires disabling Tamper Protection manually. The launcher prompts for this only if requested. Automatic security updates are disabled even without `-Defender`.
 
-1. On the PC, copy the three files to any USB data stick (FAT32 or exFAT), all in the same folder:
+Logs on the data stick: `results\before.txt`, `apply.txt`, `after.txt`, `problem_devices.csv` (devices without a working driver). First-run backup: `C:\garnet\settings_backup.xml`.
 
-   ```sh
-   cp tools/win/GARNET.cmd tools/win/first_run.ps1 tools/win/garnet_settings.ps1 /path/to/usb-stick/
-   ```
-
-2. On the phone, with no network, plug the stick into the hub (do not touch the Windows disk) and double-click `GARNET.cmd`. Accept the administrator prompt, choose whether to turn Defender off and follow the window: for Defender it asks you to turn Tamper Protection off by hand.
-3. At `RUN 1 FINISHED`, restart Windows and repeat the same `fastboot boot`. At `SOMETHING FAILED`, do not restart; read `results\apply.txt`.
-4. Open `GARNET.cmd` again: it sees the restart and only checks. At `RUN 2 FINISHED`, compare the `Now` and `Wanted` columns.
-
-The stick keeps the logs in `results\`: `before.txt`, `apply.txt`, `after.txt` and `problem_devices.csv` (devices without a working driver).
-
-To undo, in an elevated PowerShell in the stick's folder: `powershell -ExecutionPolicy Bypass -File garnet_settings.ps1 -Rollback`, then restart. It restores the state saved in `C:\garnet\settings_backup.xml` by the first run.
-
-Status: tested against a simulated Windows only; on a real 25H2 **UNKNOWN**.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`, G107, no network):** apply ended without errors and, after a restart, every row matched `Wanted`, Defender included. This run used the maintainer's earlier launcher with the same settings; the public `first_run.ps1` itself has only run against a simulated Windows. **UNKNOWN:** whether Windows Update honours the pause once online, and `-Rollback` on a real Windows. The Windows clock read 2024-04-01 in that boot.
 
 ## 4. Test-signed driver install
 
@@ -155,7 +114,7 @@ Build and test-signing setup: [miniPEP installation](../drivers/minipep/INSTALL.
 
 ## 5. Peripherals
 
-Short steps; details in the linked owner.
+Device IDs and dependencies by subsystem.
 
 - **GPIO/SPMI/PMIC/PMIC GPIO/GPI:** ACPI `GIO0`/`QCOM0A0C`, `QCOM0C0B`, `QCOM0A2B`, `PM01`/`QCOM0A2D`, `QGP1`/`QCOM0A88` → Windows `qcgpio7280`, `qcspmi8380`, `qcpmic7280`, `qcpmicgpio7280`, `qcgpi7280`. Working.
 - **SPI (touch bus):** `SP12`/`QCOM0C0E` → `qcspi8380`, needs `SpiSerialBus` V1 and `drivers/minipep` (KMDF PEP plugin `PEP0`/`GRNT0001`, BSRC QI, 19.2 MHz). Install: `drivers/minipep/INSTALL.md`.
@@ -167,7 +126,7 @@ Short steps; details in the linked owner.
 
 ## 6. PC ↔ Windows link
 
-PC: `sudo python3 -I tools/pc/bt_nap.py --dial <GARNET_BT_MAC> --dial-minutes 0` (dials the phone PANU, NAP `<BT_BRIDGE_CIDR>` on `br-bt`, `--dial-minutes 0` = keep dialing; allow bridge traffic, e.g. `ufw allow in on br-bt`). Windows: pair the PC in Settings → Bluetooth; do not rely on "Connect using → Access point" (returns `hr=0x80070057`). Install OpenSSH Server ARM64, run `tools/win/ssh_setup.ps1` (key-only auth, `-PubKeyFile` = your PC's SSH public key), then `ssh garnet` (`<WIN_BT_IP>`). Once Wi-Fi works, add a second `~/.ssh/config` host `garnet-wifi` (`<WIN_WIFI_IP>`, same user and key); scripts use either alias. Remote shell is PowerShell (quote `'{current}'`). ESP32 fallback: `ssh garnet-esp`, `docs/informes/ESP32C3_SSH_TUNNEL.md`.
+PC: `sudo python3 -I tools/pc/bt_nap.py --dial <GARNET_BT_MAC> --dial-minutes 0` (dials the phone PANU, NAP `<BT_BRIDGE_CIDR>` on `br-bt`, `--dial-minutes 0` = keep dialing; allow bridge traffic, e.g. `ufw allow in on br-bt`). Windows: pair the PC in Settings → Bluetooth; do not rely on "Connect using → Access point" (returns `hr=0x80070057`). Install OpenSSH Server ARM64, run `tools/win/ssh_setup.ps1` (key-only auth, `-PanSubnet` = Bluetooth network in CIDR notation, `-PubKeyFile` = your PC's SSH public key), then `ssh garnet` (`<WIN_BT_IP>`). The script permits SSH only from the Bluetooth subnet. Once Wi-Fi works and its subnet is allowed by the firewall, add a second `~/.ssh/config` host `garnet-wifi` (`<WIN_WIFI_IP>`, same user and key); scripts use either alias. Remote shell is PowerShell (quote `'{current}'`). ESP32 fallback: `ssh garnet-esp`, `docs/informes/ESP32C3_SSH_TUNNEL.md`.
 
 ## 7. Crashdump capture
 

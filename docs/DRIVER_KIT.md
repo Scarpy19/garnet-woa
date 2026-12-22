@@ -1,15 +1,14 @@
-# Qualcomm driver kit
+# Driver kit
 
-The kit stages drivers from pinned upstream sources and applies declarative INF edits. It does not ship Qualcomm binaries or firmware. See [verification status](#verification-status).
+Technical reference. **To install the drivers, follow [INSTALL.md](INSTALL.md).**
+The kit downloads pinned Qualcomm packages, applies declarative edits and builds the project's own drivers. It does not ship Qualcomm binaries or firmware.
 
-## Requirements
-
-- Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads. Set up the [KMDF toolchain](informes/KMDF_TOOLCHAIN.md) first (clang-cl, lld-link): the full build includes the own `amssstats` driver and fails without it.
-- Windows: Windows 11 ARM64, elevated 64-bit PowerShell, test-signing enabled, and a certificate you control. Keep the private key private. The installer signs staged SYS/catalog files with your certificate.
-
-Create and trust your test certificate and enable test-signing using the
-[miniPEP signing setup](../drivers/minipep/INSTALL.md). The kit accepts the
-certificate thumbprint (`$cert.Thumbprint`) or a PFX. Rules: [Signing](#signing).
+| Script | What it does |
+|---|---|
+| `tools/pc/make_driver_folder.sh OUT` | Everything on Linux: reads the phone's data, prepares the toolchain, builds the kit, collects the Windows scripts |
+| `tools/qc-drivers/build.py` | Builds the kit only (`--package NAME`, `--help`) |
+| `tools/win/DRIVERS.cmd` | Everything on Windows: certificate, all drivers, check after the restart |
+| `tools/win/install-drivers.ps1` | Signs and installs packages only |
 
 ## Signing
 
@@ -17,43 +16,42 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX. Rules: [Signing](#signing)
 - Use your own certificate. `CN=GARNET TEST SIGNING 2020` in driver READMEs and `tools/win/` scripts is the maintainer's certificate; it is not distributed. Substitute your own thumbprint.
 - `.cer` = public certificate only. Import it into `LocalMachine\Root` and `LocalMachine\TrustedPublisher`; it can be shared.
 - `.pfx` (or `.key`/`.pem`) = private key. Never commit, publish or share it, and never put its password in scripts, docs, command lines or shell history. `.gitignore` excludes `*.cer`, `*.pfx`, `*.key`, `*.pem`. `-PfxPath` asks for the password interactively.
-- Linux-side signing (`drivers/ft3683touch/build.sh`, via `SIGN_PFX`/`SIGN_CER`/`SIGN_PFX_PASS`) needs a PFX of the same certificate. Either export it once on Windows (`Export-PfxCertificate -Cert $cert -FilePath C:\staging\garnet-test.pfx -Password (Read-Host -AsSecureString)`, copy it to a private `0600` file outside the repository, delete the staging copy) or create it with `openssl` ([toolchain](informes/KMDF_TOOLCHAIN.md#signing-works-locally)) and import it on Windows with `Import-PfxCertificate` into `LocalMachine\My` plus the `.cer` into Root/TrustedPublisher.
+- `DRIVERS.cmd` creates the certificate on the phone and trusts it, so no private key leaves it. It is valid 2020–2040 because the phone clock can start in 2024.
 - Catalogs: the installer builds them with `New-FileCatalog -CatalogVersion 2.0` (`Inf2Cat.exe` if present) and signs each SYS and the `.cat`. A `New-FileCatalog` catalog is a generic file catalog, not an `Inf2Cat` driver catalog: [catalog acceptance](../drivers/minipep/INSTALL.md#catalog-acceptance).
 - Qualcomm packages: patched SYS/INF are rebuilt by each user and signed with that user's certificate on their own Windows; nothing patched is redistributed ([ADR 0003](adr/0003-reproducible-driver-kit.md)). Unmodified packages keep their Microsoft signature.
 
-## Build and install
+## Phone data
 
-1. On Linux, copy `tools/local.env.example` to `tools/local.env` and set `GARNET_WLAN_MAC` / `GARNET_BT_MAC` to your phone's addresses ([MAC notes](informes/MAC_AUTOSOURCE.md)). Without them no Wi-Fi MAC file is written and Bluetooth keeps Qualcomm's placeholder address, the same on every phone (the build warns).
-2. Copy the Wi-Fi board file from your own phone, in Android, with read-only ADB:
+`make_driver_folder.sh` reads these from your own Android (rooted, read-only) into `~/garnet-phone-data` and reuses them. Never use another phone's.
 
-   ```sh
-   adb -s "$GARNET_ADB_SERIAL" pull /vendor/firmware/adrastea/bd_n16g.bin /path/to/firmware/
-   ```
+| File | Source | Used for |
+|---|---|---|
+| `bd_n16g.bin` | `/vendor/firmware/adrastea/` | Wi-Fi board data |
+| `wifi_mac.txt`, `bt_mac.txt` | `tools/pc/provision_macs.py` ([MAC notes](informes/MAC_AUTOSOURCE.md)) | Wi-Fi and Bluetooth addresses |
 
-   Do not use a file from another device. Bluetooth needs nothing from the phone: its firmware and NVM come from the pinned CAB. Do not replace them with Android's `crnv32*.bin`: the radio goes to [Error](informes/BT_HW_FACTS.md#known-failure-modes).
-3. Build from the repository root:
+Bluetooth firmware and NVM come from the pinned CAB. Do not replace them with Android's `crnv32*.bin`: the radio goes to [Error](informes/BT_HW_FACTS.md#known-failure-modes).
 
-   ```sh
-   python3 tools/qc-drivers/build.py --firmware-dir /path/to/firmware --out-dir /path/to/qc-output
-   ```
+Running `build.py` by hand: pass the addresses as `GARNET_WLAN_MAC` / `GARNET_BT_MAC` and the board file with `--firmware-dir`. Without addresses no Wi-Fi MAC file is written and Bluetooth keeps Qualcomm's placeholder, the same on every phone.
 
-   Output is grouped under package directories. `--package NAME` builds one package; run `--help` for names and verification options.
-4. Copy the output directory, `tools/win/install-drivers.ps1`, `tools/win/Install-GarnetAmssStats.ps1` and `tools/win/Install-GarnetWlanMac.ps1` (same folder) to Windows. `New-FileCatalog` or `Inf2Cat.exe` must be available ([catalog caveat](#signing)). In elevated PowerShell, preview, install, then reboot:
+## Find a bad driver
 
-   ```powershell
-   .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT -WhatIf
-   .\install-drivers.ps1 -KitDir C:\path\to\qc-output -CertThumbprint YOUR_THUMBPRINT
-   ```
+On a freshly written SSD, in an administrator terminal in the stick's folder:
 
-   Pass exactly one of `-CertThumbprint` (LocalMachine\My) or `-PfxPath`. `-Package NAME` limits the run.
+```powershell
+.\DRIVERS.cmd -ByGroup
+```
+
+It installs one group per run: touch, buttons, battery, Bluetooth, Wi-Fi. Restart and run it again after each one; it checks the last group before installing the next. `-Remove` uninstalls the last group (untested on a phone).
 
 ## qcpmic and qcipcc
 
-These two outputs are only the patched SYS: the installer signs it and overwrites the file of the already installed service. If a service is missing, the installer warns and skips it. Install the stock `qcpmic7280` package from its CAB first; for qcipcc follow [the patch notes](../drivers/qcipcc-patch/README.md) (never start the unpatched qcipcc). Then rerun with `-Package`.
+Each is a complete package: the stock INF with a higher version plus the patched SYS, signed and installed like the others. The unpatched SYS is never installed (never start the unpatched qcipcc: [patch notes](../drivers/qcipcc-patch/README.md)).
+
+- Not chosen: stock package first, then replace its SYS — the stock boot driver can start unpatched.
 
 ## Unmodified packages
 
-The kit also fetches these and the installer adds them as published (Microsoft-signed, no re-signing), in dependency order. Sources and evidence: [provenance](informes/QC_DRIVER_PROVENANCE.md#unmodified-packages-stock-in-sourcesjson). A fresh install of them through the script is untested.
+The kit also fetches these and the installer adds them as published (Microsoft-signed, no re-signing), in dependency order. Sources and evidence: [provenance](informes/QC_DRIVER_PROVENANCE.md#unmodified-packages-stock-in-sourcesjson).
 
 | Use | Package |
 |---|---|
@@ -68,11 +66,11 @@ The kit also fetches these and the installer adds them as published (Microsoft-s
 | Battery: miniclass | `qcbattminiclass8280` |
 | Bluetooth registry | `qcbtaddvscregistry7180` |
 
-SPI also needs the own [miniPEP driver](../drivers/minipep/INSTALL.md); it and the touch driver are built from `drivers/`, outside this kit. Battery checks: [battery setup](informes/WIN_BATTERY.md). Do not install the `qcsubsys8280` / ADSP packages.
+SPI also needs the project's [miniPEP driver](../drivers/minipep/INSTALL.md); the kit builds it and the touch driver from `drivers/`, and installs miniPEP before `qcspi8380`. Battery checks: [battery setup](informes/WIN_BATTERY.md). Do not install the `qcsubsys8280` / ADSP packages.
 
 ## Wi-Fi extras
 
-`qcwlan7180` carries the three required adapter values in its INF ([Wi-Fi recipe](informes/WIFI_WCN399X_PLAN.md)). `amssstats` installs the `GarnetAmssStats` driver. If `GARNET_WLAN_MAC` was set at build time, the installer writes the MAC file where the driver reads it; on a fresh install it may ask for one reboot and a rerun of `Install-GarnetWlanMac.ps1`.
+`qcwlan7180` carries the three required adapter values in its INF ([Wi-Fi recipe](informes/WIFI_WCN399X_PLAN.md)). `amssstats` installs the `GarnetAmssStats` driver. If `GARNET_WLAN_MAC` was set at build time, the installer writes the MAC file where the driver reads it. If the driver has not created that folder yet, `DRIVERS.cmd` writes it on its next run and asks for one more restart.
 
 ## GLINK
 
@@ -80,7 +78,7 @@ SPI also needs the own [miniPEP driver](../drivers/minipep/INSTALL.md); it and t
 
 ## Rollback
 
-`-Rollback` is partial: it restores the `qcipcc` / `qcpmic` boot SYS files, the previous AMSSStats driver and MAC file and, if one was saved, force-binds the previous GLINK package. It does not remove other PnP packages. Untested on-device.
+`install-drivers.ps1 -Rollback` is partial: it restores the previous AMSSStats driver and MAC file and, if one was saved, force-binds the previous GLINK package. It does not remove other PnP packages. Untested on-device.
 
 ## Manual source downloads
 
@@ -111,4 +109,5 @@ The required WLAN extension/BDF and subsystem WPSS resource CABs are also listed
 
 - OBSERVED: kit outputs match the maintainer's reference files (GLINK: signed active SYS equals the generated one excluding signature/checksum; registry DWORDs match). The optional WLAN MAC file is not covered.
 - OBSERVED (2026-12-10): the GLINK package works on-device over two boots (battery, Wi-Fi, Bluetooth, `qcipcc`; no bugchecks). It was installed with the same force-bind method, not through `install-drivers.ps1`.
-- UNKNOWN: a full fresh install through `install-drivers.ps1` has not been run end-to-end; nor has its rollback.
+- OBSERVED (2026-12-22, fresh 25H2 `26200.6584`, G107): all 21 packages installed with `DRIVERS.cmd`, one group per boot; every device Code 0, no crash; the user confirmed touch, buttons, battery, Bluetooth and Wi-Fi.
+- UNKNOWN: all groups in one run (the default) on a phone; any removal or rollback.

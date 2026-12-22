@@ -1,10 +1,12 @@
 # Docs index (2026-12-22)
 
-Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (one entry per image or driver change; read the tail). Minimal recipe: `the minimal recipe history`.
+**[Start here: install Windows on a USB SSD](INSTALL.md)** — Linux setup, first boot, settings, driver limits and return to Android.
+
+Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (one entry per image or driver change; read the tail). Minimal recipe: `the minimal recipe history`.
 
 ## Live docs
 - `docs/STATUS.md` — current state, images, next step, user decisions.
-- `docs/REPLICATION_GUIDE.md` — replication (Windows USB/SSD creation, first boot, G8b minimal, G48/G59/G65 recipes, peripherals, test-signing, BT PAN/SSH, safety).
+- [Technical reference](REPLICATION_GUIDE.md) — Windows versions, USB layouts, boot evidence, peripherals, signing, BT PAN/SSH and safety.
 - `docs/PUBLISH_PLAN.md` — release package and approval gate (publish last).
 - `docs/DOCS_PROCESS.md` — write/curate/archive docs.
 - `docs/DRIVER_KIT.md` — build and install reproducible Qualcomm driver packages without redistributing vendor binaries.

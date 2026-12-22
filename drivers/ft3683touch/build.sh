@@ -20,8 +20,8 @@ SDK=$T/sdk/c
 OSB=$T/osslsigncode-pkg/usr/bin/osslsigncode
 # Shared throwaway test certificate (drivers/minipep/cert); private key
 # stays outside this directory. See drivers/minipep/INSTALL.md for install.
-CERT=${SIGN_PFX:?set SIGN_PFX to your test-signing .pfx}
-CACERT=${SIGN_CER:?set SIGN_CER to its .cer}
+# Without SIGN_PFX only the unsigned SYS is built (the kit installer signs on Windows).
+CERT=${SIGN_PFX:-}
 VERSION=$(sed -n 's/^#define FT_DRIVER_VERSION_STR "\([^"]*\)"$/\1/p' \
   "$D/include/ftversion.h")
 [ -n "$VERSION" ]
@@ -69,6 +69,11 @@ lld-link /nologo /dll /driver /machine:arm64 /subsystem:native /entry:FxDriverEn
   "$WDK/Lib/wdf/kmdf/ARM64/1.15/wdfldr.lib" \
   "$WDK/Lib/wdf/kmdf/ARM64/1.15/wdfdriverentry.lib"
 
+if [ -z "$CERT" ]; then
+  echo "Built unsigned driver: $OUT/Ft3683Touch-unsigned.sys"
+  exit 0
+fi
+CACERT=${SIGN_CER:?set SIGN_CER to its .cer}
 "$OSB" sign -pkcs12 "$CERT" -pass "${SIGN_PFX_PASS:?set SIGN_PFX_PASS}" -h sha256 \
   -n "Garnet FT3683G touch test driver" -i "https://example.invalid" \
   -in "$OUT/Ft3683Touch-unsigned.sys" -out "$OUT/Ft3683Touch.sys"
