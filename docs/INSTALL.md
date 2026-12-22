@@ -206,7 +206,9 @@ If Windows crashes or a driver fails, [install one group at a time](DRIVER_KIT.m
 - **Android:** choose **Start → Power → Shut down**. Once Windows is off,
   disconnect the hub and turn the phone on normally.
 - **Previous Windows drive:** with Windows off, swap drives and [boot again](#3-start-windows).
-- **Remove the drivers:** write the SSD again (section 2). Removal from Windows is not proven.
+- **Remove the drivers:** open `REMOVE_DRIVERS.cmd` on the stick and type `y`. Restart,
+  [boot again](#3-start-windows) and open it once more. Look for `ALL DRIVERS REMOVED`.
+  Use a USB mouse and keyboard. Not tested on the phone yet.
 - **Undo optional settings:** in an administrator PowerShell window, change
   to the stick's folder and run the command below, then restart.
   This restores the saved settings only. Rollback is untested on the phone.

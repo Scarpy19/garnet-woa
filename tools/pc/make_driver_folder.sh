@@ -39,7 +39,7 @@ GARNET_WLAN_MAC=$(<"$data/wifi_mac.txt") GARNET_BT_MAC=$(<"$data/bt_mac.txt") \
   python3 "$repo/tools/qc-drivers/build.py" --firmware-dir "$data" --out-dir "$part/kit" > "$out.log" 2>&1 ||
   { tail -20 "$out.log" >&2; die "driver build failed; full log: $out.log"; }
 for f in DRIVERS.cmd drivers_step.ps1 install-drivers.ps1 Install-GarnetAmssStats.ps1 Install-GarnetWlanMac.ps1 \
-         GARNET.cmd first_run.ps1 garnet_settings.ps1; do
+         REMOVE_DRIVERS.cmd remove_drivers.ps1 GARNET.cmd first_run.ps1 garnet_settings.ps1; do
   cp "$repo/tools/win/$f" "$part/"
 done
 mv "$part" "$out"

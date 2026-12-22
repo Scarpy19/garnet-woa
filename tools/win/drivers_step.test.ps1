@@ -12,7 +12,6 @@ if (-not $Case) {
         'wifi-pending'          = '^(?!.*INSTALL ).*Restart Windows first'
         'new-fail'              = '^(?!.*(INSTALLED|INSTALL qcrpen)).*INSTALL qcpmic .*SOMETHING FAILED'
         'new-missing'           = '^(?!.*(trust|INSTALL )).*Missing on the USB stick: kit.qcwlan7180.*SOMETHING FAILED'
-        'touch-remove'          = 'PNP /delete-driver oem5.inf.*PNP /delete-driver oem1.inf.*REMOVED: touch'
         'new-none-group'        = 'INSTALL ft3683touch.*INSTALLED: touch\.'
         'touch-none-group'      = 'Checking: touch.*INSTALL qcspmi8380.*INSTALLED: buttons\.'
         'touch-no-group'        = '^(?!.*INSTALL ).*Stopped: touch does not work'
@@ -61,6 +60,4 @@ function Get-CimInstance($c) {
 function Get-PnpDeviceProperty($InstanceId, $KeyName) {
     [pscustomobject]@{ Data = $(if ($KeyName -like '*InfPath') { if ($InstanceId -like 'HID*') { 'input.inf' } elseif ($mode -eq 'inbox' -and $InstanceId -like '*0A2B*') { 'genpass.inf' } else { 'oem1.inf' } } else { '1.0' }) }
 }
-function Get-WindowsDriver { $n = 0; foreach ($i in 'qcgpio7280.inf', 'qcgpi7280.inf', 'minipep.inf', 'qcspi8380.inf', 'Ft3683Touch.inf') { $n++; [pscustomobject]@{ OriginalFileName = "x/$i"; Driver = "oem$n.inf" } } }
-function pnputil.exe { "PNP $args" }
-try { if ($mode -eq 'remove') { & "$dir/drivers_step.ps1" -Remove } else { & "$dir/drivers_step.ps1" -ByGroup:([bool]$group) } } finally { [IO.Directory]::Delete($dir, $true) }
+try { & "$dir/drivers_step.ps1" -ByGroup:([bool]$group) } finally { [IO.Directory]::Delete($dir, $true) }

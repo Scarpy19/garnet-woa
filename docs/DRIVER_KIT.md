@@ -8,6 +8,7 @@ The kit downloads pinned Qualcomm packages, applies declarative edits and builds
 | `tools/pc/make_driver_folder.sh OUT` | Everything on Linux: reads the phone's data, prepares the toolchain, builds the kit, collects the Windows scripts |
 | `tools/qc-drivers/build.py` | Builds the kit only (`--package NAME`, `--help`) |
 | `tools/win/DRIVERS.cmd` | Everything on Windows: certificate, all drivers, check after the restart |
+| `tools/win/REMOVE_DRIVERS.cmd` | Removes all of it: disables the drivers, and deletes them after a restart (`-List` on the `.ps1` only shows them) |
 | `tools/win/install-drivers.ps1` | Signs and installs packages only |
 
 ## Signing
@@ -41,7 +42,7 @@ On a freshly written SSD, in an administrator terminal in the stick's folder:
 .\DRIVERS.cmd -ByGroup
 ```
 
-It installs one group per run: touch, buttons, battery, Bluetooth, Wi-Fi. Restart and run it again after each one; it checks the last group before installing the next. `-Remove` uninstalls the last group (untested on a phone).
+It installs one group per run: touch, buttons, battery, Bluetooth, Wi-Fi. Restart and run it again after each one; it checks the last group before installing the next.
 
 ## qcpmic and qcipcc
 

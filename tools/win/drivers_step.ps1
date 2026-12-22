@@ -1,8 +1,8 @@
 # Started elevated by DRIVERS.cmd. First run: installs every driver. After a restart, second run: checks them.
 # Needs next to it: install-drivers.ps1, its two Install-*.ps1 helpers and kit\ (build.py output).
 #   DRIVERS.cmd -ByGroup   to find a bad driver: one group per run, restart and check between runs
-#   DRIVERS.cmd -Remove    uninstall the last installed group
-param([switch]$ByGroup, [switch]$Remove)
+# To remove the drivers: REMOVE_DRIVERS.cmd
+param([switch]$ByGroup)
 $ErrorActionPreference = 'Stop'
 # Id: hardware ID part to check after the restart; none for a driver without its own ACPI device.
 $groups = @(
@@ -123,19 +123,6 @@ $todo = @($groups | Where-Object { -not (Test-Path -LiteralPath (Get-Marker $_))
 if ($ByGroup) { $todo = @($todo | Select-Object -First 1) }
 Start-Transcript -Path (Join-Path $log 'drivers.txt') -Append | Out-Null
 try {
-    if ($Remove) {
-        if (-not $last) { Stop-Here 'Nothing to remove.' Yellow }
-        $installed = Get-WindowsDriver -Online
-        $list = @($last.Drivers); [array]::Reverse($list)
-        foreach ($g in $list) {
-            if ($g.Package -eq 'amssstats') { & (Join-Path $PSScriptRoot 'Install-GarnetAmssStats.ps1') -Rollback | Out-Host; continue }
-            foreach ($d in $installed | Where-Object { (Split-Path $_.OriginalFileName -Leaf) -eq $g.Inf }) {
-                pnputil.exe /delete-driver $d.Driver /uninstall | Out-Host
-            }
-        }
-        Remove-Item -LiteralPath (Get-Marker $last)
-        Stop-Here "REMOVED: $($last.Name). Restart Windows." Yellow
-    }
     if (Test-Path -LiteralPath $pending) { Stop-Here 'Restart Windows first, then open DRIVERS.cmd again.' Yellow }
     # All at once: check only when everything is installed. By group: check the last one before going on.
     $check = if (-not $todo) { $groups } elseif ($ByGroup -and $last) { $last }

@@ -23,7 +23,8 @@ Steps: [optional Windows settings](../../docs/INSTALL.md#5-optional-windows-sett
 
 Steps: [install the drivers](../../docs/INSTALL.md#6-install-the-drivers). Reference: [driver kit](../../docs/DRIVER_KIT.md).
 
-- `DRIVERS.cmd` — double-click launcher; starts `drivers_step.ps1` elevated (`-ByGroup`, `-Remove`).
+- `DRIVERS.cmd` — double-click launcher; starts `drivers_step.ps1` elevated (`-ByGroup`).
+- `REMOVE_DRIVERS.cmd` — double-click launcher; starts `remove_drivers.ps1` elevated.
 - `drivers_step.ps1` — certificate, install, and the check after the restart; log in `results\`.
 
 ## Disk
