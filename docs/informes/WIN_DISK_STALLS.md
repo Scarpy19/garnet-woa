@@ -42,5 +42,5 @@
 - Leftover autologger `glink7280` writes `C:\Users\Scarpy\boot_glink7280.etl`; candidate for removal.
 
 ## Open / next
-- **Decision (user, 2026-12-22):** install Windows on the SSD, after G102 (`STATUS.md` Next).
+- **Decision (user, 2026-12-22):** install Windows on the SSD (`STATUS.md` Next).
 - 30-minute soak dropped by the user (2026-12-22): do not run it. No valid soak exists after change 1.

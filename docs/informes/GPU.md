@@ -1,6 +1,6 @@
 # GPU — current investigation
 
-**OBSERVED:** G99 `d7bf91b8…` is the current GPU DIAG image (G98 USB + G95 CX hold); Windows desktop and USB work, CX remains on in Windows. G98 is the current general verified image, not G99. G95 `cdfa6b9f…` and read-only baseline G91 `813f6a51…` remain available. `docs/STATUS.md`; `patches/recipe-20261126/README.md`.
+**OBSERVED:** GPU work below ran on G99 `d7bf91b8…` (G98 USB + G95 CX hold); the compute runner also passed on G102. Current GPU-line image = G108 (`STATUS.md`): Windows boots, runner not run on it yet. On G99 Windows desktop and USB work, CX remains on in Windows. G95 `cdfa6b9f…` and read-only baseline G91 `813f6a51…` remain available. `docs/STATUS.md`; `patches/recipe-20261126/README.md`.
 
 **OBSERVED:** Windows probes have been built and run, including GPU-SMMU register writes; no Garnet acceleration or display KMD route is known to have been built or tested. Current display is UEFI SimpleFbDxe / Microsoft Basic Display; no acceleration. Do not equate a loaded probe with GPU function.
 

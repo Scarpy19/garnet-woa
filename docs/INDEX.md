@@ -44,7 +44,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
 | `GPU.md` | GPU state, R4/R2/R1 routes, GPU-SMMU contract (§12 1a); full history private in `collect/` |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
-| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); OTG-adapter regression open |
+| `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); late-plug cause and fix (G103–G107) |
 | `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control route |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
