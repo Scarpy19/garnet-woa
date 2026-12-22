@@ -45,13 +45,13 @@ Live tree `sources/Mu-Silicium-v4.1` = G100 since 2026-12-22 (G98 recipe minus o
 
 Order set 2026-12-22 (user: stable base first). Each path has a Knowledge plan with a "Continue (agent)" section.
 
-1. **System disk:** USB SSD as second disk on the same hub, G99, latency under sustained write: flash stick or USB path? (`WIN_DISK_STALLS.md`)
-2. **Solid base image:** boot G101 and G100 separately (approved by user; boots pending), then merge both changes into G102 if both pass (`WIN_VERSIONS.md`, `HW_TUNING.md`).
-3. **GPU G99 current** (`d7bf91b8…`): first A710 compute writing memory from Windows (2026-12-15; `gmuboot` v10 A–E + `garnet-scm` zap PAS 13 + `CP_SET_SECURE_MODE(0)`; owner `GPU.md` §10/§12). Repeatable: one-shot runner PASS on 5 fresh boots (2026-12-15). 20 submissions + ring wrap in one boot PASS (2026-12-22). Clean KMDF design + core tests (M0) and Turnip offline capture (T1) done 2026-12-22 (`collect/2026-12-22-gpu-kmdf/DESIGN.md` §7). Next = driver shell M1, Turnip win32 backend T2 (user approval per GPU write). Offline work can run in parallel with 1–2.
-4. Brightness: load read-only probe stage A only after the base is stable (`HW_TUNING.md`).
-5. USB-C to USB adapter regression, low priority: one G98 boot (`USB_HOST_UEFI.md` Open); optional remaining Astra MINORs.
-6. Simplify qcipcc + qcpmic into normal packages; optional performance tweaks (`collect/offtopic/README.md`).
-7. DEFERRED until the user says so (reconfirmed 2026-12-22): new Windows 11 install on the USB SSD, made from Linux, plus tiny11 ARM64 test. Needs item 1 passed and a booted G101.
+1. **System disk:** SSD test DONE 2026-12-22: the flash stick stalls, the SSD on the same hub does not; Windows moves to the SSD (item 3). 30 min soak dropped by the user (`WIN_DISK_STALLS.md`).
+2. **Solid base image (now):** boot G100, then G101 (approved; boots pending), then merge both changes into G102 if both pass (merge approved by user 2026-12-22) (`WIN_VERSIONS.md`, `HW_TUNING.md`).
+3. **New Windows 11 install on the USB SSD**, made from Linux on this PC, plus tiny11 ARM64 test (user 2026-12-22, no longer deferred): own session, after G102.
+4. **GPU G99 current** (`d7bf91b8…`): first A710 compute writing memory from Windows (2026-12-15; `gmuboot` v10 A–E + `garnet-scm` zap PAS 13 + `CP_SET_SECURE_MODE(0)`; owner `GPU.md` §10/§12). Repeatable: one-shot runner PASS on 5 fresh boots (2026-12-15). 20 submissions + ring wrap in one boot PASS (2026-12-22). Clean KMDF design + core tests (M0) and Turnip offline capture (T1) done 2026-12-22 (`collect/2026-12-22-gpu-kmdf/DESIGN.md` §7). Next = driver shell M1, Turnip win32 backend T2 (user approval per GPU write). Offline work can run in parallel with 1–3.
+5. Brightness: load read-only probe stage A only after the base is stable (`HW_TUNING.md`).
+6. USB-C to USB adapter regression, low priority: one G98 boot (`USB_HOST_UEFI.md` Open); optional remaining Astra MINORs.
+7. Simplify qcipcc + qcpmic into normal packages; optional performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions
 

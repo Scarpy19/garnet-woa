@@ -9,3 +9,7 @@ The former Windows task scripts (`btpan_autoconnect.ps1`, `install_btpan_task.ps
 - `smmuvote_test.ps1`, `smmuw4.ps1` — GPU SMMU vote and CB/GR writes (`drivers/garnet-smmuvote`, private `garnet-smmuw4`); user approval per write.
 - `gmuboot.ps1`, `scm.ps1`, `gmu_rscdump.ps1` — private DIAG GMU/CP bring-up, SCM zap PAS 13 runner and GMU RSC peek dump (needs `garnet-gmuboot`); user approval per GPU write.
 - `resmap.ps1` — read-only dump of `HKLM\HARDWARE\RESOURCEMAP\System Resources`.
+
+## Disk
+
+- `disk_stall_test.ps1` — per-disk write latency, watch and stall events (`docs/informes/WIN_DISK_STALLS.md`); `Write` creates and deletes one test file, never formats.

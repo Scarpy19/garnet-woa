@@ -1,7 +1,8 @@
 # Windows USB system-disk stalls (2026-12-22)
 
 ## Conclusion
-- **INFERRED:** SSH timeouts were caused by Windows system-disk stalls, not Wi-Fi. Why the flash drive stalls so long (flash behaviour or USB path) remains **UNKNOWN**.
+- **INFERRED:** SSH timeouts were caused by Windows system-disk stalls, not Wi-Fi.
+- **INFERRED (strong, test 2026-12-22):** the SanDisk stick is the cause, not the shared USB path (phone port, xHCI, hub): an SSD on the same hub in the same boot had no write over 81 ms while the stick kept stalling. Not separated: stick hardware vs Windows BOT driver (`USBSTOR`); the SSD uses UAS (`UASPStor`).
 
 ## Evidence
 - Evidence bundle: `collect/2026-12-22-ssh-stall/` (`io.txt`, `writers.txt`, `baseline.txt`, `run.txt`, `passive.pcap`, plus `disk.txt`, soak captures and scripts). Boot `14:32:53`.
@@ -16,7 +17,23 @@
 - Soak after change 1 stopped by user after 22 s (7 SSH, 0 failures); no valid before/after comparison. Testing paused by user 2026-12-22 15:32; 30 min soak not done.
 - Client trap: `ControlPersist` can hang callers that pipe stderr (`compute-run.py` does); open the master separately first.
 
+## SSD vs stick test (2026-12-22, G99, boot 16:39:56)
+- Setup: both on the same powered hub. SSD = 500 GB behind a JMicron USB-NVMe bridge `152d:0581` (bridge hides the model; Kingston NV3 per user), erased with user approval, NTFS `S:`. Tool `tools/win/disk_stall_test.ps1`; evidence `collect/2026-12-22-ssd-stall/`.
+- **OBSERVED**, write-through latency per write:
+
+| Disk | Test | MB/s | Median ms | p99 ms | Max ms | Writes >1 s |
+|---|---|---|---|---|---|---|
+| Stick `C:` | 1 MiB sequential, 2 GiB | 2.8 | 63.14 | 5566 | 10152 | 167 / 2048 |
+| Stick `C:` | 4 KiB random, 120 s | 0.4 | 8.67 | 78.55 | 4309 | 3 / 10871 |
+| SSD `S:` | 1 MiB sequential, 8 GiB | 30.6 | 31.89 | 38.83 | 80.6 | 0 / 8192 |
+| SSD `S:` | 4 KiB random, 120 s | 8.4 | 0.42 | 0.62 | 5.2 | 0 / 258711 |
+
+- **OBSERVED:** during the SSD run the stick, with only background load, had 15 of 540 one-second samples over 1 s (max 3.25 s); the SSD had none.
+- **OBSERVED:** no NTFS 147 (threshold 30 s) and no System level 1-3 event from 16:39:50 to after the test.
+- Limits: one boot, ~6.5 min of SSD load; stick test wrote to the live system volume, so Windows I/O competed. Not a soak, and not a test of Windows booting from the SSD.
+
 ## Ruled out
+- **INFERRED:** shared USB path as the cause (test above).
 - **INFERRED:** Wi-Fi is not the cause: connection/SYN-ACK/banner measurements were healthy and no WLAN event overlapped the stalls.
 - OpenSSH bug #2501 does not explain the timeouts: no other live session was logged then.
 
@@ -25,5 +42,5 @@
 - Leftover autologger `glink7280` writes `C:\Users\Scarpy\boot_glink7280.etl`; candidate for removal.
 
 ## Open / next
-- Test: attach a USB SSD as a second disk on the same hub and run a sustained write while monitoring latency. No stalls → the flash stick is guilty; stalls → the USB path is implicated.
-- No valid post-change soak yet; the planned 30-minute soak was not completed.
+- **Decision (user, 2026-12-22):** install Windows on the SSD, after G102 (`STATUS.md` Next).
+- 30-minute soak dropped by the user (2026-12-22): do not run it. No valid soak exists after change 1.
