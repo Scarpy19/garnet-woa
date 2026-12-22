@@ -14,6 +14,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `Platforms/Xiaomi/garnetPkg/garnet.fdf` — recipe
 - `Silicium-ACPI` — submodule: see below
 - `Silicon/Qualcomm/QcomPkg/Library/ErrataPatchesLib/ErrataPatchesLib.c` — recipe
+- `Silicon/Qualcomm/QcomPkg/Library/ErrataPatchesLib/ShellCode.h` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManager.c` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/BootManagerLib/BootManagerLib.inf` — recipe
 - `Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c` — recipe (former G81 mixed file; clean hash pinned)
@@ -193,6 +194,7 @@ Snapshot of `git status --porcelain --untracked-files=all`; ignored build output
 - `MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.h` — recipe
 - `MdeModulePkg/MdeModulePkg.dec` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h` — recipe
+- `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf` — recipe
 - `MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c` — recipe
 - `SecurityPkg/Library/AuthVariableLib/AuthService.c` — recipe
 - `SecurityPkg/Library/AuthVariableLib/AuthVariableLib.inf` — recipe

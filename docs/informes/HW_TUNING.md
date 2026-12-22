@@ -24,7 +24,7 @@ Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given
 - Remove the `HYP Reserved` entry, do not turn it into `Conv`: it runs 4 MiB past the partition end (`0x83FC00000`), owner UNKNOWN.
 - Zeroes in a dump do not prove memory is free: the WPSS range also reads zero.
 - Kernel (256) stays reserved by user decision; excluding it, class A = 484.9 MiB.
-- First test = G100 (G98 minus `HYP Reserved`): built 2026-12-22, boot pending. PASS: ~6953 MB visible, RAM ends at `0x83FC00000`, `tools/win/ram_fill.ps1 -LeaveFreeMB 200` 0 mismatches with minimum free < 252 MB, no WHEA. Then one block per image.
+- OBSERVED (G100 = G98 minus `HYP Reserved`, one boot 2026-12-22): PASS. 6953 MB visible (was 6701), range ends at `0x83FC00000`; `tools/win/ram_fill.ps1 -LeaveFreeMB 200` (peak 5248 MB, min free 178.1 MB, about 2 min hold, 8 checks) 0 mismatches, WHEA 0. Next blocks: one per image.
 - ADSP carveout vs Windows RAM: `ADSP_LOAD_PLAN.md` §7.
 
 ## Brightness

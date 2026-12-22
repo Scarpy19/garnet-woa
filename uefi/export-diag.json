@@ -33,6 +33,6 @@
   "clean_sha256": {
     "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.c": "3bafcdbd60d29ddbedf77c121dc8b0940a692cea70529a1b5d09c39f81d61e3c",
     "Silicon/Silicium/SiliciumPkg/Library/KernelErrataPatcherLib/KernelErrataPatcherLib.inf": "70d0a94a99362e71d6bdfe113d097053295f546cae7b09d25538a568aaff2d4c",
-    "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c": "51fa271e996234ebc304632dae161a0b2c0e96bfefb6eb764e517a026d60f057"
+    "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c": "94ec21b717a9c6f57f2a133eefc8fc9a8aecca2b4569c8a882b61da61847b4d3"
   }
 }

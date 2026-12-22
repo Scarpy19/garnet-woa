@@ -32,6 +32,10 @@ GROUPS = {
             "Platforms/Xiaomi/garnetPkg/garnet.dsc",
             "Platforms/Xiaomi/garnetPkg/garnet.fdf"],
         "0012-garnet-phy-gate": ["Platforms/Xiaomi/garnetPkg/garnet.dsc"],
+        "0021-gic-routine-registers": [
+            "Silicon/Qualcomm/QcomPkg/Library/ErrataPatchesLib/ShellCode.h"],
+        "0022-hyp-reserved-ram": [
+            "Platforms/Xiaomi/garnetPkg/Library/MemoryMapLib/MemoryMapLib.c"],
     },
     "Mu_Basecore": {
         "0001-arm-timers": [
@@ -79,6 +83,11 @@ GROUPS = {
         "0018-xhci-fatal-retry": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
         "0019-xhci-pending-portsc": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
         "0020-xhci-hub-port-14": ["MdeModulePkg/Bus/Pci/XhciDxe/XhciSched.c"],
+        "0021-xhci-release-hsphy": ["MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c"],
+        "0022-usb-no-ss-retry": [
+            "MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h",
+            "MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf",
+            "MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c"],
     },
     "Binaries": {"0001-pil-config": ["garnet/RawFiles/uefipil.cfg"]},
 }

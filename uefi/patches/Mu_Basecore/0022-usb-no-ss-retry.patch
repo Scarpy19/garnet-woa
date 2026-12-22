@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] usb skip superspeed retries on garnet
+
+The port is USB 2.0 only; SS-capable devices got 3 useless resets each.
+
+---
+diff --git a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h
+index e229b16..c83f825 100644
+--- a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h
++++ b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBus.h
+@@ -17,6 +17,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
+ 
+ #include <Library/BaseLib.h>
+ #include <Library/DebugLib.h>
++#include <Library/PcdLib.h>
+ #include <Library/BaseMemoryLib.h>
+ #include <Library/UefiDriverEntryPoint.h>
+ #include <Library/UefiBootServicesTableLib.h>
+diff --git a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+index d7bd52f..2287a97 100644
+--- a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
++++ b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
+@@ -33,6 +33,7 @@
+ 
+ [Packages]
+   MdePkg/MdePkg.dec
++  MdeModulePkg/MdeModulePkg.dec
+ 
+ 
+ [LibraryClasses]
+@@ -44,6 +45,10 @@
+   BaseMemoryLib
+   DebugLib
+   ReportStatusCodeLib
++  PcdLib
++
++[FeaturePcd]
++  gEfiMdeModulePkgTokenSpaceGuid.PcdGarnetXhciPhyQuirks ## CONSUMES
+ 
+ 
+ [Protocols]
+diff --git a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c
+index 3d105c9..51a2bfb 100644
+--- a/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c
++++ b/MdeModulePkg/Bus/Usb/UsbBusDxe/UsbEnumer.c
+@@ -865,7 +865,9 @@ DeviceRetry:
+ 
+   // Below code is ensuring the device can be executed with SS.
+   // Some device FW might execute with SS later but it would produce failure if the device is already enumerated with HS.
+-  if (  (RetryCount > 0)
++  // Garnet routes USB 2.0 only, so the retries can never reach SS there.
++  if (  !FeaturePcdGet (PcdGarnetXhciPhyQuirks)
++     && (RetryCount > 0)
+      && (Bus->Usb2Hc != NULL)
+      && (Bus->Usb2Hc->MajorRevision >= 0x3)
+      && (Child->IsSSDev)

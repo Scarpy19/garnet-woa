@@ -1,4 +1,4 @@
-# Status (2026-12-22) — G98 verified; G100/G101 built, not booted
+# Status (2026-12-22) — G107 = verified public recipe; late-plugged USB hub fixed
 
 Log: `the per-boot image history` (authoritative per-image hashes/commands). Owners: `docs/INDEX.md`.
 
@@ -6,7 +6,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 | Image | SHA-256 | Role |
 |---|---|---|
-| `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | **current verified image**: G97 + 0019/0020 (pending PORTSC sentinel/PR reject, hub port 14/15 alias); 2026-12-14: Windows on maintainer hub OK |
+| `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | previous verified image (superseded by G107): G97 + 0019/0020 (pending PORTSC sentinel/PR reject, hub port 14/15 alias); 2026-12-14: Windows on maintainer hub OK |
 | `g97` | `568d0961c5ab3b7d2f1221407be02bf4c7da27f8fae3fccabc8d34c7dd39f9aa` | previous verified image / USB rollback: G89 + PR #1 0007–0011 + follow-ups 0012–0018 (garnet HS PHY tune; owner `USB_HOST_UEFI.md`); 2026-12-14: Windows on maintainer hub + external Sitecom ACN-5003 OK |
 | `g89` | `f9bacaf9bec50d0e06f55993492d092324798b030ddd3406c6ce871b316ceff7` | previous verified image / rollback: Mu XhciDxe from source + DMA bounce + xHCI MMIO window (owner `USB_HOST_UEFI.md`); booted 2026-12-11: Windows, kbd/mouse, Wi-Fi, 0 problem devices |
 | `g82` | `37bb72c3d45a283a7e92cbe7c884efd97a72b85df41369091a2cf93864af1fb8` | older rollback: clean Wi-Fi recipe rebuilt from the published series; Qualcomm (stock binary) XhciDxe `708007cf…`, not Mu (Mu from G89); G82 boots 1–2 and kit checks (per-boot log 200–206) |
@@ -16,18 +16,20 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback: recipe without ADSP (detail `REPLICATION_GUIDE.md`) |
 | `g8b` | `51b1854c2d4007f8765e849346281b86bd16a09174904b93e245e1f9136fff23` | minimal recipe (detail `REPLICATION_GUIDE.md`) |
 | `g99` | `d7bf91b8ff308e899bdf1b9c80d314568ce8cef8f683f5b2a4cdbbab538a8624` | GPU line current (DIAG, `sources/g85-clean`): G98 recipe + G95 CX hold; booted 2026-12-14: Windows + USB OK, `GD:CXHOLD gdscr=f822f000` (owner `GPU.md` §10/§12) |
-| `g100` | `a285d3203d8c35820cc65a4d3adcc27f58ea42e30d2298991b314afc27878d12` | built 2026-12-22, **boot pending**: G98 minus the `HYP Reserved` memory-map entry, expected +252 MiB (owner `HW_TUNING.md`) |
-| `g101` | `9346da4e29d5211dcf22d366a8c8c4bf83d6dcf1407ca37603d6cfa5513d573e` | built 2026-12-22, **boot pending**: G99 + GIC routine register fix for 26H2 (owner `WIN_VERSIONS.md`) |
+| `g100` | `a285d3203d8c35820cc65a4d3adcc27f58ea42e30d2298991b314afc27878d12` | booted 2026-12-22, **PASS**: G98 minus the `HYP Reserved` memory-map entry, +252 MiB (owner `HW_TUNING.md`) |
+| `g101` | `9346da4e29d5211dcf22d366a8c8c4bf83d6dcf1407ca37603d6cfa5513d573e` | booted 2026-12-22, **PASS** on 23H2: G99 + GIC routine register fix for 26H2 (owner `WIN_VERSIONS.md`) |
+| `g102` | `3acc9033f4321cbb861c0f765f6b357319c72a57a6bf3e6ba24012148ebe9f01` | built 2026-12-22, booted 2026-12-22, **PASS** (RAM test + GPU compute): G101 + G100 memory-map change (merge, `sources/g85-clean`) |
+| `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, booted 2026-12-22, **PASS**: G98 + memory-map, GIC, HS PHY release and no SuperSpeed retries (owner `USB_HOST_UEFI.md`) |
 | `g95` | `cdfa6b9fdb952803b54f1d3dd298f60604a5ff72d402d1969ea72b31688a2351` | GPU line (DIAG, from `sources/g85-clean`): CX GDSC kept on into Windows; booted 2026-12-11 (owner `GPU.md` §10/§12) |
 | `g91` | `813f6a51a594cfe5e2b6a3ceef69481b08b9f1f1356ca4e61687c6f3c891843f` | GPU line read-only baseline (DIAG; owner `GPU.md` §12) |
 
 Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
-Live tree `sources/Mu-Silicium-v4.1` = G100 since 2026-12-22 (G98 recipe minus one memory-map entry); do not run `uefi/export.sh` for publishing until G100 passes. `sources/g85-clean` = G101. G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
+Live tree `sources/Mu-Silicium-v4.1` = G107 since 2026-12-22 (G98 recipe + memory-map entry removed, GIC registers, HS PHY release, no SuperSpeed retries); do not run `uefi/export.sh` for publishing without user approval (G100 passed 2026-12-22). `sources/g85-clean` = G105 (DIAG, G102 + USB trace/PHY release). G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 
 ## Working result
 
-- **G98 current verified** (owner `USB_HOST_UEFI.md`): open-source xHCI host + garnet HS PHY tune (G97) + 0019/0020 hardening; fixes external Terminus FE1.1s hub; image chain and screen lines there.
+- **G98, base of G107** (owner `USB_HOST_UEFI.md`): open-source xHCI host + garnet HS PHY tune (G97) + 0019/0020 hardening; fixes external Terminus FE1.1s hub; image chain and screen lines there.
 - **OBSERVED (G57; reconfirmed G59):** ADSP in UEFI; qcipcc oem15 (`0x0ED10000`), qcrpen oem13, qcGLINK oem14 (replaced since, `WIN_BATTERY.md` §7), QcPmicGlink8280 oem10, qcbattminiclass8280 oem16 → five devices OK; `Win32_Battery` `N16_5100mah`, AC; no interrupt storm. Owners `WIN_BATTERY.md`, `ADSP_LOAD_PLAN.md`.
 
 ## BT (DONE; owner `BT_HW_FACTS.md`)
@@ -46,11 +48,11 @@ Live tree `sources/Mu-Silicium-v4.1` = G100 since 2026-12-22 (G98 recipe minus o
 Order set 2026-12-22 (user: stable base first). Each path has a Knowledge plan with a "Continue (agent)" section.
 
 1. **System disk:** SSD test DONE 2026-12-22: the flash stick stalls, the SSD on the same hub does not; Windows moves to the SSD (item 3). 30 min soak dropped by the user (`WIN_DISK_STALLS.md`).
-2. **Solid base image (now):** boot G100, then G101 (approved; boots pending), then merge both changes into G102 if both pass (merge approved by user 2026-12-22) (`WIN_VERSIONS.md`, `HW_TUNING.md`).
-3. **New Windows 11 install on the USB SSD**, made from Linux on this PC, plus tiny11 ARM64 test (user 2026-12-22, no longer deferred): own session, after G102.
+2. **Solid base image: DONE.** G100 and G101 PASS 2026-12-22; merge G102 PASS (RAM test + GPU compute). `uefi/` has both changes (`Mu-Silicium/0021`, `0022`); the exact public recipe is G107 `cdaece77…` (+ `Mu_Basecore/0021` USB late-plug fix, 0022 no SuperSpeed retries), PASS 2026-12-22. Late-plug fault fixed: the ADSP left the HS PHY in non-driving mode (owner `USB_HOST_UEFI.md`) (`WIN_VERSIONS.md`, `HW_TUNING.md`).
+3. **New Windows 11 install on the USB SSD**, made from Linux on this PC, plus tiny11 ARM64 test (user 2026-12-22, no longer deferred): **next**, own session, on G107.
 4. **GPU G99 current** (`d7bf91b8…`): first A710 compute writing memory from Windows (2026-12-15; `gmuboot` v10 A–E + `garnet-scm` zap PAS 13 + `CP_SET_SECURE_MODE(0)`; owner `GPU.md` §10/§12). Repeatable: one-shot runner PASS on 5 fresh boots (2026-12-15). 20 submissions + ring wrap in one boot PASS (2026-12-22). Clean KMDF design + core tests (M0) and Turnip offline capture (T1) done 2026-12-22 (`collect/2026-12-22-gpu-kmdf/DESIGN.md` §7). Next = driver shell M1, Turnip win32 backend T2 (user approval per GPU write). Offline work can run in parallel with 1–3.
 5. Brightness: load read-only probe stage A only after the base is stable (`HW_TUNING.md`).
-6. USB-C to USB adapter regression, low priority: one G98 boot (`USB_HOST_UEFI.md` Open); optional remaining Astra MINORs.
+6. USB-C to USB adapter works on G107 (2026-12-22, `USB_HOST_UEFI.md`); optional remaining Astra MINORs.
 7. Simplify qcipcc + qcpmic into normal packages; optional performance tweaks (`collect/offtopic/README.md`).
 
 ## Decisions

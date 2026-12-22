@@ -1,6 +1,6 @@
 # Garnet UEFI series
 
-The series carries the G98 recipe, the current verified image ([status](../docs/STATUS.md)): clean Wi-Fi recipe plus open-source xHCI host (G89: DMA bounce, xHCI MMIO window fix) and hub enumeration fixes 0007–0020 (PR #1 + follow-ups, garnet HS PHY tune; `docs/informes/USB_HOST_UEFI.md`). Byte-for-byte reproduction from a fresh checkout was last checked on G80/G82. G81 GPU diagnostics are excluded. The patches target
+The series carries the G107 recipe, the current verified image ([status](../docs/STATUS.md)). Base G98: clean Wi-Fi recipe plus open-source xHCI host (G89: DMA bounce, xHCI MMIO window fix) and hub enumeration fixes 0007–0020 (PR #1 + follow-ups, garnet HS PHY tune; `docs/informes/USB_HOST_UEFI.md`). On top of G98: 0021 (injected GIC routine no longer clobbers callee-saved registers; boot-tested on 23H2 only) and 0022 (`HYP Reserved` returned as RAM, +252 MiB); `Mu_Basecore/0021` releases the HS PHY when the ADSP leaves it non-driving (hub plugged after the menu was not detected); `Mu_Basecore/0022` skips SuperSpeed retries (USB 2.0-only port). Byte-for-byte reproduction from a fresh checkout was last checked on G80/G82. G81 GPU diagnostics are excluded. The patches target
 Mu-Silicium `6b3d90b79e191e08171bfedd3980234a7e49d340` and its recursively
 pinned submodules. See `CLASSIFICATION.md` for the live-tree inventory.
 

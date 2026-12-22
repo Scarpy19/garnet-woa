@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Garnet UEFI contributors <noreply@example.invalid>
+Subject: [PATCH] xhci release hsphy from non-driving mode
+
+The ADSP can leave the garnet HS PHY non-driving, which hides a late plug.
+
+---
+diff --git a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+index 6ecdd92..15812a9 100644
+--- a/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
++++ b/MdeModulePkg/Bus/Pci/XhciDxe/Xhci.c
+@@ -427,6 +427,40 @@ XhcSetState (
+   return Status;
+ }
+ 
++/**
++  Release the garnet HS PHY from the non-driving mode the ADSP leaves behind.
++
++  ADSP charger detection sets UTMI_CTRL0.OPMODE=1, CTRL2.SUSPEND_N_SEL and the
++  CFG0 override, and does not always undo it; the port then never sees a
++  connect. Wait about 2 s (20 root hub polls) so a running detection can finish.
++
++  @param  State  PORTSC of root port 0.
++
++**/
++STATIC
++VOID
++XhcReleaseHsPhy (
++  IN UINT32  State
++  )
++{
++  STATIC UINT32  Stuck;
++
++  if (((State & XHC_PORTSC_CCS) != 0) || ((MmioRead32 (0x088E303C) & BIT3) == 0)) {
++    Stuck = 0;
++    return;
++  }
++
++  if (++Stuck < 20) {
++    return;
++  }
++
++  Stuck = 0;
++  MmioAnd32 (0x088E3094, (UINT32) ~(BIT0 | BIT1));
++  MmioAnd32 (0x088E303C, (UINT32) ~(BIT3 | BIT4));
++  MmioAnd32 (0x088E3064, (UINT32) ~BIT3);
++  DEBUG ((DEBUG_WARN, "Xhc PHY released from non-driving mode\n"));
++}
++
+ /**
+   Retrieves the current status of a USB root hub port.
+ 
+@@ -481,6 +515,9 @@ XhcGetRootHubPortStatus (
+   PortStatus->PortChangeStatus = 0;
+ 
+   State = XhcReadOpReg (Xhc, Offset);
++  if (FeaturePcdGet (PcdGarnetXhciPhyQuirks) && (PortNumber == 0)) {
++    XhcReleaseHsPhy (State);
++  }
+ 
+   PortSpeed = (State & XHC_PORTSC_PS) >> 10;
+ 
