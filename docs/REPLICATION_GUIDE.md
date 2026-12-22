@@ -93,13 +93,13 @@ If you do it by hand:
 - BCD-SYS names the fallback loader `BOOTX64.efi`; copy `bootmgfw.efi` to `EFI/BOOT/bootaa64.efi` yourself. It does not turn `testsigning` on.
 - Its AppImage bundles its own tools: `attr`, `fatattr`, `pev` and `libhivex-bin` are not needed.
 
-**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). With no network connected, "I don't have internet" was offered and used (the `BypassNRO` route, INFERRED). **UNKNOWN:** first start with network (`HideOnlineAccountScreens`) and the step-4 desktop checks. Method suggested by a contributor.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). With no network connected, "I don't have internet" was offered and used (the `BypassNRO` route, INFERRED). **UNKNOWN:** first start with network (`HideOnlineAccountScreens`). Method suggested by a contributor.
 
 - Not chosen: hand-made BCD — BCD-SYS already does it.
 
 ### First boot of the SSD
 
-**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. **UNKNOWN:** all step-4 checks (disks, cores, BCD, problem devices).
+**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. Desktop checks: Disk Management shows only the SSD (no UFS), 8 processors, test mode on. **UNKNOWN:** the other BCD values and the problem device list.
 
 The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub is needed by then. Swap only while Windows is off.
 
