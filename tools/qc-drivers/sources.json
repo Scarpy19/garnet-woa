@@ -61,7 +61,7 @@
   "qcbt7180": {
     "cab": "7180_CLS/200.0.32.0/qcbtfmuart7180.cab",
     "sha256": "26e6958f0ae9863f55ac5a27f39a96931473e983dbd0e27ffe661f7bbe3fb886",
-    "files": {"qcbtfmuart7180.inf": "66b031e4dcc051fccf83903f4a928831568eb78560f6232ffef79cfe16133298", "qcbtfmuart7180.sys": "2610f59eaff1cbe62d173d8099163d4429a62baaa31dfde645f867ec13e63a5f", "crbtfw32.tlv": "002e985837a54430ad7d1d7023f8a86c69b4ea7f4f5a27e0ff156e33bbffd0af"}
+    "files": {"crnv32.bin": "4b6b322f18762faef5204f2cb936f7d761546b303c40b443f37fbd4fa1ce2748", "crnv32u.bin": "725e2f8595eaa6f2463130f0d328145e3cbf8629f2ada363e290995c280c50c0", "qcbtfmuart7180.inf": "66b031e4dcc051fccf83903f4a928831568eb78560f6232ffef79cfe16133298", "qcbtfmuart7180.sys": "2610f59eaff1cbe62d173d8099163d4429a62baaa31dfde645f867ec13e63a5f", "crbtfw32.tlv": "002e985837a54430ad7d1d7023f8a86c69b4ea7f4f5a27e0ff156e33bbffd0af"}
   },
   "qcgpio7280": {
     "stock": true,

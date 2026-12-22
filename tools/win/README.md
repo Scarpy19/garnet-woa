@@ -10,6 +10,15 @@ The former Windows task scripts (`btpan_autoconnect.ps1`, `install_btpan_task.ps
 - `gmuboot.ps1`, `scm.ps1`, `gmu_rscdump.ps1` — private DIAG GMU/CP bring-up, SCM zap PAS 13 runner and GMU RSC peek dump (needs `garnet-gmuboot`); user approval per GPU write.
 - `resmap.ps1` — read-only dump of `HKLM\HARDWARE\RESOURCEMAP\System Resources`.
 
+## Windows settings
+
+Steps: [replication guide](../../docs/REPLICATION_GUIDE.md#windows-settings).
+
+- `GARNET.cmd` — double-click launcher; starts `first_run.ps1` elevated.
+- `first_run.ps1` — baseline, settings, and the check after the restart; logs in `results\`.
+- `garnet_settings.ps1` — the settings (`-Defender`, `-Read`, `-Rollback`); works alone too.
+- `*.test.ps1` — self-checks, run on Linux with `pwsh -NoProfile -File`.
+
 ## Disk
 
 - `disk_stall_test.ps1` — per-disk write latency, watch and stall events (`docs/informes/WIN_DISK_STALLS.md`); `Write` creates and deletes one test file, never formats.

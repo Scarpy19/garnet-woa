@@ -19,6 +19,8 @@ On Linux, install the upstream build prerequisites described in Mu-Silicium
 
 ```bash
 ./uefi/setup.sh /path/to/new-checkout
+python3 -m venv /path/to/venv
+/path/to/venv/bin/pip install -r /path/to/new-checkout/pip-requirements.txt
 UEFI_PYTHON=/path/to/venv/bin/python ./uefi/build.sh /path/to/new-checkout
 ```
 

@@ -4,7 +4,7 @@ The kit stages drivers from pinned upstream sources and applies declarative INF 
 
 ## Requirements
 
-- Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads. The own `amssstats` driver also needs clang-cl, lld-link and the [KMDF toolchain](informes/KMDF_TOOLCHAIN.md).
+- Linux: Python 3, `cabextract`, `adb` (Android platform-tools); network access for pinned downloads. Set up the [KMDF toolchain](informes/KMDF_TOOLCHAIN.md) first (clang-cl, lld-link): the full build includes the own `amssstats` driver and fails without it.
 - Windows: Windows 11 ARM64, elevated 64-bit PowerShell, test-signing enabled, and a certificate you control. Keep the private key private. The installer signs staged SYS/catalog files with your certificate.
 
 Create and trust your test certificate and enable test-signing using the
@@ -23,14 +23,14 @@ certificate thumbprint (`$cert.Thumbprint`) or a PFX. Rules: [Signing](#signing)
 
 ## Build and install
 
-1. On Linux, optionally copy `tools/local.env.example` to `tools/local.env` and set `GARNET_WLAN_MAC` / `GARNET_BT_MAC`. Without them no Wi-Fi MAC file is written and the Bluetooth NVM files keep the address they contain ([MAC notes](informes/MAC_AUTOSOURCE.md)).
-2. Obtain firmware from your own phone using read-only ADB, for example:
+1. On Linux, copy `tools/local.env.example` to `tools/local.env` and set `GARNET_WLAN_MAC` / `GARNET_BT_MAC` to your phone's addresses ([MAC notes](informes/MAC_AUTOSOURCE.md)). Without them no Wi-Fi MAC file is written and Bluetooth keeps Qualcomm's placeholder address, the same on every phone (the build warns).
+2. Copy the Wi-Fi board file from your own phone, in Android, with read-only ADB:
 
    ```sh
-   adb -s "$GARNET_ADB_SERIAL" pull /vendor/firmware/adrastea/bd_n16g.bin /tmp/bd_n16g.bin
+   adb -s "$GARNET_ADB_SERIAL" pull /vendor/firmware/adrastea/bd_n16g.bin /path/to/firmware/
    ```
 
-   Adjust source paths to the files present on your phone; `adb pull` is read-only. Prepare a directory containing `bd_n16g.bin` (or `bdwlan.bin`) and Bluetooth `crnv32.bin` plus `crnv32u.bin`, then pass it with `--firmware-dir`. Do not use files from another device.
+   Do not use a file from another device. Bluetooth needs nothing from the phone: its firmware and NVM come from the pinned CAB. Do not replace them with Android's `crnv32*.bin`: the radio goes to [Error](informes/BT_HW_FACTS.md#known-failure-modes).
 3. Build from the repository root:
 
    ```sh
@@ -103,7 +103,7 @@ The required WLAN extension/BDF and subsystem WPSS resource CABs are also listed
 
 - `cabextract` missing: install it through your Linux distribution's package manager.
 - Hash mismatch: remove the affected file under `tools/qc-drivers/cache/` and retry; do not bypass verification or use a modified source.
-- Missing WLAN/BT firmware: check the required filenames above and use files extracted read-only from this phone.
+- Missing WLAN firmware: `--firmware-dir` must hold your phone's `bd_n16g.bin`.
 - MAC validation error: use a six-byte unicast MAC, or leave the variable blank.
 - Signing/install errors: verify test-signing, certificate trust/private-key access, elevation, and ARM64 Windows. `-WhatIf` previews actions but cannot validate signatures or device behavior.
 

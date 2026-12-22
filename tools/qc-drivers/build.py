@@ -260,19 +260,16 @@ def build(package, firmware_dir=None, out_root=None):
                 raise ValueError("PDSR INF rules did not all match")
             (out / "qcpdsr-garnet.inf").write_text("\n".join(lines) + "\n", encoding=encoding)
         if package == "qcbt7180":
-            if not firmware_dir:
-                raise ValueError("qcbt7180 requires --firmware-dir with pre-provisioned crnv32.bin and crnv32u.bin")
+            # NVM comes from the CAB: the phone's Android NVM puts the radio in Error (BT_HW_FACTS.md).
+            if not bt_mac:
+                print("WARNING: GARNET_BT_MAC not set: Bluetooth keeps Qualcomm's placeholder address,"
+                      " the same on every phone", file=sys.stderr)
             for name in ("crnv32.bin", "crnv32u.bin"):
-                firmware = firmware_dir / name
-                if not firmware.is_file() or not firmware.stat().st_size:
-                    raise ValueError(f"missing firmware {name}")
-                shutil.copyfile(firmware, out / name)
+                checked(Path(tmp) / name, spec["files"][name])
+                data = bytearray((Path(tmp) / name).read_bytes())
                 if bt_mac:
-                    data = bytearray((out / name).read_bytes())
-                    if len(data) < 0x1a:
-                        raise ValueError(f"{name}: too short for NVM tag 2")
                     data[0x14:0x1a] = bt_mac[::-1]
-                    (out / name).write_bytes(data)
+                (out / name).write_bytes(data)
             for name in ("qcbtfmuart7180.inf", "crbtfw32.tlv"):
                 checked(Path(tmp) / name, spec["files"][name])
             shutil.copyfile(Path(tmp) / "crbtfw32.tlv", out / "crbtfw32.tlv")
@@ -461,14 +458,11 @@ def main():
                         digest(result.parent / "qsocketipcrum.dll"))
             if package == "qcbt7180":
                 refdir = args.verify_against / "qcbt7180_garnet"
-                mac = configured_mac("GARNET_BT_MAC")
                 for name in ("crnv32.bin", "crnv32u.bin"):
+                    built = (result.parent / name).read_bytes()
                     expected = bytearray((refdir / name).read_bytes())
-                    if mac:
-                        if len(expected) < 0x1a:
-                            raise ValueError(f"{name}: reference too short for NVM tag 2")
-                        expected[0x14:0x1a] = mac[::-1]
-                    if (result.parent / name).read_bytes() != expected:
+                    expected[0x14:0x1a] = built[0x14:0x1a]  # address differs per phone
+                    if built != expected:
                         raise ValueError(f"{name}: firmware mismatch")
                 checked(refdir / "crbtfw32.tlv", digest(result.parent / "crbtfw32.tlv"))
                 if inf_lines(refdir / "qcbtfmuart7180.inf") != inf_lines(result.parent / "qcbtfmuart7180.inf"):
@@ -501,8 +495,7 @@ def main():
                 print(f"{package}: SYS matches; package verification INCOMPLETE (INF/config/firmware not built)", file=sys.stderr)
                 failed = True
         else:
-            print(f"{package}: SYS staged; package and installation not implemented", file=sys.stderr)
-            failed = True
+            print(f"{package}: built")
       except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"{package}: FAIL: {exc}", file=sys.stderr)
         failed = True

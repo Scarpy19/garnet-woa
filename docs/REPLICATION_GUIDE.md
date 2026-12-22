@@ -54,7 +54,7 @@ Rufus ran on a separate Windows PC. Settings used:
 
 BCD read back on the running Windows USB (2026-12-10): `{current}` winload.efi, `locale en-GB`, `testsigning Yes`, `recoveryenabled No`, `nx OptIn`, `bootmenupolicy Standard`, `isolatedcontext Yes`; `{bootmgr}` default `{current}`, `timeout 30`. Only `testsigning` was set by hand (section 4); the rest are Rufus/Windows defaults.
 
-For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on garnet: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
+For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on 23H2: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
 
 ### Windows 11 25H2 installer USB
 
@@ -124,9 +124,30 @@ Before: the script must have ended with `OK: Windows is on ...`. Connect only th
    | BCD | `testsigning Yes`, `recoveryenabled No`, `hypervisorlaunchtype Off` |
    | Problem devices | some, until the project drivers are installed |
 
-5. Then SSH ([section 6](#6-pc--windows-link)) and drivers ([section 4](#4-test-signed-driver-install), [driver kit](DRIVER_KIT.md)). They were only validated on 23H2.
+5. Optional, before connecting any network: apply the [Windows settings](#windows-settings).
+6. Then SSH ([section 6](#6-pc--windows-link)) and drivers ([section 4](#4-test-signed-driver-install), [driver kit](DRIVER_KIT.md)). They were only validated on 23H2.
 
 If it fails: note the last visible line or the stop code. To go back, disconnect the SSD and boot the previous Windows disk with the same image.
+
+### Windows settings
+
+Optional. Stops background disk and network work on the USB system disk: Windows Update, driver downloads, Store and Edge updates, SysMain, hibernation, USB selective suspend and, if you choose, Defender. **Security cost:** no automatic security updates; with Defender off, no antivirus either.
+
+1. On the PC, copy the three files to any USB data stick (FAT32 or exFAT), all in the same folder:
+
+   ```sh
+   cp tools/win/GARNET.cmd tools/win/first_run.ps1 tools/win/garnet_settings.ps1 /path/to/usb-stick/
+   ```
+
+2. On the phone, with no network, plug the stick into the hub (do not touch the Windows disk) and double-click `GARNET.cmd`. Accept the administrator prompt, choose whether to turn Defender off and follow the window: for Defender it asks you to turn Tamper Protection off by hand.
+3. At `RUN 1 FINISHED`, restart Windows and repeat the same `fastboot boot`. At `SOMETHING FAILED`, do not restart; read `results\apply.txt`.
+4. Open `GARNET.cmd` again: it sees the restart and only checks. At `RUN 2 FINISHED`, compare the `Now` and `Wanted` columns.
+
+The stick keeps the logs in `results\`: `before.txt`, `apply.txt`, `after.txt` and `problem_devices.csv` (devices without a working driver).
+
+To undo, in an elevated PowerShell in the stick's folder: `powershell -ExecutionPolicy Bypass -File garnet_settings.ps1 -Rollback`, then restart. It restores the state saved in `C:\garnet\settings_backup.xml` by the first run.
+
+Status: tested against a simulated Windows only; on a real 25H2 **UNKNOWN**.
 
 ## 4. Test-signed driver install
 
