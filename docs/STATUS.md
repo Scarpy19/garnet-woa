@@ -25,7 +25,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 Deleted 2026-12-14: `g96` (superseded by G97). Deleted 2026-12-11: `g81`, `g83/g84/g86–g88` (intermediates; results: per-boot log). `Mu-garnet.img` = last build output; use numbered images. G79 `a145c1c2…` deleted 2026-12-09 (superseded by G80); G78 `adf8c0ee…` deleted 2026-12-08 (discarded route; sources in `the private UEFI source history`).
 
-Live tree `sources/Mu-Silicium-v4.1` = G107 since 2026-12-22 (G98 recipe + memory-map entry removed, GIC registers, HS PHY release, no SuperSpeed retries); do not run `uefi/export.sh` for publishing without user approval (G100 passed 2026-12-22). `sources/g85-clean` = G105 (DIAG, G102 + USB trace/PHY release). G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
+Live tree `sources/Mu-Silicium-v4.1` = G107 since 2026-12-22 (G98 recipe + memory-map entry removed, GIC registers, HS PHY release, no SuperSpeed retries); do not run `uefi/export.sh` for publishing without user approval (G100 passed 2026-12-22). `sources/g85-clean` = G108 `76d1f4ba…` (GPU line, DIAG: G102 + both USB fixes; booted 2026-12-22, PASS). G98 recipe (G97 integrated 2026-12-14 + 0019/0020; backup `patches/recipe-20261126/pre-g97-integrate.tar.xz`); G81 DIAG removed 2026-12-11 (backup `patches/recipe-20261126/g81-diag-live-backup-20261211.tar.xz`).
 
 ## Working result
 

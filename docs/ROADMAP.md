@@ -49,6 +49,7 @@ Actualizado: 2026-12-22 · Detalle técnico: `docs/STATUS.md`
 | Altavoces internos | Audio por BT | Ruta B: Windows maneja LPASS directo | Alto | No viable con lo que se sabe hoy; retomar solo si aparece documentación del chip |
 | Velocidad BT | 3 Mbaud | 3,2 Mbaud y probar DMA | Medio | Falta reloj de 51,2 MHz; ganancia pequeña |
 | BT con pantalla apagada | Latencia y algún timeout | Ajustar reposo IBS | Medio | Aceptado por ahora |
+| Puerto USB tras reiniciar Windows cargando | El ADSP puede dejar el puerto USB bloqueado en el menú de la UEFI; la UEFI lo suelta a los ~2 s (G106/G107) | Que Windows apague bien el ADSP al reiniciar y deje el puerto listo | Medio-alto | El bloqueo aparece ya en la UEFI, así que no está demostrado que apagarlo bien desde Windows lo evite; primero, comprobar si ocurre sin venir de Windows. Mantener el arreglo de la UEFI. No es volver a la pila ADSP desde Windows (descartada) |
 | Límite de carga | El ADSP carga al máximo | Límite configurable | Medio-alto | Alarga vida de la batería |
 | Táctil más rápido | Bus a 1 MHz | 12 MHz | Bajo-medio | Ganancia sin demostrar |
 | Energía de táctil y BT | La enciende la UEFI; miniPEP mínimo | Que la gestione Windows | Alto | Menos consumo |
