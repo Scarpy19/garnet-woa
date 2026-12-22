@@ -93,20 +93,20 @@ If you do it by hand:
 - BCD-SYS names the fallback loader `BOOTX64.efi`; copy `bootmgfw.efi` to `EFI/BOOT/bootaa64.efi` yourself. It does not turn `testsigning` on.
 - Its AppImage bundles its own tools: `attr`, `fatattr`, `pev` and `libhivex-bin` are not needed.
 
-**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). **UNKNOWN:** which of `BypassNRO`/`HideOnlineAccountScreens` applied (both setting names are in this build's setup files), network state, restart count, keyboard/mouse connection, and the step-4 desktop checks. Method suggested by a contributor.
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). It boots on garnet through OOBE to the desktop, local account created, no project driver installed yet ([first boot](#first-boot-of-the-ssd); OBSERVED, user). With no network connected, "I don't have internet" was offered and used (the `BypassNRO` route, INFERRED). **UNKNOWN:** first start with network (`HideOnlineAccountScreens`) and the step-4 desktop checks. Method suggested by a contributor.
 
 - Not chosen: hand-made BCD — BCD-SYS already does it.
 
 ### First boot of the SSD
 
-**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, local account created, desktop reached; no errors reported, no project driver installed yet. **UNKNOWN:** which local-account setting applied, whether the network was connected, number of restarts, how keyboard/mouse were connected, and all step-4 checks (disks, cores, BCD, problem devices).
+**OBSERVED (user, G107, 2026-12-22, 25H2 Pro `26200.6584`):** SSD plugged straight into the phone (USB-C to USB-C, no hub) at boot: detected by UEFI, "Getting ready" passed in 8-9 min, OOBE reached in 20-25 min, one automatic restart; OOBE done with keyboard and mouse on the powered hub, no network, "I don't have internet", local account created, desktop reached; no errors reported, no project driver installed yet. **UNKNOWN:** all step-4 checks (disks, cores, BCD, problem devices).
 
 The SSD can boot without a hub, but OOBE needs a keyboard or mouse, so the hub is needed by then. Swap only while Windows is off.
 
 Before: the script must have ended with `OK: Windows is on ...`. Connect only the SSD, a USB keyboard and a USB mouse to the powered hub. Disconnect every other Windows disk (the 23H2 stick, the installer stick), so there is one boot candidate, and leave the hub's network cable out.
 
 1. Boot the image listed in [status](STATUS.md) as public recipe with `fastboot boot`, then connect the hub. Touch does not work until its driver is installed.
-2. Windows restarts by itself during "Getting ready". Each restart returns the phone to Android: go to fastboot and repeat the same `fastboot boot`.
+2. Windows restarts by itself during "Getting ready" (once in the boot above). Each restart returns the phone to Android: go to fastboot and repeat the same `fastboot boot`.
 3. At first start choose the option to continue without internet and create a local account. If only a Microsoft account is offered, stop and note the exact screen.
 4. On the desktop, before connecting the network or installing drivers, run these read-only checks in an elevated PowerShell:
 
