@@ -56,6 +56,76 @@ BCD read back on the running Windows USB (2026-12-10): `{current}` winload.efi, 
 
 For a from-scratch USB, connect a USB mouse and keyboard through the dock and repeat `fastboot boot` through each automatic "Getting ready" restart. After first desktop, optional settings used on garnet: `tools/win/garnet_settings_20261128.md` (`AutoReboot=0`, `chkntfs /x C:`, hibernate off, WU pinned to 23H2, driver search off; rollback `tools/win/revert_garnet_settings.ps1`).
 
+### Windows 11 25H2 installer USB
+
+- Source: `26200.6584.250915-1905.25h2_ge_release_svc_refresh_CLIENT_CONSUMER_A64FRE_en-gb.iso`, 7,306,639,360 bytes, SHA-256 `f00ca08fd3b58024817b1ca2a91b8f299ce4f8be9b80bbf79de32c91e217d2bb`. Link source: [massgrave.dev Windows ARM links](https://massgrave.dev/windows_arm_links), which links to Microsoft. Hash matches a third-party listing; Microsoft has not confirmed it. Editions: Home, Home Single Language, Pro. `boot.wim` reports 26100.6584; `install.wim` reports 26200.6584.
+- Make the USB from Linux with `tools/pc/make_win_installer_usb.sh [--sha256 HASH] ISO /dev/disk/by-id/usb-...`; without arguments it lists USB disks. **This erases the selected disk.**
+- Layout, GPT, both partitions Microsoft basic data: 2 GiB FAT32 `WINBOOT` = all ISO files outside `sources/`, plus only `boot.wim` from `sources/`; NTFS `WINFILES` in the remaining space = all ISO files, `install.wim` included. ISO files are not modified; no SAN policy added. Used on a SanDisk 3.2Gen1 stick (~57.3 GiB).
+- Why two partitions: the phone boots the FAT32 one; `install.wim` is 6,405,099,325 bytes, over FAT32's 4 GiB file limit.
+- **Keep the rest of `sources/` out of `WINBOOT`.** Tried with everything except `install.*` there: Setup opened on “Install driver to show hardware” (OBSERVED, user, G107). INFERRED cause: `setupcore.dll` takes as media the drive holding the same `Sources\SetupHost.exe` it runs, here `C:` (`WINBOOT`), which had no `install.wim`; Setup log not read. No driver was missing.
+- The stick that booted was made by hand with this layout; the script reproduces it. **OBSERVED (2026-12-22, loop disk, real ISO):** the script completes, reads both partitions back against the ISO and stops with an error on a corrupted copy. No script-made stick has been written or booted yet.
+- **OBSERVED (user, G107 `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd`, 2026-12-22):** with this layout Setup boots to the language screen. In the previous boot (first layout) the Shift+F10 console worked and `diskpart` listed only the stick's two volumes and an empty removable drive, no internal storage. Nothing installed.
+- **Limits of this installer on garnet (user report, G107, 2026-12-22):** (1) Setup cannot install: it stops at the Windows 11 TPM and Secure Boot requirement, which this firmware does not meet. The check can be skipped (OBSERVED, user), but the way to do it changes between builds: look up the one for the version you downloaded. (2) Setup also refuses the USB SSD as target because it detects it as a USB disk, so **this installer cannot install Windows on garnet**; it is only useful as a WinPE console. (3) The phone's internal storage (UFS) is not detected for now, so only USB disks can be targets; G107 declares no UFS controller in its DSDT. Keep it that way: [UFS risk analysis](informes/NOUFS_WRITE_RISK.md).
+- Not chosen: installing with Setup — refuses USB targets (above). Chosen instead: [write Windows to the SSD from Linux](#windows-on-a-usb-ssd-from-linux).
+- Not chosen: raw write with `dd`/Etcher — not tried. Editing `boot.wim` — user wants unmodified ISO files.
+
+### Windows on a USB SSD from Linux
+
+One command writes Windows 11 ARM64 to a USB disk, Windows To Go style. Input: the ISO above, or any ARM64 `.wim`/`.esd`. **It erases the disk**; it shows the disk and asks for `ERASE` first.
+
+```sh
+sudo apt install wimtools ntfs-3g gdisk dosfstools libwin-hivex-perl curl
+tools/pc/make_wintogo_ssd.sh        # lists USB disks
+sudo tools/pc/make_wintogo_ssd.sh Win11_ARM64.iso /dev/disk/by-id/usb-...
+```
+
+| Step | What it does |
+|---|---|
+| Partitions | GPT: ESP FAT32 300 MiB, MSR 16 MiB, NTFS for the rest |
+| Windows | `wimlib-imagex apply` onto the unmounted NTFS partition (keeps ACLs and links) |
+| Boot files | [BCD-SYS](https://github.com/jpz4085/BCD-SYS) 2.4 (`bcdboot` equivalent, pinned by SHA-256) copies them and makes the BCD |
+| BCD values | `testsigning` on (project drivers), recovery off, hypervisor off ([why](informes/WIN_VERSIONS.md)) |
+| Windows settings | `PortableOperatingSystem=1`; `SanPolicy=4` (meant to keep internal disks offline; effect on garnet UNKNOWN, no UFS is visible so far); no automatic BitLocker encryption; VBS off; local account at first start: `BypassNRO=1` (continue without network) and `HideOnlineAccountScreens` in `Windows/Panther/unattend.xml` (no Microsoft sign-in page) |
+
+If you do it by hand:
+
+- Always give BCD-SYS `-s <mounted ESP>`. Without it, it adds a boot entry to the firmware of the PC you run it on.
+- BCD-SYS names the fallback loader `BOOTX64.efi`; copy `bootmgfw.efi` to `EFI/BOOT/bootaa64.efi` yourself. It does not turn `testsigning` on.
+- Its AppImage bundles its own tools: `attr`, `fatattr`, `pev` and `libhivex-bin` are not needed.
+
+**OBSERVED (2026-12-22, 25H2 Pro `26200.6584`):** the complete script ended with `OK` on the USB SSD (Kingston NV3 500 GB in a JMicron `152d:0581` enclosure) in under 2 minutes. Read back read-only afterwards: BCD device GUIDs equal to the GPT ones, `bootaa64.efi`, kernel and loader hashes as in the ISO, settings present. PC boot entries unchanged (checked in an earlier disk-image test). **UNKNOWN:** booting the result on garnet, and the local account at first start (OBSERVED: this build's setup files contain both setting names). Method suggested by a contributor.
+
+- Not chosen: hand-made BCD — BCD-SYS already does it.
+
+### First boot of the SSD
+
+**UNTESTED on garnet** (procedure prepared 2026-12-22; replace this line with the result).
+
+Before: the script must have ended with `OK: Windows is on ...`. Connect only the SSD, a USB keyboard and a USB mouse to the powered hub. Disconnect every other Windows disk (the 23H2 stick, the installer stick), so there is one boot candidate, and leave the hub's network cable out.
+
+1. Boot the image listed in [status](STATUS.md) as public recipe with `fastboot boot`, then connect the hub. Touch does not work until its driver is installed.
+2. Windows restarts by itself during "Getting ready". Each restart returns the phone to Android: go to fastboot and repeat the same `fastboot boot`.
+3. At first start choose the option to continue without internet and create a local account. If only a Microsoft account is offered, stop and note the exact screen.
+4. On the desktop, before connecting the network or installing drivers, run these read-only checks in an elevated PowerShell:
+
+   ```powershell
+   [Environment]::OSVersion.Version; (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
+   Get-Disk | Format-Table Number,FriendlyName,BusType,Size,OperationalStatus
+   bcdedit /enum '{current}'
+   Get-CimInstance Win32_PnPEntity | Where-Object ConfigManagerErrorCode -ne 0 | Format-Table Name,PNPDeviceID,ConfigManagerErrorCode
+   ```
+
+   | Check | Expected |
+   |---|---|
+   | Version / processors | build 26200 / 8 |
+   | Disks | only the USB SSD. If internal storage (UFS) appears, do not bring it online, initialise or format it |
+   | BCD | `testsigning Yes`, `recoveryenabled No`, `hypervisorlaunchtype Off` |
+   | Problem devices | some, until the project drivers are installed |
+
+5. Then SSH ([section 6](#6-pc--windows-link)) and drivers ([section 4](#4-test-signed-driver-install), [driver kit](DRIVER_KIT.md)). They were only validated on 23H2.
+
+If it fails: note the last visible line or the stop code. To go back, disconnect the SSD and boot the previous Windows disk with the same image.
+
 ## 4. Test-signed driver install
 
 Build and test-signing setup: [miniPEP installation](../drivers/minipep/INSTALL.md); certificate/PFX rules: [driver kit signing](DRIVER_KIT.md#signing). Touch-specific installation: [touch installation](../drivers/ft3683touch/INSTALL.md). Always `Write-VolumeCache C` after staging: a BSOD can lose unflushed USB writes.

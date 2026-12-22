@@ -4,7 +4,7 @@ Start: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: 
 
 ## Live docs
 - `docs/STATUS.md` — current state, images, next step, user decisions.
-- `docs/REPLICATION_GUIDE.md` — replication (G8b minimal, G48/G59/G65 recipes, peripherals, test-signing, BT PAN/SSH, safety).
+- `docs/REPLICATION_GUIDE.md` — replication (Windows USB/SSD creation, first boot, G8b minimal, G48/G59/G65 recipes, peripherals, test-signing, BT PAN/SSH, safety).
 - `docs/PUBLISH_PLAN.md` — release package and approval gate (publish last).
 - `docs/DOCS_PROCESS.md` — write/curate/archive docs.
 - `docs/DRIVER_KIT.md` — build and install reproducible Qualcomm driver packages without redistributing vendor binaries.

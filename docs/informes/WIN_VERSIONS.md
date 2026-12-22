@@ -6,9 +6,16 @@ The UEFI patcher uses KEP (`KernelErrataPatcherLib`). Evidence: static offline r
 |---|---|
 | 23H2 `22631.2715` | In use; **OBSERVED** booting. |
 | 24H2 | Briefly tried; **UNKNOWN** whether it works (not fully tested). |
+| 25H2 `26200.6584` | Installer Setup **OBSERVED** booting on G107 (2026-12-22); no internal storage shown. Setup refuses to install (TPM/Secure Boot requirement; USB target; user report); installed system never booted. |
 | 26H2 `26300.9974` (core files `26100.9974`) | **OBSERVED** recognised by static check; never booted. |
 | 26H1 `28000.2804` | **OBSERVED** loader not matched (no semester match or shellcode); avoid. |
 | Windows 10 | Hangs at “Getting ready”. |
+
+## 25H2 ISO and KEP check
+
+- ISO name, hash, source and editions: [replication guide](../REPLICATION_GUIDE.md#windows-11-25h2-installer-usb).
+- **OBSERVED (static KEP check, exact ISO files):** WinPE and Pro checks were identical. `winload` `f7747f4ac18ccd66ebf6a043d979cf30c7731114c27c33ff2fc3c0610f491d31` recognised as Germanium. `ntoskrnl` `c667739004d1186daca2fd3fe7ccde61394bc068f385b4bb8cd5364d3005a734`: all 5/5 ACTLR/AMCNTENSET0/ICC_SGI1R accesses handled; IRM x10 variant applies. ISO BCD has no hypervisor launch element. Checks: `collect/2026-12-22-offline-research/winload/kepcheck.py` and `ntcheck.py`.
+- The static check does not establish bootability or storage visibility. Boot result: see [replication guide](../REPLICATION_GUIDE.md#windows-11-25h2-installer-usb).
 
 ## 26H2 caveat
 - **OBSERVED (static analysis):** injected GIC routine clobbers x20–x22 without saving them. `HalpInterruptSendIpi` keeps “interrupts were enabled” in w20 across the call; routine returns x20=8, so `msr daifclr, #2` always runs. A broadcast IPI with interrupts masked returns with them unmasked. Runtime effect **UNKNOWN**; possible rare hangs/re-entrancy, only broadcast IPIs (IRM bit set) reach it.
