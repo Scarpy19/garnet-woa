@@ -90,7 +90,7 @@ Full detail: private `collect/2026-12-11-gpu-analysis/GPU-history-2026-12-23.md`
    - User-mode D3D11: own glue + Triton (MIT) + DXVK (zlib) on Turnip, not written. `collect/2026-12-23-wddm-umd/UMD.md`.
    - Not chosen: porting SharkyWoA's miniport — it writes the APPS TCS. BasicDisplay plus render-only as the end state — does not accelerate DWM (INFERRED).
    - **Hazards (INFERRED):** with `a710`, a hung or faulting job, or sleep, ends in a bugcheck (no GPU reset). Run only our own client and keep the phone awake.
-3. **Next, on the phone:** G108: regression of the new `garnetgpu.sys`, tests E1, E3a, E3b. Then G109: prove the rollback with the inert driver, then load `none`. Procedure: `collect/2026-12-23-wddm-inf/ROLLBACK.md`.
+3. **Next:** offline, write the clients for tests E1, E3a and E3b (`collect/2026-12-23-wddm-exec/DESIGN.md` section 10). Then on the phone, G108: regression of the new `garnetgpu.sys`, tests E1, E3a, E3b. Then G109: prove the rollback with the inert driver, then load `none`. Procedure: `collect/2026-12-23-wddm-inf/ROLLBACK.md`.
 4. **Each GPU boot:** `tools/win/gpu_m2.ps1` (KMDF) brings the GPU up once, `tools/win/gpu_client.ps1` runs further clients; standby loses it until reboot. Never load the KMDF driver and the miniport in one boot. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply.
 
 ## Sources

@@ -32,7 +32,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 ## Next (one variable per boot; each path has a Knowledge plan)
 
-1. **NEXT: GPU.** Goal (user): accelerated desktop + native DirectX, or as close as possible. Vulkan and a Direct3D 11 app already run; the WDDM driver is written, reviewed and never loaded. Needs the phone: boot G108 for the regression of the changed KMDF driver, then G109 for the rollback proof and the first load. Steps: `GPU.md` §12. GPU work is approved in general (user, 2026-12-23).
+1. **NEXT: GPU.** Goal (user): accelerated desktop + native DirectX, or as close as possible. Vulkan and a Direct3D 11 app already run; the WDDM driver is written, reviewed and never loaded. First, offline: write the clients for tests E1, E3a and E3b. Then, with the phone: boot G108 for the regression of the changed KMDF driver, then G109 for the rollback proof and the first load. Steps: `GPU.md` §12. GPU work is approved in general (user, 2026-12-23).
 2. Brightness: read-only probe, stage A; needs user approval (`HW_TUNING.md`).
 3. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
 
