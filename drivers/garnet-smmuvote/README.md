@@ -1,6 +1,6 @@
 # garnet-smmuvote
 
-Diagnostic KMDF-less WDM driver for the GPU SMMU on garnet (Windows = Gunyah VM 3). Not for normal use; each mode is a one-shot experiment run by `tools/win/smmuvote_test.ps1` (signs, creates service, one IOCTL, prints reply, deletes service). Results and rules: `docs/informes/GPU.md` §12 (item 1a).
+Diagnostic KMDF-less WDM driver for the GPU SMMU on garnet (Windows = Gunyah VM 3). Not for normal use; each mode is a one-shot experiment run by `tools/win/smmuvote_test.ps1` (signs, creates service, one IOCTL, prints reply, deletes service). Results and rules: `docs/informes/GPU_BRINGUP.md` (item 1a).
 
 Every mode: read GPU_CC HLOS1 GPU SMMU vote `0x3d97000`, abort unless `80000000`; set bit0, poll CLK_OFF→0; run the mode only if the clock is on; always restore the vote.
 

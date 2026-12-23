@@ -16,11 +16,11 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
   - `ft3683touch` — touch driver (done).
   - `garnet-amssstats` — own minimal `GarnetAmssStats` stub (`\Device\AMSSStats`, used by qcwlan7180).
   - `garnet-smemprobe` — read-only SMEM probe, diagnostic only (caused a WHEA BSOD on G76).
-  - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU.md` §10).
-  - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU.md` §12).
+  - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU_BRINGUP.md`).
+  - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU_BRINGUP.md`).
   - `garnet-gpu` — private KMDF GPU driver (Vulkan, Direct3D 11 through DXVK); `garnet-wddm` — private WDDM miniport and inert trial driver, never loaded (state `GPU.md` §12).
   - `garnet-dispprobe` — private read-only display probe for brightness, never loaded (`HW_TUNING.md`).
-  - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up, superseded by `garnet-gpu` (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU.md` §10/§12).
+  - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up, superseded by `garnet-gpu` (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU_BRINGUP.md`).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
   - `qcglink7280-garnet`, `qcipcrouter7280-garnet` — GLINK / IPC router review notes.
@@ -46,8 +46,9 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 | `ADSP_LOAD_PLAN.md` | UEFI PIL (FULL_ADSP, base for FULL_WPSS): stock-like UFS route, cfg keys, IRQ masks, memory |
 | `BT_HW_FACTS.md` | BT/WCN399x hardware: LDO rails, UART pulse power-up, SW_CTRL, BDADDR, UEFI power-on (G60a–G65) |
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
-| `GPU.md` | GPU state, routes, hazards, what was proven, GPU-SMMU contract (§12 1a); full history private in `collect/` |
-| `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence, R4 must-provide |
+| `GPU.md` | GPU state, routes, hazards, next step (read first) |
+| `GPU_BRINGUP.md` | GPU evidence per step, GPU-SMMU access contract, lessons; read on demand |
+| `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence; read on demand |
 | `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); late-plug cause and fix (G103–G107) |
 | `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control route |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
@@ -55,5 +56,5 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |
 | `WHEA_DUMP_METHOD.md` | Windows forensics from dumps (bugcheck, WHEA, PDBs) |
 | `KMDF_TOOLCHAIN.md` | driver build toolchain |
-| `QC_DRIVER_PROVENANCE.md` | Qualcomm package/file upstream sources and hashes used by the driver kit |
+| `QC_DRIVER_PROVENANCE.md` | How each Qualcomm source was identified, rejected alternates; URLs and hashes: `tools/qc-drivers/sources.json` |
 | `NOUFS_WRITE_RISK.md` | UFS write-risk rationale |
