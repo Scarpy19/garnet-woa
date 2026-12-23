@@ -1,4 +1,4 @@
-# Status (2026-12-22) — G107 + Windows 11 25H2 on a USB SSD, every project driver working
+# Status (2026-12-23) — G107 + Windows 11 25H2 on a USB SSD, every project driver working
 
 Log: `the per-boot image history` (authoritative per-image hashes/commands). Owners: `docs/INDEX.md`.
 
@@ -7,8 +7,9 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | Image | SHA-256 | Role |
 |---|---|---|
 | `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, PASS on 23H2 and 25H2 (`USB_HOST_UEFI.md`) |
-| `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **GPU line** (DIAG): G102 + USB fixes of G107; Windows PASS, GPU runner not run on it |
-| `g102` | `3acc9033f4321cbb861c0f765f6b357319c72a57a6bf3e6ba24012148ebe9f01` | G101 + G100 change; last image with a GPU runner PASS |
+| `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **GPU line** (DIAG): G102 + USB fixes of G107; Windows PASS; GPU driver, Vulkan and Direct3D 11 app PASS (2026-12-23) |
+| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM trial**: G108 + ACPI device `GRNT0710`; never booted |
+| `g102` | `3acc9033f4321cbb861c0f765f6b357319c72a57a6bf3e6ba24012148ebe9f01` | G101 + G100 change; last PASS of the old compute runner |
 | `g99` | `d7bf91b8ff308e899bdf1b9c80d314568ce8cef8f683f5b2a4cdbbab538a8624` | G98 + G95 CX hold (DIAG); most GPU evidence ran here (`GPU.md`) |
 | `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | rollback: G97 + 0019/0020 |
 | `g97` | `568d0961c5ab3b7d2f1221407be02bf4c7da27f8fae3fccabc8d34c7dd39f9aa` | USB rollback; last one tested on the external ACN-5003 hub |
@@ -20,7 +21,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback without ADSP |
 | `g8b` | `51b1854c2d4007f8765e849346281b86bd16a09174904b93e245e1f9136fff23` | minimal recipe |
 
-`Mu-garnet.img` = last build output; use numbered images. Trees: `sources/Mu-Silicium-v4.1` = G107 (= `uefi/`), `sources/g85-clean` = G108. Publishing with `uefi/export.sh` needs user approval.
+`Mu-garnet.img` = last build output; use numbered images. Trees: `sources/Mu-Silicium-v4.1` = G107 (= `uefi/`), `sources/g85-clean` = G109. Publishing with `uefi/export.sh` needs user approval.
 
 ## Working (OBSERVED 2026-12-22, G107)
 
@@ -31,7 +32,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 ## Next (one variable per boot; each path has a Knowledge plan)
 
-1. **NEXT: GPU.** Offline work can start now: driver shell M1 and Turnip win32 backend T2. The first live run is on G108 and needs user approval per GPU write. State: `GPU.md` §12.
+1. **NEXT: GPU.** Goal (user): accelerated desktop + native DirectX, or as close as possible. Vulkan and a Direct3D 11 app already run; the WDDM driver is written, reviewed and never loaded. Needs the phone: boot G108 for the regression of the changed KMDF driver, then G109 for the rollback proof and the first load. Steps: `GPU.md` §12. GPU work is approved in general (user, 2026-12-23).
 2. Brightness: read-only probe, stage A; needs user approval (`HW_TUNING.md`).
 3. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
 

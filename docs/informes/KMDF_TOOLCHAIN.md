@@ -41,6 +41,12 @@ Link: `lld-link /nologo /dll /driver /machine:arm64 /subsystem:native /entry:FxD
 <wdfldr,wdfdriverentry>.lib` → 7168B COFF-ARM64, `IMAGE_SUBSYSTEM_NATIVE`, entry `FxDriverEntry`,
 imports `WDFLDR.SYS`. KMDF 1.15 drivers run fine on Windows 11 23H2 and 25H2 (build-old/run-new).
 
+## WDDM miniport (links offline, never loaded)
+Same toolchain, `drivers/garnet-wddm/build.sh` (private):
+- `/DDXGKDDI_INTERFACE_VERSION=0xC004` for WDDM 2.7; the header default is 3.2. `/std:c11`, SDK `shared/` before WDK `shared/`.
+- Link `displib`, `ntoskrnl`, `hal`, `bufferoverflowfastfailk`, and `libcntpr` last (cookie helpers that `displib` calls); entry `GsDriverEntry`.
+- `ntifs.h` does not mix with `dispmprt.h`: declare what is missing by hand. Never use the mingw target: enum width differs.
+
 ## Signing (works locally)
 ```sh
 openssl req -x509 -newkey rsa:2048 -keyout testcert.key -out testcert.cer -days 3650 -nodes \
@@ -54,8 +60,8 @@ osslsigncode verify -in hello-signed.sys -CAfile testcert.cer   # "Signature ver
 
 ## Windows-side load (as used in practice)
 Test-signing is ON (project decision). Copy signed `.sys` to `C:\drivers\<name>`, then
-`New-FileCatalog`+`Set-AuthenticodeSignature` (cert `CN=GARNET TEST SIGNING 2020` in
-LocalMachine\My) + `pnputil /add-driver <inf> /install` for PnP devices (minipep, ft3683touch).
+`New-FileCatalog`+`Set-AuthenticodeSignature` (cert in LocalMachine\My: `CN=GARNET TEST SIGNING 2020` on the
+23H2 stick, `CN=Garnet Test Signing` on 25H2) + `pnputil /add-driver <inf> /install` for PnP devices (minipep, ft3683touch).
 A plain non-PnP service (`sc create .../sc start`) also works for a quick smoke test and needs no
 INF/catalog at all.
 

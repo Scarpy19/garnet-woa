@@ -1,4 +1,4 @@
-# Docs index (2026-12-22)
+# Docs index (2026-12-23)
 
 **[Start here: install Windows on a USB SSD](INSTALL.md)** — Linux setup, first boot, settings, driver limits and return to Android.
 
@@ -18,7 +18,9 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
   - `garnet-smemprobe` — read-only SMEM probe, diagnostic only (caused a WHEA BSOD on G76).
   - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU.md` §10).
   - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU.md` §12).
-  - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU.md` §10/§12).
+  - `garnet-gpu` — private KMDF GPU driver (Vulkan, Direct3D 11 through DXVK); `garnet-wddm` — private WDDM miniport and inert trial driver, never loaded (state `GPU.md` §12).
+  - `garnet-dispprobe` — private read-only display probe for brightness, never loaded (`HW_TUNING.md`).
+  - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up, superseded by `garnet-gpu` (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU.md` §10/§12).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
   - `qcglink7280-garnet`, `qcipcrouter7280-garnet` — GLINK / IPC router review notes.
