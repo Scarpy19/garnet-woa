@@ -57,7 +57,7 @@ Tables (adreno_hfi.h:474-530; adreno_gen7_rpmh.c:382-514): PERF_TBL(4) `{hdr,gpu
 3. `register_config` (:868-904): FW_INIT_RESULT=0, BOOT_CONFIG=2, QTBL_ADDR/INFO=1, AHB_FENCE_RANGE_0=`0x80c808a0` (`BIT31|0x32<<18|0x8a0`), CM3_CFG=`0x4052`, GBIF_HALT=0, GENERAL_8/9/10/11=log/VRB/chipid, TCM_RET=1, CX_FAL=1, SYS_BUS/ICACHE/DCACHE=1. IRQs on.
 4. DDR BW floor vote during init (cleared after HFI, :1827-1829,:1865).
 5. `CM3_SYSRESET=0`; poll `FW_INIT_RESULT&0x1ff==0x100` (100 ms, :279-302).
-6. PDC (`load_pdc_ucode` :199-220): `SEQ_START_ADDR=0`, `ENABLE_PDC=0x80000001`. RSCC (`load_rsc_ucode` :168-220): STATUS0 bit24, PDC_SLAVE_ID=1, hidden TCS `(0,0)(0,0)(0,0x80000000)` (gen7_2_x: `0x80000021`), OVERRIDE_START=0, PDC_SEQ_START=`0x4520`, MATCH_LO=`0x4510`, MATCH_HI=`0x4514`, 5 host seq words at +`0x600`. On garnet the host does not need this step (INFERRED: boot firmware enabled the PDC, the GMU fills its own RSCC slots).
+6. PDC (`load_pdc_ucode` :199-220): `SEQ_START_ADDR=0`, `ENABLE_PDC=0x80000001`. RSCC (`load_rsc_ucode` :168-220): STATUS0 bit24, PDC_SLAVE_ID=1, hidden TCS `(0,0)(0,0)(0,0x80000000)` (gen7_2_x: `0x80000021`), OVERRIDE_START=0, PDC_SEQ_START=`0x4520`, MATCH_LO=`0x4510`, MATCH_HI=`0x4514`, 5 host seq words at +`0x600`. Our working bring-up skips this step (OBSERVED in `hw_a710.c`; INFERRED reason: boot firmware enabled the PDC, the GMU fills its own RSCC slots). APPS TCS writes stay forbidden (`GPU.md` Boundary).
 7. HFI (`CTRL_INIT=1`, poll STATUS bit0, :308-323): build queues, send START/PERF_TBL/BW_VOTE_TBL/ACD_TBL/FEATURE_CTRL/CORE_FW_START/GX_BW_PERF_VOTE.
 8. GPU boot: HOST2GMU intr OOB, wait ACK, HFI START msg. Poll `GFX_PWR_CLK_STATUS` bits0/1 clear = GX on.
 9. SQE copy + CP regs (above); zap (signed) only after CP init.
@@ -65,6 +65,6 @@ Tables (adreno_hfi.h:474-530; adreno_gen7_rpmh.c:382-514): PERF_TBL(4) `{hdr,gpu
 ## UNKNOWN
 
 - PDC sequencer instruction-memory provenance (host fn writes none, :222-245); RSCC warm-boot wake/sleep sequences.
-- SQE encoding and version; whether the A730 SQE fits.
+- SQE encoding and version; the A730 SQE is a different file, compatibility not tested.
 - GMU-internal rail, clock and GX order.
 - ARC/BCM vote arrays are reconstructed per KGSL gen7 (INFERRED), accepted by the GMU with ACK 0: `collect/2026-12-11-gpu-analysis/cmddb-votes.md`.
