@@ -76,4 +76,4 @@ User-mode driver design: own glue + Triton (MIT) + DXVK (zlib) on Turnip, `colle
 
 ## Procedure
 
-Install, rescue restart and rollback: `collect/2026-12-23-wddm-inf/ROLLBACK.md`. New build: restart into G109, then on the phone in `C:\drivers\garnet-wddm-a710`: `swap.ps1` (old package out), `run.ps1` (load, NOP, compute), `stress.ps1`; then `C:\drivers\garnet-turnip-wddm\run.ps1`. Runner of the last build, all steps from the PC: `collect/2026-12-24-wddm-a710/v15.tests/go.sh`. Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
+Install, rescue restart and rollback: `collect/2026-12-23-wddm-inf/ROLLBACK.md`. New build: restart into G109, then on the phone in `C:\drivers\garnet-wddm-a710`: `swap.ps1` (old package out), `run.ps1` (load, NOP, compute), `stress.ps1`; then `C:\drivers\garnet-turnip-wddm\run.ps1`. All steps from the PC, any build: `bash drivers/garnet-wddm/phone/go.sh <package dir>` (`-n`: dry run). Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
