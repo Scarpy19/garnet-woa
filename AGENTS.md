@@ -15,7 +15,7 @@ Maintainer-only, untracked (skip if absent): `patches/`, `collect/`, `dumps/`, `
 
 ## Workflow
 
-- **Docs only when a topic ends or pauses** (whole project). While working: one line per attempt in the per-boot log (what changed, result, evidence path; also what did not work), so nothing is repeated; no edits to `docs/`, Knowledge or public commits. At the end or pause: owner doc, `STATUS.md`, Knowledge, one public commit. Why: docs were rewritten and pushed after every build (user, 2026-12-25).
+- **Spend few tokens on docs** (whole project; user, 2026-12-25). While working: one line per attempt in the per-boot log (change, result, why it failed, evidence path), so nothing is repeated; then go on. Nothing in `docs/` or Knowledge, no public commit. When a topic ends or pauses: how it works and how to make it work go to the owner doc (for an AI agent: design, hardware facts, hazards, current limits; discarded attempts one line each), `ROADMAP.md`, Knowledge, one public commit. Every public push carries a short "now working on" in `STATUS.md`. A feature gets its guide only when it works and can be reproduced.
 - Docs and comments in token-efficient English. Label OBSERVED / INFERRED / UNKNOWN; never mix boots; loaded driver ≠ function.
 - Use the `ponytail` skill: the smallest change that fully solves the problem.
 - Discriminating read-only probe before a blind fix; reading protected or unclocked MMIO from Windows is a WHEA crash.

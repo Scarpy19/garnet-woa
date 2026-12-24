@@ -16,7 +16,7 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 | Private archive | maintainer archive | originals, historical evidence and snapshot index | load on demand |
 | Knowledge | OpenChamber notes/todos/plan | one short resume note, open plans and todos; rules go to `AGENTS.md` | short; link, don't copy |
 
-A fact lives in exactly one place (its owner); others link to it. While a topic is open: one line per attempt in the per-boot log, nothing else. When it ends or pauses: owner doc + `STATUS.md` + Knowledge, one public commit.
+A fact lives in exactly one place (its owner); others link to it. When to write, and how much: `AGENTS.md`, Workflow. No build-by-build tables in topic docs: that is the per-boot log.
 
 ## 2. Writing rules
 - Token-efficient English (user talks Spanish; docs never). Tables/bullets over prose. Keep addresses, hashes, RVAs, GUIDs, paths, decisions.

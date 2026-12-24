@@ -20,7 +20,6 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 - **dwm compiles pipelines on a thread with a 128 KiB stack**: large local arrays in our user-mode DLLs kill the desktop (0xC00000FD in `__chkstk`, build 24). Fixed in Turnip for build 25; the largest frame is now 15 KiB (was 71). `dumps/dwm_v24_20261224_1528/ANALYSIS.md`.
 - After a GPU reset some programs crashed in our D3D11 driver (c0000005 at `+0x962a8` WidgetBoard, dump `dumps/app_v27_20261224_1638/`; `+0x651ec` TextInputHost, INFERRED the same): an exception between two halves of a flush left a null command chunk. Fixed in the DLL of builds 30 and 31, host tests PASS; **not exercised on the phone**, no reset happened since. `collect/2026-12-24-umd3/NOTES.md`.
 - **Builds 30 and 31 carry diagnosis code that a hostile local program can use to stop Windows** (`check_ibs` in `kmd.c`: unbounded work on the executor thread, then bugcheck 0x116; OBSERVED in code, duration INFERRED, never run). Our own user-mode driver does not trigger it in build 31. Fixed in 0.0.32.0: `collect/2026-12-24-static-review/`.
-- **Open: GPU hang of the desktop**, builds 24, 26, 27, 28; not seen in 30 and 31. Cause UNKNOWN: section below.
 - The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/2026-12-24-gpu-privilege/`.
 - A hung job is reset in 2.4 to 3.4 s (OBSERVED, 4 hangs); every program loses its device, dwm and explorer recover by themselves. Windows stops on purpose after more than 5 resets in 60 s. Sleep would still lose the GPU (INFERRED): phone awake.
@@ -37,45 +36,15 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
 - Turnip is registered as the system Vulkan driver (`HKLM\SOFTWARE\Khronos\Vulkan\Drivers`): any Vulkan program may use it while the driver is loaded.
 
-### Loads
+### State and limits
 
-Boot, hashes and evidence path of every load: the per-boot log. Tests: `collect/2026-12-24-wddm-a710/v<build>.tests/`.
+Every build, with hashes and evidence: the per-boot log. Render-only fallback: build 21 (`91943144…`). Tests: `drivers/garnet-wddm/phone/go.sh`.
 
-| Build | Change | Result |
-|---|---|---|
-| inert, `none` 1–4 | rollback proof, then a driver that only logs | PASS after an unclean restart (cause UNKNOWN), a bugcheck 0x7E (handle, above) and a code 43 (registry value, above) |
-| `a710` 1–6 | real GPU; 2: 0.5 ms wait timer; 3: performance data; 4: cached snooped allocations; 6: privileged internal buffers | PASS. 5 (real-time executor thread): no gain, dropped |
-| 8, 11, 15 | D3D11 driver in the package; Start=4; faults logged | FAIL: problem 31 (8), page fault and bugcheck 0x7E (11, 15) |
-| 18, 19 | CB4 SCTLR `0x127` (HUPCF 1); 64 KiB aligned mappings | PASS: 8 deliberate faults survived; then 0 faults |
-| 20 | several surfaces in one present | PASS, explorer idle |
-| 21 `91943144…` | GPU reset after a hang | PASS, full run: **render-only fallback** |
-| 22, 23 `full` | first display loads | FAIL: code 43; black screen and bugcheck 0x7E |
-| 24 `full` | the four display fixes above | PASS, first picture, right and fluid (user); later a GPU hang and 7 dwm crashes |
-| 25 `full` `a993d9bc…` | Turnip stack fix | PASS, **last full run**: a deliberate hang costs one dwm restart, 0 dwm crashes |
-| 26 `full` | GPU copies each frame, CPU copy as fallback | FAIL: 0 GPU copies (the wait was an absolute time in the past); one GPU hang |
-| 27 `full` `82670431…` | that wait fixed; a hang saves the CP state (`HangFirst`, `HangLast`) | GPU copy works, picture right (user); FAIL: one GPU hang, reset OK |
-| 28 `full` `6df07d35…` | early and late hang snapshots | hang reproduced within 10 s, reset OK (section below) |
-| 29 `full` `4a773871…` | a page table change that waited 3 s for a stuck job contains the GPU first | not booted alone; its change runs in 30 and 31 |
-| 30 `full` `83e814ce…`, Turnip `1707b59e…`, D3D11 `a9eb5993…` | 29, device-loss fixes, command buffer checksums, a wait before recording over a pending buffer | `desk.ps1` 14 min: no hang, no reset. Only the 5-dword autotune fence buffer changed (expected); it filled the journal |
-| 31 `full`, .sys of 30, Turnip `b3a7abfe…` | no checksums; early reuse counted, not delayed | `desk.ps1` 8 min: no hang, no reset, 0 UNEXPECTED; 27404 GPU copies, mean 3.3 ms, 13 CPU copies |
-| 32 `full` `e4c745e7…`, DLLs of 31 | static review fixes, job timing (off) | FAIL at step `idle`: 4 hangs in a row right after the install, all reset, Explorer and dwm crashed. The other steps, 8 min later in the same boot: PASS, old presentation model 5 of 5, deliberate hang recovered. **Installed** |
-| 33 `full` `3590675f…`, Turnip `045ad222…`, D3D11 `d5d28862…` | crash fix, hang probe, EDID (`DisableEdid`=0) | built, not installed |
-
-Never seen in a saved log: paging submits. They cannot carry GPU work with our caps (INFERRED, `collect/2026-12-24-paging-review/`). Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/copy paging, preemption, a hang inside a draw, load at boot. Builds 26 to 31 had no full run (`go.sh` without `-d`); 32 did it in two parts.
-
-### GPU hang of the desktop (open)
-
-- Reproducer: `desk.ps1` (phone `C:\drivers\hang-repro`): two D3D11 windows while the desktop is minimized and restored. Build 28 hung within 10 s (one run, 39 min after boot). The same program off-screen: 20 min, no hang. 200 screen turns with build 25: no hang.
-- OBSERVED (`v28.tests/hang-173808`; build 27 has the same shape): the CP stops where a shorter command stream ends inside a longer submitted one (IB `1060000`, 532 dwords, seam at `1ed`). What the CP fetched equals memory, and memory did not change between 1 and 3 s. INFERRED: the mix was there when it was fetched, not written after the hang.
-- INFERRED: both streams are recordings of one command buffer. Candidates: memory reused before the job ended, a fence seen too early, a job run with the IB list of an earlier one.
-- Builds 30 (14 min) and 31 (8 min) ran `desk.ps1` without a hang or a reset. Build 31 has neither checksums nor the wait, so those did not hide it there. No early reuse was logged in 31 (0 UNEXPECTED).
-- **Not proven fixed.** The changes 30 and 31 share act only after a lost device or a 3 s wait, and neither was logged, so no known change explains the difference. Build 28 failed once, much later after boot (39 min; 30 and 31 were tested from 5 to 22 min), so its failure rate is UNKNOWN.
-- **Back in 0.0.32.0** (`v32.tests/flicker`, analysis `collect/2026-12-25-hang-v32/`). OBSERVED: the GPU ran a recording with the length of another one. Last hang: 0x12b dwords submitted, ending in a CP_EVENT_WRITE without its payload; the dwm dump holds a valid 0x4ad dword recording at that address. First hang: the reverse, and memory changed after the fetch. No `UNEXPECTED` 7 or 8, although dwm submitted again after the first hang.
-- INFERRED (moderate): Turnip records again because the monitored fence already looks done. Who signals it early is UNKNOWN. dwm has two contexts and the log does not tell them apart, so two pending jobs prove nothing.
-- Probe in 0.0.33.0: a reset leaves a stamp in the command buffer and the 1 s snapshot reads it. `UNEXPECTED` d = reset although the fence said done; e = reset while the fence said pending; c = no matching stamp; b = not readable.
-- Crashes after the resets (`collect/2026-12-25-umd-lost/`): DXVK used the null it gets when memory cannot be allocated on a lost device. dwm: from the dump; Explorer: INFERRED. Fixed in 0.0.33.0 (`drivers/garnet-umd/alloc.patch`), host test only.
-- Without a proven fix it stays a known fault and the display features go on (user). If it returns: save the evidence before a restart; `UNEXPECTED` 7 = early reuse (meaning of 7 to 10: `collect/2026-12-24-ib-reuse/NOTES.md`; 8 to 10 need the checksums of build 30).
-- Not chosen: Astra's `wait-before-publish.patch`: serializes everything and may hide the race. Its fuller `wait_idle` patch (`collect/2026-12-24-wait-idle/`): kept for memory damage. GBIF QSB values (KGSL writes `00071620`, we do not): secondary idea, untested.
+- Works: desktop on our adapter, the GPU copies each frame to the UEFI framebuffer (CPU copy as fallback), windows of both presentation models, recovery from a hung job.
+- **Open: GPU hang of the desktop**, intermittent, recovered by a reset; builds 24, 26 to 28 and 32. OBSERVED: the GPU runs a recording with the length of another one. INFERRED: Turnip records again over a command buffer whose fence looks done too early; who signals it is UNKNOWN. No build is stable with it. Analysis: `collect/2026-12-25-hang-v32/`. If it returns: save the evidence before a restart.
+- `UNEXPECTED` in the log: 7 = command buffer reset before its job ended; from build 33, at a hang: d = reset although the fence said done, e = reset while pending, c = no matching stamp, b = not readable.
+- Not covered: several faults in one job (MULTI), many faults in a row, GPU paging work (cannot occur with our caps, INFERRED), a hang inside a draw, load at boot.
+- Discarded: real-time executor thread (no gain); CPU-only frame copy (8 ms, GPU 3.3 ms); command buffer checksums (filled the log); `wait-before-publish.patch` (serializes everything, may hide the race). Untested idea: GBIF QSB values as KGSL writes them (`00071620`).
 
 ### Facts learned
 
