@@ -1,6 +1,6 @@
 # GPU — state and next step
 
-**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). The screen still belongs to Microsoft Basic Display; our display variant has not shown a picture yet (§12).
+**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). With display build 0.0.24.0 our adapter also owns the screen: desktop right and fluid; one hang is still unexplained (§12).
 
 **Goal (user, 2026-12-23):** accelerated desktop (DWM) and native DirectX, or the closest achievable.
 
@@ -38,7 +38,7 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 
 ## 12. Resume here
 
-1. **Next: first boot of display build 0.0.24.0** (`drivers/garnet-wddm/`, variant `full`): render plus one display source. A flip copies to the UEFI framebuffer; no display register is touched; vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Builds 22 and 23 failed, causes in `GPU_WDDM.md`. Command: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`. Warn the user before. Then DWM.
+1. **Display build 0.0.24.0 shows the desktop, then lost it for 45 s after a GPU hang; 0.0.25.0 keeps the desktop after a hang (full run PASS)** (`drivers/garnet-wddm/`, variant `full`; first load PASS 2026-12-24): render plus one display source. A flip copies to the UEFI framebuffer; no display register is touched; vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Next: a GPU copy instead of the CPU copy (cost in `GPU_WDDM.md`). Command: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`.
 2. Render-only build 21 is the working driver: page faults, endless redraw and GPU hangs solved (`GPU_WDDM.md`). Reset design and evidence: `collect/2026-12-24-wddm-a710/RESET.md`. Improvements: `collect/2026-12-24-improvements/`.
 3. **KMDF driver** (`drivers/garnet-gpu/`, G108): regression and tests E1, E3a, E3b PASS (2026-12-24, `collect/2026-12-23-gpu-e1e3/README.md`): interrupt mask and status 0; CB4 is 32-bit LPAE (TCR `0x80800000`, CBA2R 0); driver window at `0xc0000000` works; writes below 512 KiB reach memory, not GMEM (UNKNOWN while a job draws through GMEM). Runners `tools/win/gpu_m2.ps1`, then `tools/win/gpu_client.ps1`. It replaced the DIAG pair `drivers/garnet-gmuboot` + `drivers/garnet-scm`.
 4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Standby loses the GPU until reboot.

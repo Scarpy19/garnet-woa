@@ -17,14 +17,18 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 - With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. Do not load builds 11 or 15 (page fault) or 23 (below).
 - **Page faults, fixed in builds 18 and 19.** A clear through the resolve block (CCU) reads the whole 64 KiB block around its target (OBSERVED, `fault_client.c`). An unmapped part faults, and with CB4 SCTLR HUPCF 0 the SMMU drops the rest of the job, end marker included: bugcheck 0x7E (builds 11, 15). So map start and length in 64 KiB steps; HUPCF 1 keeps the job alive if a fault still happens. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
 - `pfnPresent1` may bring several surfaces (DirectComposition): submit all, give only the last to `pfnPresentCb`. Refusing makes XAML programs create the device again without end (OBSERVED, build 19).
+- **dwm compiles pipelines on a thread with a 128 KiB stack**: large local arrays in our user-mode DLLs kill the desktop (0xC00000FD in `__chkstk`, build 24). Fixed in Turnip for build 25; the largest frame is now 15 KiB (was 71). `dumps/dwm_v24_20261224_1528/ANALYSIS.md`.
+- Open: after a GPU reset some programs crash in our D3D11 driver (c0000005 at `+0x651ec` and `+0x962a8`, build 25; INFERRED: a NULL left by the lost device).
+- Open: the unexplained hang of build 24 (the user was turning the screen) was not reproduced with build 25: `phone/rotate.ps1`, 40 turns, 40 with Settings, Task Manager and a drawing window, 120 fast. Cause UNKNOWN.
 - The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/2026-12-24-gpu-privilege/`.
 - A hung job is reset in 2.4 to 3.4 s (OBSERVED, 4 hangs); every program loses its device, dwm and explorer recover by themselves. Windows stops on purpose after more than 5 resets in 60 s. Sleep would still lose the GPU (INFERRED): phone awake.
+- After an unclean end the clock starts at the time of the crash and jumps at the first network sync. An armed `GarnetWddmRescue` then becomes due: on 2026-12-24 Windows refused to run it (0x800710e0), do not count on it. Before arming, wait for the sync; after a crash, delete the task.
 - One GPU bring-up per boot: a new build needs a restart. Never load the KMDF driver and the miniport in one boot.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
-- **Display variant, rules learned from builds 22 and 23** (evidence `dumps/ramdump_wddm23_76bd4e84_20261224_142744/ANALYSIS.md`; fixes in build 24, not booted):
+- **Display variant, rules learned from builds 22 and 23** (evidence `dumps/ramdump_wddm23_76bd4e84_20261224_142744/ANALYSIS.md`; fixed in build 24, PASS):
   - `UpdateMonitorLinkInfo` is mandatory; without it the start fails with event 549, code 43 (cause INFERRED).
-  - A primary must not be `Cached`: VidMm refuses it, the mode is never set, black screen. The frame copy then reads uncached memory; its cost is not measured.
+  - A primary must not be `Cached`: VidMm refuses it, the mode is never set, black screen. The frame copy then reads uncached memory (cost below).
   - The segment must be `LocalBudgetGroup`. With only `NonLocalBudgetGroup` dxgmms2 divides by zero (0x7E) after a paging operation over 100 ms. Render-only build 21 has the same declaration, so the same risk (INFERRED; not seen).
   - `DxgkCbGetHandleData` returns NULL to a WDDM 2 driver: use `DxgkCbAcquireHandleData` and `DxgkCbReleaseHandleData`.
   - No registry flush inside a callback: it stalls paging. The log is saved once per second, so a crash can lose the last second.
@@ -55,7 +59,8 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 | 21 | 13:50:06 | same, D3D11 driver installed | PASS, then 1 hang with the desktop on our GPU: recovered. `v21.tests/live/` |
 | 22 `full` `1bbf7370…` | 14:08:59 | first display load | FAIL, code 43; BasicDisplay took the screen back. `v22.tests/live-d/` |
 | 23 `full` `76bd4e84…` | 14:21:09 | `UpdateMonitorLinkInfo` | FAIL: adapter starts, black screen, bugcheck 0x7E |
-| 24 `full` `6de6d59f…` | not booted | the four fixes above | host tests PASS |
+| 24 `full` `6de6d59f…` | 14:50:47 | the four fixes above | PASS: first picture on our adapter, right and fluid (user); dwm and explorer on our driver, no SHOW_FAILED. `v24.tests/live-d/`. Then **FAIL** 34 min after boot: a GPU hang (cause UNKNOWN), reset OK, but the new dwm crashed 7 times before one stayed (below) |
+| 25 `full` `a993d9bc…`, Turnip `47bcea2c…` | 15:37:24 | Turnip stack fix; first reset of the boot and IB position kept; mode questions no longer fill the log | PASS, full run, 0 faults: after a deliberate hang one new dwm, 0 dwm crashes. 200 screen turns without a hang. TextInputHost and WidgetBoard crashed in our D3D11 driver 1 s after the hang. `v25.tests/` |
 
 Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/copy paging, preemption, a hang inside a draw, load at boot.
 
@@ -64,6 +69,9 @@ Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/c
 - dxgkrnl discards its own usage statistics when NODEPERFDATA or ADAPTERPERFDATA fails (`collect/2026-12-24-wddm-a710/PERF.md`, probe `kmtq.c`). We report 345 MHz: the clock we request, not a measurement. Temperature, power and fan are 0 = not measured.
 - The GPU snoops CPU caches: MAIR index 1 write-back, inner shareable (`GW_CACHED`). The vendor DT marks the GPU SMMU `dma-coherent`; KGSL lists IOCOHERENT.
 - Presenting copies every frame with the CPU. Reads of GPU memory, slow core / fast core: uncached 142 / 1570 MB/s, cached 4900 / 6900.
+
+- Display variant: the CPU copies each 13 MB frame to the framebuffer. A window at 60 Hz (300 presents in 4.9 s, 3 runs) costs 0.48 to 0.50 of a core in one System thread, about 8 ms per frame; the idle desktop 0.02 of a core (OBSERVED, `phone/copycost.ps1`, `v24.tests/copycost.txt`). That this thread is our copy is INFERRED (start address beside our log thread, load follows the presents). Matches the uncached fast-core rate above; on a slow core a frame would take about 90 ms (INFERRED), so expect stutter under CPU load until the GPU does the copy.
+- The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang.
 
 | D3D cube, fps (`collect/2026-12-24-fps/`) | Build 3, uncached | Build 4, cached |
 |---|---|---|

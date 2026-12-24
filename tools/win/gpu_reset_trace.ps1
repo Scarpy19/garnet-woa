@@ -7,4 +7,9 @@ $steps = 'none', 'checks and oob', 'bus halt', 'sqe and bus halt', 'reset pulse'
 "sqe halt readback $('{0:x}' -f (U 484))"
 $names = 'GPUCC05c CM3_340 CM3_070 CM3_648 CB4_FSR CB4_FAR CB4_FSYNR0 CB4_FSYNR1 CB3_FSR HALT HALT_ACK INT RBBM_STATUS RB_BASE RPTR WPTR SQE_CNTL SQE_BASE APRIV 238a0 INT_MASK' -split ' '
 '{0,-12}{1,10}{2,10}{3,10}' -f 'register', 'before', 'reset', 'end'
+# From 0.0.25.0 on: where the command processor was, last reset and first reset of the boot.
+if ($t.Length -ge 628) {
+    foreach ($at in 488, 600) { "$(if ($at -eq 488) { 'last ' } else { 'first' }) IB1 {1:x}{0:x8} left {2:x}  IB2 {4:x}{3:x8} left {5:x}  STATUS3 {6:x}" -f (0..6 | ForEach-Object { U ($at + 4 * $_) }) }
+    'first reset, before: ' + ((0..20 | ForEach-Object { "$($names[$_])=$('{0:x}' -f (U (516 + 4 * $_)))" }) -join ' ')
+}
 for ($i = 0; $i -lt 21; $i++) { '{0,-12}{1,10:x}{2,10:x}{3,10:x}' -f $names[$i], (U (232 + 4 * $i)), (U (316 + 4 * $i)), (U (400 + 4 * $i)) }
