@@ -6,13 +6,17 @@ Windows 11 ARM64 (25H2) runs from a USB SSD via RAM-loaded Mu-Silicium. Maintain
 
 - **UFS:** stock-like UEFI writes only; Android must remain intact. Never write Android partitions, GPT, RPMB, persistent NV/UEFI variables; never flash, change recovery/bootloader, or use EDL/Firehose/QFIL to write (`rawprogram`, `erase*`; read-only audited `qdl` only under **Captures**). Keep `PcdEmuVariableNvModeEnable=TRUE`; no Qualcomm VariableDxe. Firmware runs from RAM only. Details: `docs/informes/NOUFS_WRITE_RISK.md`.
 - **Android:** read-only adb (`adb pull`, `logcat`, `dmesg` allowed); no mounts without approval, no writes or `adb push`; scripts via stdin to `adb -s "$GARNET_ADB_SERIAL" shell -T "su -c sh"`. Never read `/sys/bus/nvmem/devices/qfprom0/nvmem` (reboot risk).
-- **Windows USB:** modify only from running Windows for approved work (includes iterative test-signed driver work in **Workflow**). No offline DISM or restore points. Current install is 25H2 on the USB SSD; the 23H2 USB stick is the rollback (never connect both). Other Windows versions may be tested on a separate disk when the user asks.
+- **Windows USB:** modify only from running Windows for approved work (includes iterative test-signed driver work in **Workflow**). No offline DISM or restore points. Current install is 25H2 on the USB SSD; the 23H2 USB stick is the fallback (never connect both; it may be modified, from its own running Windows). On the PC mount either one read-only. Never enable Driver Verifier (boot hang). Hibernation and automatic sleep stay off on 25H2; develop with the screen on. Other Windows versions may be tested on a separate disk when the user asks.
+- **Publishing:** never Qualcomm binaries, firmware or INF text (`docs/adr/0003-reproducible-driver-kit.md`); never the test-signing PFX, its password or the maintainer SSH key; never MACs, IPs, serials, home paths, personal email, the per-boot log or `.opencode/`.
+- **Downloads:** own new `0700` directory; never run installers; `python3 -I`.
 - **Captures:** never reset, reboot or unplug while capturing or a dump is pending. Use only audited `sources/qdl/build/qdl` for read-only capture of full crashdumps or specific partitions; verify SHA256 `e0474abc2537f86347d7cd6369a57372368ae670a04b1c897bef39e3c39d24fe` before running (abort and tell user on mismatch). Dumps never upload; new `0700` directory under `collect/` or `dumps/` per capture (any name). Procedure: `docs/informes/INFORME_RECOLECCION_LOGS.md`.
 - No second ARM64 device; QEMU user-mode only for offline harness checks.
 
 ## Workflow
 
 - Docs and comments token-efficient English. Label OBSERVED / INFERRED / UNKNOWN; never mix boots; loaded driver ≠ function.
+- Use the `ponytail` skill: the smallest change that fully solves the problem.
+- Discriminating read-only probe before a blind fix; reading protected or unclocked MMIO from Windows is a WHEA crash.
 - One variable per image or driver change; analyze each result before the next. Three boots without progress → static analysis. Three-second screen pauses only in approved DIAG images.
 - For each image give exact `fastboot boot` command in a bash block and screen-line prefixes, expectations and meaning. Ask for the last visible line only when error/hang expected; otherwise do not ask to confirm boot—user reports failures. Transcribe lines before photos; photos → vision model. Tell user as soon as phone is no longer needed in current boot.
 - Use raw, uncompacted shell output on first run for `iasl`, `git diff`, bisects, boot logs, dumps, and RE/forensic analysis; for large builds, keep diagnostics uncompacted or save full raw output to a log.

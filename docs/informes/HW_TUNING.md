@@ -24,10 +24,13 @@ Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given
 - Remove the `HYP Reserved` entry, do not turn it into `Conv`: it runs 4 MiB past the partition end (`0x83FC00000`), owner UNKNOWN.
 - Zeroes in a dump do not prove memory is free: the WPSS range also reads zero.
 - Kernel (256) stays reserved by user decision; excluding it, class A = 484.9 MiB.
-- OBSERVED (G100 = G98 minus `HYP Reserved`, one boot 2026-12-22): PASS. 6953 MB visible (was 6701), range ends at `0x83FC00000`; `tools/win/ram_fill.ps1 -LeaveFreeMB 200` (peak 5248 MB, min free 178.1 MB, about 2 min hold, 8 checks) 0 mismatches, WHEA 0. In the public recipe since G107. Remaining blocks PARKED (user 2026-12-22); if resumed, one per image.
+- OBSERVED (G100 = G98 minus `HYP Reserved`, one boot 2026-12-22): PASS. 6953 MB visible (was 6701), range ends at `0x83FC00000`; `tools/win/ram_fill.ps1 -LeaveFreeMB 200` (peak 5248 MB, min free 178.1 MB, about 2 min hold, 8 checks) 0 mismatches, WHEA 0. In the public recipe since G107. Remaining blocks: the user wants them, later (2026-12-24).
+- To resume: base = live tree (G107); one block per image, in this order: OEM VM (80), VM PIL front and gap (7), PIL gaps (145.9). Each boot: screen line `Successfully Mapped RAM Range`; then total RAM, `tools/win/resmap.ps1`, `tools/win/ram_fill.ps1 -LeaveFreeMB 200`, WHEA. On failure put the block back and record why.
 - ADSP carveout vs Windows RAM: `ADSP_LOAD_PLAN.md` §7.
 
 ## Brightness
+
+After the GPU work (user, 2026-12-24): if our driver owns the display by then, revisit the design.
 
 - Panel takes DCS `0x51`, 12-bit; above 2047 is HBM (heat, burn-in), so clamp to 8..2047.
 - Candidate: KMDF tool sending one `0x51` through the DSI0 (`0x0AE94000`) command FIFO, keeping BasicDisplay. OBSERVED in Android source: the FIFO path exists for this DSI v2.6 but is used only in secure sessions. UNKNOWN: whether it works in video mode.

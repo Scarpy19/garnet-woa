@@ -14,7 +14,7 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 | Topic docs | `docs/informes/<TOPIC>.md` | verified facts per subsystem | ≤8 KB each |
 | Guides | `docs/INSTALL.md`, `docs/REPLICATION_GUIDE.md` | public installation steps; technical reference and evidence | — |
 | Private archive | maintainer archive | originals, historical evidence and snapshot index | load on demand |
-| Knowledge | OpenChamber notes/todos/plan | resume pointers, rules digest, plan | short; link, don't copy |
+| Knowledge | OpenChamber notes/todos/plan | one short resume note, open plans and todos; rules go to `AGENTS.md` | short; link, don't copy |
 
 A fact lives in exactly one place (its owner); others link to it. State changes → `STATUS.md` + per-boot log only.
 

@@ -1,5 +1,7 @@
 # Status (2026-12-24) — G107 + Windows 11 25H2 on a USB SSD, every project driver working
 
+Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching Android: stable and fast first, then every peripheral including the GPU, then publish.
+
 Log: `the per-boot image history` (authoritative per-image hashes/commands). Owners: `docs/INDEX.md`.
 
 ## Images on disk (`sources/Mu-Silicium-v4.1/`; boot with `fastboot boot Mu-garnet-gNN.img`, does not persist)
@@ -25,16 +27,17 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 ## Working (OBSERVED 2026-12-22, G107)
 
-- Windows 11 25H2 Pro `26200.6584` on the USB SSD is the main install; the 23H2 USB stick is the untouched rollback. Never connect both.
+- Windows 11 25H2 Pro `26200.6584` on the USB SSD is the main install; the 23H2 USB stick is the fallback, probably never the main one again (user, 2026-12-24). Never connect both.
 - Touch, buttons, battery, Bluetooth and Wi-Fi: all 21 packages built from the public repo, removed and reinstalled in one run, 0 problem devices ([driver kit](DRIVER_KIT.md#verification-status)).
 - SSH over Wi-Fi works on 25H2. The PC aliases `garnet*` still point to the 23H2 stick.
 - Owners: `WIN_BATTERY.md`, `ADSP_LOAD_PLAN.md`, `BT_HW_FACTS.md`, `WIFI_WCN399X_PLAN.md`, `MAC_AUTOSOURCE.md`.
 
-## Next (one variable per boot; each path has a Knowledge plan)
+## Next (one variable per boot; open work: Knowledge plans and todos)
 
 1. **NEXT: GPU, accelerated desktop** (goal: user). Vulkan, D3D11 and D3D12 programs run on our WDDM driver (G109); a normal D3D11 program also ran through our installed user-mode driver. **First: the page fault that crashes Windows** with that driver installed; cause known (INFERRED), fix not coded. Then the display half and DWM; GPU reset after the desktop trial. Do not load WDDM build 0.0.15.0 or `full`. State and steps: `GPU.md` §12; results: `GPU_WDDM.md`.
-2. Brightness: read-only probe, stage A; needs user approval (`HW_TUNING.md`).
-3. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
+2. After the GPU (user, 2026-12-24): brightness, read-only probe first, needs approval (`HW_TUNING.md`).
+3. Later (user): recover more hidden RAM (`HW_TUNING.md`).
+4. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
 
 Parked by the user (2026-12-23): tiny11, expected to work, not booted ([check](informes/WIN_VERSIONS.md#tiny11-offline-check)).
 
