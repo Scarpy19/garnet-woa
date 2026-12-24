@@ -10,7 +10,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 |---|---|---|
 | `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, PASS on 23H2 and 25H2 (`USB_HOST_UEFI.md`) |
 | `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **GPU line** (DIAG): G102 + USB fixes of G107; Windows PASS; KMDF GPU driver, Vulkan and Direct3D 11 app PASS (2026-12-23) |
-| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM trial**: G108 + ACPI device `GRNT0710`; render-only WDDM driver with the D3D11 driver installed PASS, build 21; display variant: full run PASS build 25, installed build 31 (2026-12-24) |
+| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM trial**: G108 + ACPI device `GRNT0710`; render-only WDDM driver with the D3D11 driver installed PASS, build 21; display variant: full run PASS build 25, installed build 32 (2026-12-25) |
 | `g102` | `3acc9033f4321cbb861c0f765f6b357319c72a57a6bf3e6ba24012148ebe9f01` | G101 + G100 change; last PASS of the old compute runner |
 | `g99` | `d7bf91b8ff308e899bdf1b9c80d314568ce8cef8f683f5b2a4cdbbab538a8624` | G98 + G95 CX hold (DIAG); most GPU evidence ran here (`GPU.md`) |
 | `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | rollback: G97 + 0019/0020 |
@@ -34,7 +34,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 ## Next (one variable per boot; open work: Knowledge plans and todos)
 
-1. **NEXT: GPU, accelerated desktop** (goal: user). Vulkan, D3D11 and D3D12 programs run on our WDDM driver (G109). Display build 0.0.31.0 is installed (last seen running 2026-12-24 18:49; after a restart BasicDisplay shows the screen until a package is installed again): desktop on our adapter, the GPU copies each frame (3.3 ms, CPU 8 ms). Paused here by the user (2026-12-24). **Open: a GPU hang of the desktop**, cause unknown, not seen in builds 30 and 31 (22 min of the test that hung build 28 in 10 s). It does not block. **Next: full run of 0.0.32.0 (built with the fixes of the static review, not installed)**, then the display features prepared offline (colours, brightness, 90/120 Hz). State and steps: `GPU.md` §12; results: `GPU_WDDM.md`.
+1. **NEXT: GPU, accelerated desktop** (goal: user). Vulkan, D3D11 and D3D12 programs run on our WDDM driver (G109). Display build 0.0.32.0 is installed (2026-12-25; after a restart BasicDisplay shows the screen until a package is installed again): desktop on our adapter, the GPU copies each frame (3.3 ms, CPU 8 ms). **Open: a GPU hang of the desktop**, back in 0.0.32.0 (4 in a row right after the install, all recovered; Explorer and dwm crashed once); cause unknown, no build can be called stable with it. All other tests of 0.0.32.0 PASS. **Next: full run of 0.0.33.0 (built, not installed)**: crash fix, a probe for the hang, first colour stage (EDID). Then the other display features prepared offline (night light, brightness, 90/120 Hz). State and steps: `GPU.md` §12; results: `GPU_WDDM.md`.
 2. Display features (user order, 2026-12-24): colours and night light, brightness, 90/120 Hz, scaled resolutions, OpenGL, HDR. The read-only display register probe is approved, not run (`HW_TUNING.md`).
 3. Later (user): recover more hidden RAM (`HW_TUNING.md`).
 4. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
