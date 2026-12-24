@@ -19,7 +19,7 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 - `pfnPresent1` may bring several surfaces (DirectComposition): submit all, give only the last to `pfnPresentCb`. Refusing makes XAML programs create the device again without end (OBSERVED, build 19).
 - **dwm compiles pipelines on a thread with a 128 KiB stack**: large local arrays in our user-mode DLLs kill the desktop (0xC00000FD in `__chkstk`, build 24). Fixed in Turnip for build 25; the largest frame is now 15 KiB (was 71). `dumps/dwm_v24_20261224_1528/ANALYSIS.md`.
 - After a GPU reset some programs crashed in our D3D11 driver (c0000005 at `+0x962a8` WidgetBoard, dump `dumps/app_v27_20261224_1638/`; `+0x651ec` TextInputHost, INFERRED the same): an exception between two halves of a flush left a null command chunk. Fixed in the DLL of builds 30 and 31, host tests PASS; **not exercised on the phone**, no reset happened since. `collect/2026-12-24-umd3/NOTES.md`.
-- **Builds 30 and 31 carry diagnosis code that a hostile local program can use to stop Windows** (`check_ibs` in `kmd.c`: unbounded work on the executor thread, then bugcheck 0x116; OBSERVED in code, duration INFERRED, never run). Our own user-mode driver does not trigger it in build 31. Fix tested on the PC, not applied: `collect/2026-12-24-static-review/`.
+- **Builds 30 and 31 carry diagnosis code that a hostile local program can use to stop Windows** (`check_ibs` in `kmd.c`: unbounded work on the executor thread, then bugcheck 0x116; OBSERVED in code, duration INFERRED, never run). Our own user-mode driver does not trigger it in build 31. Fixed in 0.0.32.0 (built, not installed): `collect/2026-12-24-static-review/`.
 - **Open: GPU hang of the desktop**, builds 24, 26, 27, 28; not seen in 30 and 31. Cause UNKNOWN: section below.
 - The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/2026-12-24-gpu-privilege/`.
@@ -59,7 +59,7 @@ Boot, hashes and evidence path of every load: the per-boot log. Tests: `collect/
 | 30 `full` `83e814ce…`, Turnip `1707b59e…`, D3D11 `a9eb5993…` | 29, device-loss fixes, command buffer checksums, a wait before recording over a pending buffer | `desk.ps1` 14 min: no hang, no reset. Only the 5-dword autotune fence buffer changed (expected); it filled the journal |
 | 31 `full`, .sys of 30, Turnip `b3a7abfe…` | no checksums; early reuse counted, not delayed | `desk.ps1` 8 min: no hang, no reset, 0 UNEXPECTED; 27404 GPU copies, mean 3.3 ms, 13 CPU copies. **Installed** |
 
-Never seen in a saved log, so unproven: paging submits and `Present`-flag submits. Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/copy paging, preemption, a hang inside a draw, load at boot. Builds 26 to 31 had no full run (`go.sh` without `-d`).
+Never seen in a saved log: paging submits and `Present`-flag submits (windows with the old presentation model). The first cannot carry GPU work with our caps (INFERRED); the second gets a test in the run of 0.0.32.0 (`collect/2026-12-24-paging-review/`). Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/copy paging, preemption, a hang inside a draw, load at boot. Builds 26 to 31 had no full run (`go.sh` without `-d`).
 
 ### GPU hang of the desktop (open)
 
