@@ -1,6 +1,6 @@
 # GPU — state and next step
 
-**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). The desktop is not accelerated: Microsoft Basic Display owns the UEFI framebuffer. No GPU reset yet.
+**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). A normal D3D11 program also runs through our installed user-mode driver, but with it installed ordinary Windows programs crash Windows (§12). The desktop is not accelerated: Microsoft Basic Display owns the UEFI framebuffer. No GPU reset.
 
 **Goal (user, 2026-12-23):** accelerated desktop (DWM) and native DirectX, or the closest achievable.
 
@@ -28,7 +28,7 @@ Read on demand: `GPU_WDDM.md` (WDDM driver, user-mode layers, results per build)
 
 Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; compute, Vulkan, drawing and a Direct3D 11 app give exact results; 1000 submits and 51 clients killed mid-job without a fault.
 
-- The source of `drivers/garnet-gpu/` now also serves the miniport; its KMDF binary `2b1116bf…` (with the E1 readout) PASSED on the phone (G108, 2026-12-24). Source of `f586f6c7…`: `collect/2026-12-23-gpu-m2/source-f586f6c7.tar.xz`.
+- The source of `drivers/garnet-gpu/` now also serves the miniport; its KMDF binaries `2b1116bf…` (E1 readout) and `127d6a7c…` (privileged internal buffers) PASSED on the phone (G108, 2026-12-24). Source of `f586f6c7…`: `collect/2026-12-23-gpu-m2/source-f586f6c7.tar.xz`.
 
 ## 11. Open problems
 
@@ -39,11 +39,7 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 ## 12. Resume here
 
 0. **First: the page fault that crashes Windows** (`GPU_WDDM.md` Hazards). With the D3D11 driver installed, normal programs trigger it within seconds. Two changes, one per build, in this order (user, 2026-12-24): CB4 SCTLR HUPCF=1; then 64 KiB aligned GPU addresses in Turnip. Steps: `collect/2026-12-24-wddm-a710/NEXT.md`. The display half waits for this.
-1. **Desktop (now).** Two parts, both offline first:
-   - D3D11 user-mode driver, phase 2 (`drivers/garnet-umd/`): runtime callbacks, shared surfaces, present; registered through the INF.
-   - Full adapter (`drivers/garnet-wddm/`): render plus one display source. A flip copies to the UEFI framebuffer; no display register is touched; vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`.
-   - Order on the phone: user-mode driver on the render-only build, then the display half.
-   - Not chosen: BasicDisplay plus render-only — does not accelerate DWM (INFERRED).
+1. **Then the display half** (`drivers/garnet-wddm/`, variant `full`, never loaded): render plus one display source. A flip copies to the UEFI framebuffer; no display register is touched; vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. First load: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`; warn the user before. Then DWM.
 2. **Deferred (user, 2026-12-24):** GPU reset, after the desktop trial, `collect/2026-12-24-wddm-a710/RESET.md`. Other improvements: backlog in `collect/2026-12-24-improvements/`.
 3. **KMDF driver** (`drivers/garnet-gpu/`, G108): regression and tests E1, E3a, E3b PASS (2026-12-24, `collect/2026-12-23-gpu-e1e3/README.md`): interrupt mask and status 0; CB4 is 32-bit LPAE (TCR `0x80800000`, CBA2R 0); driver window at `0xc0000000` works; writes below 512 KiB reach memory, not GMEM (UNKNOWN while a job draws through GMEM). Runners `tools/win/gpu_m2.ps1`, then `tools/win/gpu_client.ps1`. It replaced the DIAG pair `drivers/garnet-gmuboot` + `drivers/garnet-scm`.
 4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Standby loses the GPU until reboot.

@@ -13,13 +13,12 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 
 ### Hazards
 
-- The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so no later boot loads the driver by itself.
-- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once.
+- The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so `a710` should never load by itself at a later boot.
+- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. **Do not load 0.0.15.0 with it again**, nor `full`.
 - **OPEN, blocks normal use.** Clears through the resolve block (CCU) read the 64 KiB block around their target (INFERRED from two dumps). If its start is unmapped: context fault, and with CB4 SCTLR 0x27 (HUPCF 0) the SMMU then drops the rest of the job, end marker included. The GPU is called lost and the next preemption ends in 0x7E, because `ResetEngine` is NULL. Clearing FSR afterwards (build 15) is not enough. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. KMDF on G108 PASS: jobs exact, a client read of the scratch page is blocked and hangs that job. In WDDM that means a bugcheck (INFERRED): never run `priv_wddm expose-old-driver`. WDDM build 6 PASS with it. `collect/2026-12-24-gpu-privilege/`. Not covered: a client that hangs the GPU.
-- A hung or faulting job, or sleep, ends in a bugcheck (INFERRED): no GPU reset. Controlled loads only, phone awake.
+- No GPU reset: a faulting job ended in a bugcheck twice (above); a hang or sleep would too (INFERRED). Controlled loads only, phone awake.
 - One GPU bring-up per boot: a new build needs a restart. Never load the KMDF driver and the miniport in one boot.
-- `a710` never autoloads: the installer sets service `Start`=4 after the load.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
 - `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic) is required while render-only. Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
@@ -70,11 +69,11 @@ What remains under load is ordinary CPU competition with the program itself (INF
 | D3D11 per app: DXVK 3.2.1 | PASS, at most 1 level from WARP | `C:\drivers\garnet-d3d11-wddm\cube.ps1` |
 | D3D12 per app: vkd3d-proton 3.2, unpatched | PASS, FL 11_1, SM 6.0. No FP64 shaders or timestamps; FL 12_0 blocked by sparse residency | `collect/2026-12-24-vkd3d/` |
 | D3D11 user-mode driver, phase 1 | PASS loaded directly, not registered: device, clear, triangle exact | `drivers/garnet-umd/`, `collect/2026-12-24-umd/` |
-| Same, phase 2, `c41fe053…` + Turnip `58f2badd…` | `umd_test` and `umd_rt_test private` PASS on build 6 (test program plays the runtime: device, clear, triangle, 200 frames, 0 callbacks from foreign threads; the first build `aa5ae4cb…` made 671). Not registered; no shared surface, real present or DWM yet | `collect/2026-12-24-umd2/live2/` |
+| Same, phase 2, `c41fe053…` + Turnip `58f2badd…` | `umd_test` and `umd_rt_test private` PASS on build 6 (test program plays the runtime: device, clear, triangle, 200 frames, 0 callbacks from foreign threads; the first build `aa5ae4cb…` made 671). Direct load | `collect/2026-12-24-umd2/live2/` |
 | Same, installed by the INF, `4a9dbd5e…` | On the system `d3d11.dll`, feature level 11_1: offscreen, shared, keyed mutex PASS; window 300 presents in 4.9 s PASS once, crash at the second run (above) | `collect/2026-12-24-wddm-a710/v11.tests/` |
 
 User-mode driver design: own glue + Triton (MIT) + DXVK (zlib) on Turnip, `collect/2026-12-23-wddm-umd/UMD.md`.
 
 ## Procedure
 
-Install, rescue restart and rollback: `collect/2026-12-23-wddm-inf/ROLLBACK.md`. New build: restart into G109, then on the phone in `C:\drivers\garnet-wddm-a710`: `swap.ps1` (old package out), `run.ps1` (load, NOP, compute), `stress.ps1`; then `C:\drivers\garnet-turnip-wddm\run.ps1`. Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
+Install, rescue restart and rollback: `collect/2026-12-23-wddm-inf/ROLLBACK.md`. New build: restart into G109, then on the phone in `C:\drivers\garnet-wddm-a710`: `swap.ps1` (old package out), `run.ps1` (load, NOP, compute), `stress.ps1`; then `C:\drivers\garnet-turnip-wddm\run.ps1`. Runner of the last build, all steps from the PC: `collect/2026-12-24-wddm-a710/v15.tests/go.sh`. Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
