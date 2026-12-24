@@ -7,7 +7,7 @@ $service = 'GarnetGpu'
 $driver = Join-Path $Dir 'garnetgpu.sys'
 $client = Join-Path $Dir 'gpu_m2.exe'
 $key = 'HKLM:\SOFTWARE\GarnetGpu'
-$stages = 'none', 'firmware', 'preflight', 'clocks', 'gmu_smmu', 'gmu_load', 'gmu_run', 'hfi', 'gx', 'gpu_smmu', 'gpu_regs', 'me_init', 'cp_test', 'zap', 'secure_exit'
+$stages = 'none', 'firmware', 'preflight', 'clocks', 'gmu_smmu', 'gmu_load', 'gmu_run', 'hfi', 'gx', 'gpu_smmu', 'gpu_regs', 'me_init', 'cp_test', 'zap', 'secure_exit', 'probe'
 
 if (Get-Service -Name $service -ErrorAction SilentlyContinue) { throw 'Service already exists; reboot first.' }
 $running = @(Get-CimInstance Win32_SystemDriver | Where-Object State -eq 'Running')
@@ -46,6 +46,12 @@ function Write-Trace {
     for ($s = 0; $s -lt 3; $s++) {
         Log ("scm$s" + ': ' + ((0..3 | ForEach-Object { '{0:x}' -f [BitConverter]::ToUInt64($t, 88 + 32 * $s + 8 * $_) }) -join ' '))
     }
+    if ($w[0] -ne 15 -or $t.Length -lt 220) { Log 'E1: no data'; return }
+    $e = for ($i = 0; $i -lt 9; $i++) { [BitConverter]::ToUInt32($t, 184 + 4 * $i) }
+    Log ('E1: irq mask {0:x} status {1:x}, CB4 TCR {2:x} SCTLR {3:x} CBA2R {4:x}, UCHE GMEM min {6:x}_{5:x8} max {8:x}_{7:x8}' -f $e)
+    # Mask 0 and a 32-bit LPAE bank: DESIGN.md section 0. The GMEM range is only recorded.
+    $lpae = $e[2] -eq 2155872256 -and ($e[3] -band 1) -and -not ($e[4] -band 1)
+    Log "E1 $(if ($e[0] -eq 0 -and $e[1] -eq 0 -and $lpae) { 'PASS' } else { 'FAIL' })"
 }
 $since = Get-Date
 $created = $false
