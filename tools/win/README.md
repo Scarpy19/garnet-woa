@@ -9,6 +9,7 @@ The former Windows task scripts (`btpan_autoconnect.ps1`, `install_btpan_task.ps
 - `smmuvote_test.ps1`, `smmuw4.ps1` — GPU SMMU vote and CB/GR writes (`drivers/garnet-smmuvote`, private `garnet-smmuw4`); user approval per write.
 - `gmuboot.ps1`, `scm.ps1`, `gmu_rscdump.ps1` — private DIAG GMU/CP bring-up, SCM zap PAS 13 runner and GMU RSC peek dump (needs `garnet-gmuboot`); user approval per GPU write.
 - `gpu_m1.ps1`, `gpu_m2.ps1`, `gpu_client.ps1` — runners of the private KMDF driver `garnet-gpu`: simulated GPU, real GPU start, further clients.
+- `gpu_reset_trace.ps1` — read-only: prints the GPU reset trace that the private GPU drivers leave in the registry.
 - `resmap.ps1` — read-only dump of `HKLM\HARDWARE\RESOURCEMAP\System Resources`.
 
 ## Windows settings

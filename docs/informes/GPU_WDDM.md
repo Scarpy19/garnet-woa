@@ -5,21 +5,29 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 ## Miniport (`drivers/garnet-wddm/`)
 
 - WDDM 2.7, GpuMmu, 31-bit addresses, 4 KiB pages, one 3D node, one job at a time, polled. Bring-up shared with the KMDF driver: `drivers/garnet-gpu/hw_a710.c`.
-- Builds: `none` touches no hardware and logs what dxgkrnl asks; `a710` drives the GPU. Host tests with mutants: `drivers/garnet-wddm/test.sh`.
+- Variants: `none` touches no hardware and logs what dxgkrnl asks; `a710` drives the GPU, render-only; `full` = `a710` plus one display source. Host tests with mutants: `drivers/garnet-wddm/test.sh`.
 - INF version = `0.0.<build>.0` from build 5 on (0.0.1.0 before).
 - Design `collect/2026-12-23-wddm-exec/DESIGN.md`, review `CODE_REVIEW.md` beside it; gates `collect/2026-12-23-wddm-design/WDDM_DESIGN.md`; callbacks and caps `collect/2026-12-23-wddm-ddi/MATRIX.md`; startup reading `collect/2026-12-24-wddm-none/STATIC.md`.
-- `SupportPerEngineTDR` stays 0: dxgkrnl does not force it, and we have no engine reset.
+- `SupportPerEngineTDR` stays 0, but `ResetEngine` must exist: for every hang dxgmms2 calls it without a NULL check (0x7E in builds 11 and 15). Ours returns STATUS_UNSUCCESSFUL; Windows then calls `ResetFromTimeout`, which resets the GX logic (`hw_recover`), and completes all pending work itself. Not chosen: per-engine reset, which would spare the other programs — it needs an exact aborted fence, else bugcheck 0x119.
 - Not chosen: porting SharkyWoA's miniport — it writes the APPS TCS. BasicDisplay plus render-only as the end state — does not accelerate DWM (INFERRED).
 
 ### Hazards
 
 - The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so `a710` should never load by itself at a later boot.
-- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. **Do not load 0.0.15.0 with it again**, nor `full`.
-- **OPEN, blocks normal use.** Clears through the resolve block (CCU) read the 64 KiB block around their target (INFERRED from two dumps). If its start is unmapped: context fault, and with CB4 SCTLR 0x27 (HUPCF 0) the SMMU then drops the rest of the job, end marker included. The GPU is called lost and the next preemption ends in 0x7E, because `ResetEngine` is NULL. Clearing FSR afterwards (build 15) is not enough. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
-- Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. KMDF on G108 PASS: jobs exact, a client read of the scratch page is blocked and hangs that job. In WDDM that means a bugcheck (INFERRED): never run `priv_wddm expose-old-driver`. WDDM build 6 PASS with it. `collect/2026-12-24-gpu-privilege/`. Not covered: a client that hangs the GPU.
-- No GPU reset: a faulting job ended in a bugcheck twice (above); a hang or sleep would too (INFERRED). Controlled loads only, phone awake.
+- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. Do not load builds 11 or 15 (page fault) or 23 (below).
+- **Page faults, fixed in builds 18 and 19.** A clear through the resolve block (CCU) reads the whole 64 KiB block around its target (OBSERVED, `fault_client.c`). An unmapped part faults, and with CB4 SCTLR HUPCF 0 the SMMU drops the rest of the job, end marker included: bugcheck 0x7E (builds 11, 15). So map start and length in 64 KiB steps; HUPCF 1 keeps the job alive if a fault still happens. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
+- `pfnPresent1` may bring several surfaces (DirectComposition): submit all, give only the last to `pfnPresentCb`. Refusing makes XAML programs create the device again without end (OBSERVED, build 19).
+- The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
+- Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/2026-12-24-gpu-privilege/`.
+- A hung job is reset in 2.4 to 3.4 s (OBSERVED, 4 hangs); every program loses its device, dwm and explorer recover by themselves. Windows stops on purpose after more than 5 resets in 60 s. Sleep would still lose the GPU (INFERRED): phone awake.
 - One GPU bring-up per boot: a new build needs a restart. Never load the KMDF driver and the miniport in one boot.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
+- **Display variant, rules learned from builds 22 and 23** (evidence `dumps/ramdump_wddm23_76bd4e84_20261224_142744/ANALYSIS.md`; fixes in build 24, not booted):
+  - `UpdateMonitorLinkInfo` is mandatory; without it the start fails with event 549, code 43 (cause INFERRED).
+  - A primary must not be `Cached`: VidMm refuses it, the mode is never set, black screen. The frame copy then reads uncached memory; its cost is not measured.
+  - The segment must be `LocalBudgetGroup`. With only `NonLocalBudgetGroup` dxgmms2 divides by zero (0x7E) after a paging operation over 100 ms. Render-only build 21 has the same declaration, so the same risk (INFERRED; not seen).
+  - `DxgkCbGetHandleData` returns NULL to a WDDM 2 driver: use `DxgkCbAcquireHandleData` and `DxgkCbReleaseHandleData`.
+  - No registry flush inside a callback: it stalls paging. The log is saved once per second, so a crash can lose the last second.
 - `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic) is required while render-only. Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
 - Turnip is registered as the system Vulkan driver (`HKLM\SOFTWARE\Khronos\Vulkan\Drivers`): any Vulkan program may use it while the driver is loaded.
@@ -29,20 +37,27 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 | Build | Boot | Change | Result |
 |---|---|---|---|
 | inert | before `none` | rollback proof | PASS, `collect/2026-12-24-wddm-inert/` |
-| `none` 1, 2 | | first loads | FAIL, bugcheck 0x7E (handle above) |
-| `none` 3 | | handle returned | FAIL, code 43, black screen (event 549) |
-| `none` 4 | | registry value above | PASS, code 0; then 1000 empty jobs, two clients, one killed; also with the package installed at boot 01:16:57. `collect/2026-12-24-wddm-none/` |
-| `a710` 1 `01ec4eac…` | 01:16:57 | real GPU | PASS, 1100 exact compute jobs (1 MiB compared each), 1000 NOP. `collect/2026-12-24-wddm-a710/` |
-| 2 `4a34afdb…` | 01:40:41 | 0.5 ms wait timer instead of 15.6 ms ticks; log keeps 256 entries for errors | PASS, D3D11 cube 33 to 200+ fps. `v2/` |
-| 3 `1879116f…` | 01:50:48 | NODEPERFDATA, ADAPTERPERFDATA answered | PASS, Task Manager Performance page shows data (user). `v3/` |
-| 4 `33ee7ae4…` | 02:11:07 | cached allocations the GPU snoops | PASS, table below. `v4/` |
-| 5 `b5a219f4…` | 02:19:33 | real-time executor thread | PASS, no gain (142 and 24 fps beside 4 and 8 busy threads): dropped. `v5/` |
-| 6 `0e55e5e3…` | 02:47:01 | internal buffers privileged; real-time priority removed | PASS: compute, stress, Turnip. `v6/` |
+| `none` 1–4 | | first loads | 1, 2 bugcheck 0x7E (handle above); 3 code 43 (registry value above); 4 PASS, also at boot. `collect/2026-12-24-wddm-none/` |
+| `a710` 1 `01ec4eac…` | 01:16:57 | real GPU | PASS, 1100 exact compute jobs. `collect/2026-12-24-wddm-a710/` |
+| 2 `4a34afdb…` | 01:40:41 | 0.5 ms wait timer instead of 15.6 ms ticks | PASS, D3D11 cube 33 to 200+ fps |
+| 3 `1879116f…` | 01:50:48 | NODEPERFDATA, ADAPTERPERFDATA answered | PASS |
+| 4 `33ee7ae4…` | 02:11:07 | cached allocations the GPU snoops | PASS, table below |
+| 5 `b5a219f4…` | 02:19:33 | real-time executor thread | PASS, no gain: dropped |
+| 6 `0e55e5e3…` | 02:47:01 | internal buffers privileged | PASS |
 | 8 `cf218a2c…` | 03:03:10 | service set to Start=4 in `DriverEntry`; D3D11 driver in the package | FAIL, problem 31 (above). `v8.tests/` |
 | 11 `534a6690…` | same | Start=4 in `AddDevice` | PASS, also a normal D3D11 program; then bugcheck 0x7E (above). `v11.tests/` |
 | 15 `f0e61a0a…` | 03:32:21 | client page faults tolerated and logged | FAIL, bugcheck 0x7E before our first job: same fault, same lost end marker (above). `v15.tests/` |
+| 18 `37921ac7…` | 11:34:19 | CB4 SCTLR 0x127 (HUPCF 1); a lost job is contained before its pages are released | PASS, kernel driver only: 8 deliberate faults, later jobs exact. `v18.tests/live-k/` |
+| 18 | 11:39:49 | same, D3D11 driver installed | PASS; fault count UNKNOWN (log not saved); XAML programs redraw without end |
+| 19 `ca5e60e0…` | 12:03:02 | Turnip maps at 64 KiB addresses, 64 KiB lengths; log saved every second | PASS, 0 faults; explorer still 14.2 s of CPU in 15 s. `v19.tests/` |
+| 20 `ca5e60e0…` | 12:44:22 | D3D11 driver accepts several surfaces in one present | PASS, 0 faults, explorer idle. `v20.tests/` |
+| 21 `91943144…` | 13:43:46 | GPU reset after a hang | PASS, kernel driver only: 3 hangs recovered, exact jobs after each. `v21.tests/live-k/` |
+| 21 | 13:50:06 | same, D3D11 driver installed | PASS, then 1 hang with the desktop on our GPU: recovered. `v21.tests/live/` |
+| 22 `full` `1bbf7370…` | 14:08:59 | first display load | FAIL, code 43; BasicDisplay took the screen back. `v22.tests/live-d/` |
+| 23 `full` `76bd4e84…` | 14:21:09 | `UpdateMonitorLinkInfo` | FAIL: adapter starts, black screen, bugcheck 0x7E |
+| 24 `full` `6de6d59f…` | not booted | the four fixes above | host tests PASS |
 
-Not covered: GPU fill/copy paging, preemption, timeout reset, load at boot.
+Not covered: several faults in one job (MULTI), many faults in a row, GPU fill/copy paging, preemption, a hang inside a draw, load at boot.
 
 ### Facts learned
 

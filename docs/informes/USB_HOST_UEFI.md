@@ -55,6 +55,7 @@ What fixed the external hub: the full PR set, OBSERVED (external user). The deci
 
 ## Open
 
+- USB-C hub with 3 ports (USB-C, HDMI, USB-A) does not work: transaction error (OBSERVED, user, reported 2026-12-24). Model, VID:PID and image not recorded; cause UNKNOWN. Not investigated (user: note only).
 - Hub Ethernet `0BDA:8153` can switch to `0BDA:8151` (virtual driver CD, no NIC) about 8 s after Windows starts (OBSERVED 2026-12-22 on G106; also 2026-12-09). Cause UNKNOWN; `Eject` over SSH did not bring it back.
 - FVMAIN free: 1088 B in G107, 576 B in G108. A larger USB change needs space elsewhere.
 - MINORs, static, no effect seen: SET_ADDRESS(0) fallback not bound to the current route; no aggregate retry deadline; `XhcGetRootHubPortStatus` does not reject a `MAX_UINT32` PORTSC.
