@@ -13,6 +13,10 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 
 ### Hazards
 
+- The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so no later boot loads the driver by itself.
+- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once.
+- **OPEN, blocks normal use.** Clears through the resolve block (CCU) read the 64 KiB block around their target (INFERRED from two dumps). If its start is unmapped: context fault, and with CB4 SCTLR 0x27 (HUPCF 0) the SMMU then drops the rest of the job, end marker included. The GPU is called lost and the next preemption ends in 0x7E, because `ResetEngine` is NULL. Clearing FSR afterwards (build 15) is not enough. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
+- Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. KMDF on G108 PASS: jobs exact, a client read of the scratch page is blocked and hangs that job. In WDDM that means a bugcheck (INFERRED): never run `priv_wddm expose-old-driver`. WDDM build 6 PASS with it. `collect/2026-12-24-gpu-privilege/`. Not covered: a client that hangs the GPU.
 - A hung or faulting job, or sleep, ends in a bugcheck (INFERRED): no GPU reset. Controlled loads only, phone awake.
 - One GPU bring-up per boot: a new build needs a restart. Never load the KMDF driver and the miniport in one boot.
 - `a710` never autoloads: the installer sets service `Start`=4 after the load.
@@ -34,6 +38,10 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 | 3 `1879116f…` | 01:50:48 | NODEPERFDATA, ADAPTERPERFDATA answered | PASS, Task Manager Performance page shows data (user). `v3/` |
 | 4 `33ee7ae4…` | 02:11:07 | cached allocations the GPU snoops | PASS, table below. `v4/` |
 | 5 `b5a219f4…` | 02:19:33 | real-time executor thread | PASS, no gain (142 and 24 fps beside 4 and 8 busy threads): dropped. `v5/` |
+| 6 `0e55e5e3…` | 02:47:01 | internal buffers privileged; real-time priority removed | PASS: compute, stress, Turnip. `v6/` |
+| 8 `cf218a2c…` | 03:03:10 | service set to Start=4 in `DriverEntry`; D3D11 driver in the package | FAIL, problem 31 (above). `v8.tests/` |
+| 11 `534a6690…` | same | Start=4 in `AddDevice` | PASS, also a normal D3D11 program; then bugcheck 0x7E (above). `v11.tests/` |
+| 15 `f0e61a0a…` | 03:32:21 | client page faults tolerated and logged | FAIL, bugcheck 0x7E before our first job: same fault, same lost end marker (above). `v15.tests/` |
 
 Not covered: GPU fill/copy paging, preemption, timeout reset, load at boot.
 
@@ -62,6 +70,8 @@ What remains under load is ordinary CPU competition with the program itself (INF
 | D3D11 per app: DXVK 3.2.1 | PASS, at most 1 level from WARP | `C:\drivers\garnet-d3d11-wddm\cube.ps1` |
 | D3D12 per app: vkd3d-proton 3.2, unpatched | PASS, FL 11_1, SM 6.0. No FP64 shaders or timestamps; FL 12_0 blocked by sparse residency | `collect/2026-12-24-vkd3d/` |
 | D3D11 user-mode driver, phase 1 | PASS loaded directly, not registered: device, clear, triangle exact | `drivers/garnet-umd/`, `collect/2026-12-24-umd/` |
+| Same, phase 2, `c41fe053…` + Turnip `58f2badd…` | `umd_test` and `umd_rt_test private` PASS on build 6 (test program plays the runtime: device, clear, triangle, 200 frames, 0 callbacks from foreign threads; the first build `aa5ae4cb…` made 671). Not registered; no shared surface, real present or DWM yet | `collect/2026-12-24-umd2/live2/` |
+| Same, installed by the INF, `4a9dbd5e…` | On the system `d3d11.dll`, feature level 11_1: offscreen, shared, keyed mutex PASS; window 300 presents in 4.9 s PASS once, crash at the second run (above) | `collect/2026-12-24-wddm-a710/v11.tests/` |
 
 User-mode driver design: own glue + Triton (MIT) + DXVK (zlib) on Turnip, `collect/2026-12-23-wddm-umd/UMD.md`.
 
