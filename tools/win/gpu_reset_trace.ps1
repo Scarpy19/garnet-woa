@@ -12,4 +12,7 @@ if ($t.Length -ge 628) {
     foreach ($at in 488, 600) { "$(if ($at -eq 488) { 'last ' } else { 'first' }) IB1 {1:x}{0:x8} left {2:x}  IB2 {4:x}{3:x8} left {5:x}  STATUS3 {6:x}" -f (0..6 | ForEach-Object { U ($at + 4 * $_) }) }
     'first reset, before: ' + ((0..20 | ForEach-Object { "$($names[$_])=$('{0:x}' -f (U (516 + 4 * $_)))" }) -join ' ')
 }
+# From 0.0.27.0 on: CP state and command words of the first and the last hang (hang_look in hw_a710.c).
+$k = Get-ItemProperty HKLM:\SOFTWARE\GarnetGpu
+foreach ($n in 'HangFirst', 'HangLast') { if ($k.$n) { "$n $([Convert]::ToBase64String($k.$n))" } }
 for ($i = 0; $i -lt 21; $i++) { '{0,-12}{1,10:x}{2,10:x}{3,10:x}' -f $names[$i], (U (232 + 4 * $i)), (U (316 + 4 * $i)), (U (400 + 4 * $i)) }
