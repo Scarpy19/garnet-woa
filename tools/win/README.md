@@ -19,6 +19,9 @@ Steps: [optional Windows settings](../../docs/INSTALL.md#5-optional-windows-sett
 - `GARNET.cmd` — double-click launcher; starts `first_run.ps1` elevated.
 - `first_run.ps1` — baseline, settings, and the check after the restart; logs in `results\`.
 - `garnet_settings.ps1` — the settings (`-Defender`, `-Read`, `-Rollback`); works alone too.
+- `wu_off.ps1` — standalone Windows Update block (`-Read`, `-Rollback`). A manual scan can restart the service. On 25H2 (2026-12-24), the scan and Defender signature update both failed with `0x80240438`. Rollback removes the script's WSUS policies; do not use on managed systems.
+  - OBSERVED: `StartComponentCleanup` ran through shutdown (CBS log, 13:07:27–13:08:31, 52 packages). INFERRED: likely source of “Updates are underway”. The script disables automatic component cleanup; old components may accumulate.
+- `defender_off.ps1` — standalone, turns Microsoft Defender fully off (`-Read`, `-Rollback`). **Leaves Windows without antivirus**; the firewall stays on. Turn Tamper Protection off by hand first; restart to finish.
 - `*.test.ps1` — self-checks, run on Linux with `pwsh -NoProfile -File`.
 
 ## Drivers
