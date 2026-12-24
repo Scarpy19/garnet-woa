@@ -113,7 +113,11 @@ Logs on the data stick: `results\before.txt`, `apply.txt`, `after.txt`, `problem
 
 ## 4. Test-signed driver install
 
-Build and test-signing setup: [miniPEP installation](../drivers/minipep/INSTALL.md); certificate/PFX rules: [driver kit signing](DRIVER_KIT.md#signing). Touch-specific installation: [touch installation](../drivers/ft3683touch/INSTALL.md). Always `Write-VolumeCache C` after staging: a BSOD can lose unflushed USB writes.
+Installation: [INSTALL.md, section 6](INSTALL.md#6-install-the-drivers).
+Package generation and signing reference: [DRIVER_KIT.md](DRIVER_KIT.md).
+After staging a driver by hand always run `Write-VolumeCache C`: a BSOD can lose unflushed USB writes.
+Subsystem-specific hazards and design: [miniPEP](../drivers/minipep/INSTALL.md) ·
+[touch](../drivers/ft3683touch/INSTALL.md).
 
 ## 5. Peripherals
 
