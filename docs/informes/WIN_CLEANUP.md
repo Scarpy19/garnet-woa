@@ -6,6 +6,11 @@
 
 Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-only live G79 capture via `ssh garnet-wifi`: `pnputil /enum-drivers`, connected/disconnected `/drivers`, and Services `ImagePath` scan. Version conflict resolved in favor of this capture: qcwlan .4406=oem40 and .4405=oem38, consistent with the recipe log.
 
+## Using the stick
+- Fallback only (user). Never connect it together with the 25H2 SSD. Modify it only from its own running Windows; on the PC mount it read-only.
+- SSH aliases: `garnet-23h2` (Bluetooth), `garnet-esp` (ESP32, `ESP32C3_SSH_TUNNEL.md`). `ssh garnet` is the 25H2 SSD.
+- Bluetooth link from the PC: `source tools/local.env`, then `sudo python3 -I tools/pc/bt_nap.py --dial "$GARNET_BT_MAC" --dial-minutes 0`. Setup: [guide, section 6](../REPLICATION_GUIDE.md#6-pc--windows-link).
+
 ## Applied 2026-12-09 (OBSERVED; owner of cleanup facts)
 
 - Scripts: one-off 2026-12-08 cleanup (removed) + one-off 2026-12-09 final cleanup script (removed 2026-12-10). Every package exported first to `C:\garnet\cleanup-backup\drivers\`; rollback `pnputil /add-driver C:\garnet\cleanup-backup\drivers\oemNN\*.inf /install`.

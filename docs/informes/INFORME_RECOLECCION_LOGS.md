@@ -1,6 +1,6 @@
 # Log and dump collection — current procedure
 
-Agreed 2026-11-24; used for all captures G13–G29. Summary also in `AGENTS.md` ("Dump capture"); dumps live in `dumps/` (0700, moved from repo root 2026-11-29); state in `docs/STATUS.md`.
+Agreed 2026-11-24; used for all captures G13–G29. Safety rules: `AGENTS.md`, Captures; dumps live in `dumps/` (0700, moved from repo root 2026-11-29); state in `docs/STATUS.md`.
 History: 10 s DIAG pauses removed 2026-11-25; DEBUG level unchanged. Dumps `ramdump_txtring_20261124_004330` and `ramdump_wlfixed_8e85132f_20261124_014759` deleted; the latter belongs to image `76866062…`.
 
 ## Verified facts
@@ -13,7 +13,7 @@ History: 10 s DIAG pauses removed 2026-11-25; DEBUG level unchanged. Dumps `ramd
 | `AdvLoggerPkg` present, not enabled | plan B if local ring fails |
 
 ## Which capture
-- **Full** (default for Windows questions: kernel, drivers, pool data such as touch `FTBRCRMB`, WHEA): Windows uses high RAM. Command in `AGENTS.md`. ~350–400 s.
+- **Full** (default for Windows questions: kernel, drivers, pool data such as touch `FTBRCRMB`, WHEA): Windows uses high RAM. Command in the checklist below. ~350–400 s.
 - **Filtered** (UEFI/boot-only questions, data known to be in `DDRCS0_0`):
 ```sh
 umask 077; cd dumps; mkdir -m 700 ramdump_<tag>_<hash8>_<ts>; cd ramdump_<tag>_<hash8>_<ts>
@@ -55,6 +55,7 @@ Classify `pdreason`/w1: `0x80` controlled AP reboot (PS_HOLD); `0x40` PMIC watch
 - Trim to metadata after analysis (done: G13, G14, G17b, G17c, G23, G29×3).
 
 ## Capture checklist + instrumentation lessons (moved from AGENTS.md 2026-12-07)
+- **Before running:** `sha256sum sources/qdl/build/qdl` must be `e0474abc2537f86347d7cd6369a57372368ae670a04b1c897bef39e3c39d24fe`; mismatch → abort and tell the user. Only full crashdumps or specific partitions, read-only; new `0700` directory under `dumps/` or `collect/` per capture (any name).
 - Record date, VID:PID `05c6:900e`, USB serial `<GARNET_USB_SERIAL>` (QUSB_BULK_SN; adb serial `<GARNET_ADB_SERIAL>` is different), qdl sha256, command, dir. `fastboot devices`/`adb devices` empty, no other capture tool, ≥8.1 GB free.
 - `umask 077; cd dumps; mkdir -m 700 ramdump_<tag>_<hash8>_<ts>; cd …; ../../sources/qdl/build/qdl ramdump -o . > capture.log 2>&1` (never a reset flag). Trailing `ERR: SAHARA: failed to read request` is known.
 - Validate: `python3 -I ../../.opencode/skills/garnet-dump-extract/scripts/dump_scan.py validate --dir . --hash --out 20` (50/50, no `.partial`); device still `05c6:900e` same serial. Analyze before any new build; bound scans (`--start/--end/--out`); trim after analysis (keep slices around cited PAs).
