@@ -15,7 +15,7 @@
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-23 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-24 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -32,7 +32,7 @@ Actualizado: 2026-12-23 · Detalle técnico: `docs/STATUS.md`
 | BT nativo | 7 | G60a–G65 | días | ✅ 3 Mbaud, PAN y SSH, reposo probado; BDADDR confirmado en Android | — | Bajo / alta |
 | Wi-Fi nativo | 7 | G66–G82 | — | ✅ Hecho en G80, verificado en G82 (`qcwlan` .4407): retraso de ~120 s corregido con parche, MAC real, BDF de garnet, conexión 5 GHz ~124 Mbps, suspensión y reconexión OK, punto de acceso probado brevemente (usuario); tiempo de arranque y estabilidad confirmados (2026-12-10) | — | Medio / alta |
 | Host USB en UEFI y hubs externos | — | G83–G108 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97); hub o adaptador conectado con el menú ya abierto: fallo intermitente resuelto (G106/G107); Windows arranca solo con el adaptador USB-C a USB (G108) | Sin probar en el hub Sitecom desde G98 | Medio / alta |
-| GPU acelerada | 7 | G85–G109 | semanas–meses | ⏳ En curso: driver WDDM propio; programas Vulkan, Direct3D 11 y Direct3D 12 sobre la GPU en Windows 25H2 (2026-12-24). **Objetivo final: escritorio acelerado y DirectX nativo, o lo más cercano posible** | Resistencia OK (1000 envíos seguidos, 2026-12-23); primer triángulo exacto fuera de pantalla y primera aplicación Direct3D 11 en ventana, con DXVK junto a la aplicación (2026-12-23); driver WDDM cargado y estable, cubo Direct3D 11 a unos 305 fps (2026-12-24); el escritorio sigue sin aceleración | Muy alto / baja |
+| GPU acelerada | 7 | G85–G109 | semanas–meses | ⏳ En curso: driver WDDM propio; programas Vulkan, Direct3D 11 y Direct3D 12 sobre la GPU en Windows 25H2 (2026-12-24). **Objetivo final: escritorio acelerado y DirectX nativo, o lo más cercano posible** | Resistencia OK (1000 envíos seguidos, 2026-12-23); primer triángulo exacto fuera de pantalla y primera aplicación Direct3D 11 en ventana, con DXVK junto a la aplicación (2026-12-23); driver WDDM cargado, cubo Direct3D 11 a unos 305 fps (2026-12-24); primer programa con el Direct3D 11 del propio Windows sobre la GPU (2026-12-24); con ese driver instalado Windows se cae por una lectura de memoria no válida, causa probable encontrada y arreglo pendiente; el escritorio sigue sin aceleración | Muy alto / baja |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El culpable de los bloqueos de hasta 3 min era el pendrive; Windows ya funciona desde el SSD USB (25H2, 2026-12-22) | Bajo / alta |
