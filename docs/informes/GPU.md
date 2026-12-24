@@ -1,6 +1,6 @@
 # GPU — state and next step
 
-**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). With display build 0.0.24.0 our adapter also owns the screen: desktop right and fluid; one hang is still unexplained (§12).
+**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). Our adapter also owns the screen: desktop right and fluid, each frame copied by the GPU (build 27 on). One hang of the desktop has no known cause (§12).
 
 **Goal (user, 2026-12-23):** accelerated desktop (DWM) and native DirectX, or the closest achievable.
 
@@ -10,7 +10,7 @@ Read on demand: `GPU_WDDM.md` (WDDM driver, user-mode layers, results per build)
 
 ## Routes
 
-- **Active:** own WDDM 2.7 miniport on our bring-up: render-only works, display half in trial. `SharkyWoA/Adreno740-KMD` (AGPL) is a reference, never copied: `collect/2026-12-09-gpu-static/SHARKY_A740_KMD.md`.
+- **Active:** own WDDM 2.7 miniport on our bring-up: render-only and display variants work; the display variant is not yet called stable. `SharkyWoA/Adreno740-KMD` (AGPL) is a reference, never copied: `collect/2026-12-09-gpu-static/SHARKY_A740_KMD.md`.
 - **Fallback, display only:** own KMDOD on the UEFI framebuffer, no 3D: `collect/2026-12-09-gpu-static/R2_DISPLAY_ONLY.md`.
 - Not chosen: adapting qcdx8380 — not a small binary patch (INFERRED): `collect/2026-12-09-gpu-static/KMD8380_RE.md`.
 - Hardware (OBSERVED, Android): Adreno710v1, deviceID `0x07010000`, max 940 MHz; panel N16_36, id `0x4e313600360d00`, 1220x2712, 60/90/120 Hz (`collect/2026-12-09-gpu-android/SUMMARY.md`). `collect/2026-12-09-gpu-static/PANEL_FACTS.md` mostly describes the N16_42 variant: do not mix.
@@ -34,7 +34,7 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 
 1. WDDM: GPU interrupt (GSIV 332, never connected; the driver polls).
 2. Power ownership: CX/MX/ICC votes without the APPS TCS.
-3. Display: framebuffer ownership and recovery without blanking (R2); A710-vs-A740 differences.
+3. Display: we draw into the UEFI framebuffer and program no display register, so brightness, 90/120 Hz and a real flip are missing (`HW_TUNING.md`).
 
 ## 12. Resume here
 

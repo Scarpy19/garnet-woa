@@ -30,10 +30,11 @@ Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given
 
 ## Brightness
 
-After the GPU work (user, 2026-12-24): if our driver owns the display by then, revisit the design.
+Route: a Windows slider in our display driver, which owns the screen since build 24 (`GPU_WDDM.md`). Order: second display feature, after colours (user, 2026-12-24). Steps: Knowledge plan "Brightness control from Windows".
 
 - Panel takes DCS `0x51`, 12-bit; above 2047 is HBM (heat, burn-in), so clamp to 8..2047.
-- Candidate: KMDF tool sending one `0x51` through the DSI0 (`0x0AE94000`) command FIFO, keeping BasicDisplay. OBSERVED in Android source: the FIFO path exists for this DSI v2.6 but is used only in secure sessions. UNKNOWN: whether it works in video mode.
-- Windows slider: not available with BasicDisplay, which takes no brightness interface from another driver (INFERRED). With our display driver: slider and DSI transport written, host tests PASS, compiled out, not run (`collect/2026-12-24-brightness/PHONE_TESTS.md`). The read-only register probe is approved (user, 2026-12-24), not run; its first read may crash Windows.
-- Gate: read-only check from Windows that MDSS AHB clock is on and DSI0 is readable. An unclocked read can crash the SoC. Probe `drivers/garnet-dispprobe` built, never loaded; needs user approval, as does the first write.
+- Transport: one `0x51` through the DSI0 (`0x0AE94000`) command FIFO. OBSERVED in Android source: the FIFO path exists for this DSI v2.6 but is used only in secure sessions. UNKNOWN: whether it works in video mode.
+- Not chosen: a separate KMDF tool beside BasicDisplay — no Windows slider that way (INFERRED), and our driver owns the display now.
+- State: slider and DSI transport written, host tests PASS, compiled out, not run (`collect/2026-12-24-brightness/PHONE_TESTS.md`). The read-only register probe is approved (user, 2026-12-24), not run; its first read may crash Windows.
+- Gate: read-only check from Windows that MDSS AHB clock is on and DSI0 is readable. An unclocked read can crash the SoC. Probe `collect/2026-12-24-refresh/probe/` (extends `drivers/garnet-dispprobe`), never loaded. Warn the user before it and before the first panel write.
 - DMA fetch is only a fallback: display SMMU state UNKNOWN.
