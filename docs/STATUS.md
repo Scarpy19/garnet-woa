@@ -2,7 +2,7 @@
 
 Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching Android: stable and fast first, then every peripheral including the GPU, then publish.
 
-## Now working on: WDDM display corrections (G109)
+## Now working on: WDDM as a normal Windows display driver (G109)
 
 **0.0.49.0 is stable (2026-12-25): Windows loads it at boot like any other driver, and it can be stopped live.** Next: start it again without a restart. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
