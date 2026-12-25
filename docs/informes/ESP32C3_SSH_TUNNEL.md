@@ -1,6 +1,6 @@
 # ESP32-C3 SSH tunnel — owner (2026-12-07)
 
-Purpose: non-Bluetooth management link for garnet Windows — now the fallback, since native BT PAN/SSH is the primary link (`ssh garnet-23h2`, <WIN_BT_IP>).
+Fallback for the 23H2 stick when native BT PAN/SSH (`ssh garnet-23h2`, <WIN_BT_IP>) fails. Main SSD: Wi-Fi (`ssh garnet`).
 
 G63 update (2026-12-07): native BT PAN/SSH works at 3 Mbaud (recipe README); ESP32 = fallback (`ssh garnet-esp`), especially for BT restarts.
 

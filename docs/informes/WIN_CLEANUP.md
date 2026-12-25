@@ -23,6 +23,8 @@ Historical pre-apply inventory below (superseded by "Applied 2026-12-09"). Read-
 
 ## Driver set of the 23H2 stick (OBSERVED G82, per-boot log 202–206; not re-inventoried since)
 
+This later inventory supersedes the December 9 rescue task state.
+
 - GLINK: kit `qcglink7280`, oem6, DriverVer 1.0.4195.6501, patched G7 SYS SHA-256 `42D59DC4…`. Old oem14 package deleted. `GarnetGlinkBootFix` and `GarnetGlink7280Rescue` tasks deleted.
 - WLAN: kit qcwlan .4407, oem7; INF carries `enableSMMU=0`, `ClaimACForMSA0=0`, `enableFwVerValidation=0`. Old .4406/oem40 (OBSERVED 2026-12-10): still staged and unbound (WLAN device bound to oem7), exported to `collect/2026-12-10-qcwlan-oem40/` (export removed 2026-12-10, superseded) then deleted; only oem7 qcwlan package remains, Wi-Fi connected, device Started.
 - No per-boot log entry for the 2026-12-10 oem40 removal: driver-store-only change, no boot image or binding change; evidence above (export removed 2026-12-10).
@@ -34,4 +36,4 @@ The current one-run installer was never used on this stick ([driver kit](../DRIV
 
 ## Superseded cleanup plan (historical)
 
-The former KEEP/DELETE/ASK inventory was a pre-apply plan and is superseded by the applied result above and current G82 driver set. Historical capture/package details are in `collect/2026-12-10-active-infs/`; do not use that pre-change capture as current-state evidence.
+The former KEEP/DELETE/ASK inventory was a pre-apply plan and is superseded by the applied result above and current G82 driver set. Historical capture/package details are in `collect/windows/2026-12-10-active-infs/`; do not use that pre-change capture as current-state evidence.

@@ -40,4 +40,4 @@ Service `0x45`, registration QMI `0x20` (RVA `0xf7a38`), optional ready status b
 - OBSERVED (G79, `collect/2026-12-08-g79-4406/gap-boot-decoded.txt:162-176`): chip `0x320`, board `0xff`; the DPP read fails, then `bdwlan.bin` (26328 B) is read from the DriverStore folder of the package, result 0/0. `bdwlctl.bin` fails with `0xc0000034`, significance UNKNOWN.
 - The packaged file is Android's `adrastea/bd_n16g.bin`, SHA-256 `f7042e30b30b83bba09e8a0be004ec45f99bd3e0998a6e2ec7b612c8a6bc8081`. Android's `adrastea/bdwlan.bin` is a different file (`086f7b47c53e13488fb3161f5f69b026d92c09ed52e4136d103a1e398fdfdc95`).
 - Static, `0xf6e00–0xf7038`, `0xf8148`: board `0xff` uses `bdwlan.bin`, chip `0x4320` uses `bdwlanu.bin`.
-- UNKNOWN: RF calibration and regulatory data actually in use.
+- RF calibration and regulatory data: see `WIFI_WCN399X_PLAN.md`, Open.

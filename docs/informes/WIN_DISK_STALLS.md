@@ -5,7 +5,7 @@
 - **INFERRED (strong, test 2026-12-22):** the SanDisk stick is the cause, not the shared USB path (phone port, xHCI, hub): an SSD on the same hub in the same boot had no write over 81 ms while the stick kept stalling. Not separated: stick hardware vs Windows BOT driver (`USBSTOR`); the SSD uses UAS (`UASPStor`).
 
 ## Evidence
-- Evidence bundle: `collect/2026-12-22-ssh-stall/` (`io.txt`, `writers.txt`, `baseline.txt`, `run.txt`, `passive.pcap`, plus `disk.txt`, soak captures and scripts). Boot `14:32:53`.
+- Evidence bundle: `collect/windows/2026-12-22-ssh-stall/` (`io.txt`, `writers.txt`, `baseline.txt`, `run.txt`, `passive.pcap`, plus `disk.txt`, soak captures and scripts). Boot `14:32:53`.
 - **OBSERVED:** System disk is a SanDisk 3.2Gen1 USB flash stick (`0781:5591`). NTFS event 147 logged 40 I/Os over 30 s, 14:44–14:55. Events span both 180 s hangs:
   - mesa4Health 14:42:31–14:45:31: `csc.exe` waited 95 s to write 3 KB (from 14:42:33); more I/O was blocked until 14:45:40.
   - mesa6Health 14:49:53–14:52:53: `powershell.exe` waited 191 s to read `System.Management.Automation.ni.dll` (from 14:49:59).
@@ -18,7 +18,7 @@
 - Client trap: `ControlPersist` can hang callers that pipe stderr (`compute-run.py` does); open the master separately first.
 
 ## SSD vs stick test (2026-12-22, G99, boot 16:39:56)
-- Setup: both on the same powered hub. SSD = 500 GB behind a JMicron USB-NVMe bridge `152d:0581` (bridge hides the model; Kingston NV3 per user), erased with user approval, NTFS `S:`. Tool `tools/win/disk_stall_test.ps1`; evidence `collect/2026-12-22-ssd-stall/`.
+- Setup: both on the same powered hub. SSD = 500 GB behind a JMicron USB-NVMe bridge `152d:0581` (bridge hides the model; Kingston NV3 per user), erased with user approval, NTFS `S:`. Tool `tools/win/disk_stall_test.ps1`; evidence `collect/windows/2026-12-22-ssd-stall/`.
 - **OBSERVED**, write-through latency per write:
 
 | Disk | Test | MB/s | Median ms | p99 ms | Max ms | Writes >1 s |
@@ -39,7 +39,7 @@
 
 ## Changes applied on the 23H2 stick + rollback
 - **Change 1 (2026-12-22 15:31, user):** Edge/WebView2 auto-update disabled using `tools/win/edge_update.ps1` (2 tasks, 2 services; verified). Rollback: `-Rollback`. Edge/WebView2 receive no security fixes while disabled; update by hand.
-- Leftover autologger `glink7280` writes `C:\Users\Scarpy\boot_glink7280.etl`; candidate for removal (23H2 stick only).
+- Leftover autologger `glink7280` writes `%USERPROFILE%\boot_glink7280.etl`; candidate for removal (23H2 stick only).
 
 ## Open / next
 - **DONE (2026-12-22):** Windows 25H2 runs from the SSD (`STATUS.md`). UNKNOWN: write latency while booted from it; no stall reported so far.

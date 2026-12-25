@@ -1,6 +1,6 @@
 # Windows versions and UEFI boot patcher
 
-The UEFI patcher uses KEP (`KernelErrataPatcherLib`). Evidence: static offline research in `collect/2026-12-22-offline-research/winload/REPORT.md`; **OBSERVED** means in that report, not a boot result unless stated.
+The UEFI patcher uses KEP (`KernelErrataPatcherLib`). Evidence: static offline research in `collect/windows/2026-12-22-offline-research/winload/REPORT.md`; **OBSERVED** means in that report, not a boot result unless stated.
 
 | Windows version/build | Status |
 |---|---|
@@ -14,7 +14,7 @@ The UEFI patcher uses KEP (`KernelErrataPatcherLib`). Evidence: static offline r
 ## 25H2 ISO and KEP check
 
 - ISO name, hash, source and editions: [replication guide](../REPLICATION_GUIDE.md#windows-11-25h2-installer-usb).
-- **OBSERVED (static KEP check, exact ISO files):** WinPE and Pro checks were identical. `winload` `f7747f4ac18ccd66ebf6a043d979cf30c7731114c27c33ff2fc3c0610f491d31` recognised as Germanium. `ntoskrnl` `c667739004d1186daca2fd3fe7ccde61394bc068f385b4bb8cd5364d3005a734`: all 5/5 ACTLR/AMCNTENSET0/ICC_SGI1R accesses handled; IRM x10 variant applies. ISO BCD has no hypervisor launch element. Checks: `collect/2026-12-22-offline-research/winload/kepcheck.py` and `ntcheck.py`.
+- **OBSERVED (static KEP check, exact ISO files):** WinPE and Pro checks were identical. `winload` `f7747f4ac18ccd66ebf6a043d979cf30c7731114c27c33ff2fc3c0610f491d31` recognised as Germanium. `ntoskrnl` `c667739004d1186daca2fd3fe7ccde61394bc068f385b4bb8cd5364d3005a734`: all 5/5 ACTLR/AMCNTENSET0/ICC_SGI1R accesses handled; IRM x10 variant applies. ISO BCD has no hypervisor launch element. Checks: `collect/windows/2026-12-22-offline-research/winload/kepcheck.py` and `ntcheck.py`.
 - The static check alone does not establish bootability or storage visibility. **OBSERVED** (user, 2026-12-22): the Pro install then booted on G107 to the desktop (local account created), which supports the KEP patch working for this build (`26200.6584`). Boot detail: [first boot](../REPLICATION_GUIDE.md#first-boot-of-the-ssd).
 
 ## tiny11 offline check

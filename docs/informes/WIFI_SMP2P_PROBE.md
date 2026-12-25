@@ -47,7 +47,7 @@ qcGLINK `Parameters\SMP2P_interrupts`: add `1\` Host=13, Processor=24, irq=2, Re
 - If 0x268 appears but no 0x45: next variable is the client entries (qcwlan/qcsubsys start).
 
 ## G73 + SMP2P parent Code 43 (boot WPP + registry, 2026-12-08) (G73 image deleted 2026-12-08; rebuild from `.g73` sources)
-- OBSERVED (`collect/2026-12-08-g73-smp2p-boot/` (archived: `collect/ARCHIVED-20261208-wifi-traces.tar.xz`), msg GUID c1d4df4a 64/65 vs SYS event/state tables): IMAGE_NOTLOADED_IN_UEFI → **WLAN_PATH_FOUND, MAIN_FW_PATH_AVAILABLE** → LOAD_IMAGE_ERROR → COMP_FAILING → RPE restart → UNLOAD_IMAGE_FAILED. G70 good boot: PATH_NOTFOUND → NOT_AVAILABLE → COMP_OPERATING, child enumerated. No SMP2P thread start in the failing trace.
+- OBSERVED (`collect/2026-12-08-g73-smp2p-boot/` (archived: `collect/archive/ARCHIVED-20261208-wifi-traces.tar.xz`), msg GUID c1d4df4a 64/65 vs SYS event/state tables): IMAGE_NOTLOADED_IN_UEFI → **WLAN_PATH_FOUND, MAIN_FW_PATH_AVAILABLE** → LOAD_IMAGE_ERROR → COMP_FAILING → RPE restart → UNLOAD_IMAGE_FAILED. G70 good boot: PATH_NOTFOUND → NOT_AVAILABLE → COMP_OPERATING, child enumerated. No SMP2P thread start in the failing trace.
 - OBSERVED live: `Enum\ACPI\QCOM0AE2\0\Device Parameters\WPSS\ImagePath=C:\drivers\garnet-wpss\wpss.mbn`, not in active oem33 (.4408) INF: stale from .4409 (deleting a package keeps HW values).
 - INFERRED: stale path makes qcsubsys load firmware without PIL_TZ; failure cleanup stops the UEFI-loaded WPSS. SMP2P fix is not the cause (mechanism of the stop UNKNOWN).
 - Next, one variable: delete that `ImagePath` value only; reboot G73 (rebuild; image deleted 2026-12-08) (SMP2P Num=2, qcwlan Start=3). Expect NOT_AVAILABLE, parent OK, child, node 13, 0x45. Rollback: restore the value.
@@ -57,7 +57,7 @@ qcGLINK `Parameters\SMP2P_interrupts`: add `1\` Host=13, Processor=24, irq=2, Re
 - UNKNOWN: why boot 3 still fails (no trace; `C:\drivers\qcsubsys-boot.etl` absent although the autologger session reports it). Registry otherwise matches .4408; remaining delta vs G70 includes SMP2P Num=2.
 - Next: Num=1 only, reboot G73 (rebuild; image deleted 2026-12-08); confirm the ETL exists and copy it before any cleanup. Healthy → SMP2P implicated; still Code 43 → decode that trace.
 
-## Root cause of persistent parent Code 43 (Num=1 boot, `collect/2026-12-08-g73-smp2p1-boot/` (archived: `collect/ARCHIVED-20261208-wifi-traces.tar.xz`))
+## Root cause of persistent parent Code 43 (Num=1 boot, `collect/2026-12-08-g73-smp2p1-boot/` (archived: `collect/archive/ARCHIVED-20261208-wifi-traces.tar.xz`))
 - OBSERVED: same chain: WLAN_PATH_FOUND → LOAD_IMAGE_ERROR (0xC0000225) at ~3.3 s → unload/RPE cleanup. qcsubsys 0x7468 reads `Local` from the **device-interface** key of `{9B8EC8E5-7F1B-4970-A38D-51901FECE0A5}` (the WLAN child).
 - OBSERVED live: `Control\DeviceClasses\{9b8ec8e5-…}\##?#WPSS#VEN_QCOM&DEV_0A28#…\#\Device Parameters\Local=C:\drivers\garnet-wpss\wpss.mbn`. Source: `qcwlan7280-garnet.inf:81` (oem37, .4402; package deleted 2026-12-08). Persists with the child phantom. G70 good boot: value absent (0xc0000034). Supersedes the ImagePath/Mappings explanations; SMP2P and the UEFI hook not implicated.
 - INFERRED: cleanup stops WPSS. 03:19 run survived because .4409 waited for PIL_TZ and never reached load. Whether WPSS is up before 3 s: UNKNOWN (detection=1 does not probe).

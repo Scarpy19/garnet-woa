@@ -38,7 +38,7 @@ PATCHES = (
      "MmMapIoSpaceEx PhysicalAddress 0x400000 -> 0x0ED10000"),
 )
 
-# --client24 (Wi-Fi gate, 2026-12-07; audit collect/2026-12-07-qcipcc-client24.md):
+# --client24 (Wi-Fi gate, 2026-12-07; audit collect/battery/2026-12-07-qcipcc-client24.md):
 # accept remote client 24 (WPSS) = raise the 23-client bound to 25 everywhere it
 # is fixed. Heads for remote 23/24 fit (+0x10 stride, end before 0x7f00);
 # pending words +0x85c/+0x860 lie inside the 0x9000 mapping.

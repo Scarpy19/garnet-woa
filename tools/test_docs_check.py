@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Size warnings of docs_check.py: over the target warns, never fails.
+"""Regression checks for live docs and identifier extraction.
 
 Usage: python3 -I tools/test_docs_check.py
 """
@@ -15,7 +15,60 @@ docs_check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(docs_check)
 
 
-class SizeWarning(unittest.TestCase):
+class DocumentChecks(unittest.TestCase):
+    def test_missing_destination_is_reported(self):
+        with tempfile.TemporaryDirectory() as root:
+            docs_check.ROOT = Path(root)
+            Path(root, "collect").mkdir()
+            Path(root, "collect/paths.tsv").write_text("collect/old\tcollect/new\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertTrue(docs_check.main())
+            self.assertIn("missing destination", out.getvalue())
+
+    def test_bad_image_row_cannot_skip_verification(self):
+        with tempfile.TemporaryDirectory() as root:
+            docs_check.ROOT = Path(root)
+            (Path(root) / "sources/Mu-Silicium-v4.1").mkdir(parents=True)
+            status = Path(root) / "docs/STATUS.md"
+            status.parent.mkdir()
+            status.write_text("| `g109` | `broken` | trial |\n")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertTrue(docs_check.main())
+
+    def test_three_digit_boot_tags_survive_curation(self):
+        spec = importlib.util.spec_from_file_location("ident", Path(__file__).with_name("docs_ident_diff.py"))
+        ident = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ident)
+        self.assertEqual(ident.PAT.findall("G48 G109 G123a"), ["G48", "G109", "G123a"])
+
+    def test_inventory_detects_missing_or_malformed_image_rows(self):
+        with tempfile.TemporaryDirectory() as root:
+            docs_check.ROOT = Path(root)
+            images = Path(root, "sources/Mu-Silicium-v4.1")
+            images.mkdir(parents=True)
+            (images / "Mu-garnet-g109.img").write_bytes(b"")
+            status = Path(root, "docs/STATUS.md")
+            status.parent.mkdir()
+            status.write_text("| `g109` | `short` | test |\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertTrue(docs_check.main())
+            self.assertIn("g109", out.getvalue())
+
+    def test_retired_prefix_cannot_be_hidden_by_removal_log(self):
+        with tempfile.TemporaryDirectory() as root:
+            docs_check.ROOT = Path(root)
+            Path(root, "collect/new").mkdir(parents=True)
+            Path(root, "collect/paths.tsv").write_text("collect/old\tcollect/new\n")
+            Path(root, "docs/archive").mkdir(parents=True)
+            Path(root, "docs/archive/REMOVED.md").write_text("`collect/old/`")
+            Path(root, "docs/INDEX.md").write_text("Consult collect/old/review.md")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertTrue(docs_check.main())
+            self.assertIn("collect/new", out.getvalue())
+
     def test_only_docs_over_target_warn(self):
         sizes = {
             "AGENTS.md": 8 * 1024,  # exactly at the target

@@ -20,4 +20,4 @@ OBSERVED collections only. Current Windows state is owned by [STATUS.md](../STAT
 Retained collection identifiers: `0x0137`, Wi-Fi FW state `0x200487`, BT SoC `40010320`, USB `0xa600000`, PMIC SIDs also expressed as `0xb`/`0xc`; brightness max `0xfff`; IOMMU/Wi-Fi base `0x22800000`; UFS `0x1d84000`.
 
 `22800000`.
-Sources merged (archived 2026-11-28): `ANDROID_FULL_FACTS.md`, `ANDROID_LIVE_FACTS.md`; drafts: `collect/2026-11-28-workdirs.tar.xz`.
+Sources merged (archived 2026-11-28): `ANDROID_FULL_FACTS.md`, `ANDROID_LIVE_FACTS.md`; drafts: `collect/archive/2026-11-28-workdirs.tar.xz`.

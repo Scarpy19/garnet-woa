@@ -14,7 +14,7 @@ PAT = re.compile(
     r"|\b[0-9a-f]{8,64}\b(?=…)?"                                                        # hash/prefix
     r"|\b0x[0-9A-Fa-f]+\b"                                                              # hex
     r"|\b[A-Za-z0-9_\-]+\.(?:sys|inf|dsl|aml|img|efi|c|h|py|sh|ps1|md|cat|cmm)\b"       # files
-    r"|\bG\d{1,2}[a-d]?\b"                                                              # boot tags
+    r"|\bG\d+[a-d]?\b"                                                                  # boot tags
     r"|\b(?:QCOM|GRNT|FTTS)[0-9A-F]{4}\b"                                               # HIDs
 )
 

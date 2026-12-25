@@ -14,7 +14,7 @@ public symbols from its matching Microsoft PDB. The tool uses
 `llvm-pdbutil --publics`; obtain the PDB only from `msdl.microsoft.com`.
 For the known `ntkrnlmp.pdb` RSDS
 `7A245C55-B380-53FE-370F-D9643AD7FE5A`, age 1, it can use the documented
-RVA fallback if the local PDB is absent. Other builds require `--pdb`.
+RVA fallback if the local PDB is absent. Other builds, including 25H2, require `--pdb`.
 
 ## Use
 

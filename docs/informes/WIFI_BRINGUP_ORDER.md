@@ -1,6 +1,6 @@
 # Wi-Fi bring-up ordering — G79
 
-Static only. RVAs: original `qcwlan7180.sys` (pinned CAB, `tools/qc-drivers/sources.json`) (ARM64).
+Historical G79 ordering and timing. For the solved 120 s delay see [cause and fix](WIFI_QCWLAN_GAP.md). Static RVAs: original `qcwlan7180.sys` (pinned CAB, `tools/qc-drivers/sources.json`) (ARM64).
 
 ```text
 UEFI                 WPSS/WLAN                    Windows qcwlan
@@ -40,7 +40,7 @@ branches on a kernel wait result; retry after a missed indication is
 re-sends it, or sets status bit 2. Response handling weakens a simple lost
 indication hypothesis, but does not prove firmware supplies valid status.
 
-**OBSERVED:** `strings -a collect/2026-12-08-g71-wpss/wpss.mbn` contains
+**OBSERVED:** `strings -a collect/wifi/2026-12-08-g71-wpss/wpss.mbn` contains
 `msm/wpss/root_pd`, `wlfw_connect_cb`, `wlfw_process_req_cb`,
 `wlfw_handle_remote_ddr_mem_req`, `wlfw_handle_wlan_cfg_req`, and
 `QMI_WLFW_REJUVENATE_IND`; servreg notifier and ACK timeout strings also
@@ -51,7 +51,7 @@ gate. G71 firmware bytes are not a G79 runtime trace.
 (+2m41s), Wi-Fi already present; user saw Wi-Fi appear at roughly the same
 time. Settings Bluetooth/devices page was blank until Wi-Fi initialized
 (`the per-boot image history`, G79 timing and 05:49 entries).
-The ~120 s qcwlan gap: `docs/informes/WIFI_WCN399X_PLAN.md`. A 06:02:15 BT
+A 06:02:15 BT
 stack arrival is **unverified**: ETL not decoded; SSH is not stack arrival.
 
 **INFERRED:** shared PnP/driver initialization or a radio-enumeration
@@ -60,13 +60,4 @@ NDIS handles the Wi-Fi miniport; WlanSvc manages WLAN; RmSvc and Settings
 can aggregate radio state. No blocking component is established. G78 child
 restart disrupted BT PAN, consistent with an unidentified shared dependency.
 
-**UNKNOWN / next discriminator:** trace WLFW register response status and
-timestamps for discovery, indication, MSA, wait, NDIS/PnP, BT arrivals,
-RmSvc and WlanSvc on the *same* boot. The 60 s `waitWlfwSvcTimeout` and
-6500 ms `WaitTargetEventTime` are candidates, not an explanation.
-
-**INFERRED — deterministic design target:** wait for WLFW service, register
-indications, consume validated ready status, negotiate MSA/capabilities as
-required, and signal ready from current state or future indication. Bound
-failures and retry/reconnect. This is not a verified registry knob or UEFI
-change; measure the blocking edge and firmware semantics first.
+Not chosen: changing `waitWlfwSvcTimeout` (60 s) or `WaitTargetEventTime` (6500 ms) — the confirmed delay is a separate wait. BT ordering remains UNKNOWN without a same-boot trace.

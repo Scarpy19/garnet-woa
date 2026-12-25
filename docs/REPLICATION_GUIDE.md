@@ -12,7 +12,7 @@ Goal reached 2026-11-26: Windows 11 23H2 ARM64 (22631.2715) desktop on a Xiaomi 
 | USB drive | SanDisk 3.2Gen1 Ultra Flair `0781:5591`, ~57.3 GiB |
 | Dock | powered hub + PD; phone USB-C is USB 2.0 only (no DP Alt Mode/USB3); no VBUS from phone on non-ADSP images (G59+ADSP can use an unpowered hub) |
 | Peripherals | USB mouse + on-screen keyboard for OOBE |
-| PC | Linux with `fastboot`/`adb`, git, LLVM/clang 21, `aarch64-linux-gnu-objdump`, `llvm-objcopy`, Python; separate Windows PC + Rufus to write the USB |
+| PC | Linux with `fastboot`/`adb`, git, LLVM/clang 21, `aarch64-linux-gnu-objdump`, `llvm-objcopy`, Python; separate Windows PC only for the optional Rufus route |
 
 Read the mandatory [safety rules](../AGENTS.md#safety) before proceeding; see also the [UFS risk analysis](informes/NOUFS_WRITE_RISK.md).
 

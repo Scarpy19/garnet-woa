@@ -37,5 +37,5 @@ Retained donor/RE identifiers: PEP IRQs `0x21a,0x21b,0x21c,0x21d,0x25,0x3e,0x3f,
 Additional donor package fields retained: `0x4f`, `0x61`, `0x63`, `0x64`, `0x69`.
 
 Exact retained forms: `0x001b7740`, `QCOM06C2`, `QCOM0A10`, `QCOM0C09`. 
-Sources merged (archived 2026-11-28): `MINIPEP_DESIGN.md`, `PEP_DONOR_DSDT.md`, `PEP_LISA_DEVICES.md`, `PEP_RAILS_MAP.md`, `PEP_VARIANTS_DIFF.md`, `QCFAKEPEP_REVIEW.md`, `QCPEP_BSRC_CALLBACK_RE.md`, `QCSMMU7280_RE.md`, `BSRC_PROVIDER_PROTOCOL.md`; drafts: `collect/2026-11-28-workdirs.tar.xz`.
+Sources merged (archived 2026-11-28): `MINIPEP_DESIGN.md`, `PEP_DONOR_DSDT.md`, `PEP_LISA_DEVICES.md`, `PEP_RAILS_MAP.md`, `PEP_VARIANTS_DIFF.md`, `QCFAKEPEP_REVIEW.md`, `QCPEP_BSRC_CALLBACK_RE.md`, `QCSMMU7280_RE.md`, `BSRC_PROVIDER_PROTOCOL.md`; drafts: `collect/archive/2026-11-28-workdirs.tar.xz`.
 Sources merged (to archive 2026-11-28): `_research_pep_rails.md` (Windows-rails/PEP voting section).

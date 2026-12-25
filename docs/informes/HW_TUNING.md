@@ -1,6 +1,6 @@
-# CPU clock, hidden RAM, brightness — garnet
+# CPU clock and hidden RAM — garnet
 
-Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given. Evidence (private): `collect/2026-12-22-offline-research/{cpufreq,ram,brightness}/REPORT.md`; per-boot log.
+Offline study 2026-12-22 unless a boot tag is given. Evidence (private): `collect/windows/2026-12-22-offline-research/{cpufreq,ram,brightness}/REPORT.md`; per-boot log.
 
 ## CPU clock: keep as is
 
@@ -28,17 +28,4 @@ Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given
 - To resume: base = live tree (G107); one block per image, in this order: OEM VM (80), VM PIL front and gap (7), PIL gaps (145.9). Each boot: screen line `Successfully Mapped RAM Range`; then total RAM, `tools/win/resmap.ps1`, `tools/win/ram_fill.ps1 -LeaveFreeMB 200`, WHEA. On failure put the block back and record why.
 - ADSP carveout vs Windows RAM: `ADSP_LOAD_PLAN.md` §7.
 
-## Brightness
-
-Works since display build 0.0.40.0 (2026-12-25, OBSERVED): the normal Windows slider and WMI (`WmiSetBrightness`), 14 to 44 ms per change, no picture fault, also while the GPU is loaded. Part of the default `full` build of our display driver (`GPU_WDDM.md`).
-
-- **Range (user):** 0 % = level 52, 100 % = 2047, square curve `52 + 1995 * p^2 / 10000` (small steps at the dark end). 52 is what Android itself used on this phone in one capture; the panel minimum in its device tree is 8, the initial level 307, 2047 the normal maximum. Above 2047 is HBM (heat, burn-in): **left out for good** (user, 2026-12-25); the transport refuses it.
-- **Slider:** the driver answers `DxgkDdiQueryInterface` for the brightness interface. A change goes in at most 4 steps, one per frame. The percent is saved in the driver key (`BrightnessPercent`; 36 % if missing) and sent at start; then Windows applies the value of its power plan.
-- **Transport:** DCS `51 <hi> <lo>`, long write, low power, through the DSI0 (`0x0AE94000`) command FIFO while video runs, 2 to 6 ms after a frame starts (inside the 60 Hz front porch). No DMA, so no display SMMU. Before each send it checks clocks, PLL, timing, idle and errors; afterwards it restores the registers and waits for a clean frame.
-- **Hazard, FIFO status:** the high-speed lane FIFOs are not empty while the picture runs (`0x00c` = `1210`). Require only the low-power FIFO empty (`0x1000`) and no error bits.
-- **Fault:** any failed check stops brightness until the driver restarts, the picture stays. Log: `CALL 51xx`; `5109 1` = sent, `510S` with a reason = failed at stage S.
-- **Refresh rates:** 0.0.45.0 changes brightness at 60, 90 and 120 Hz without errors (OBSERVED). A send that comes too late for its slot is tried again once per second; only real hardware errors stop it. 0.0.41.0 (stable) sends at 60 Hz only; 0.0.43.0 stopped at 120 Hz because it took a late send for a fault.
-- **Limits:** the level survives a restart and turning the panel off and on (user, OBSERVED). UNKNOWN: what level UEFI leaves (probably above 307, INFERRED).
-- Display registers (clocks, DSI0, INTF1, CTL0) are readable from Windows with the panel on (read-only probe, WHEA 0).
-- Not chosen: DMA fetch (display SMMU state UNKNOWN); a separate KMDF tool (no Windows slider that way).
-- Evidence (private): `collect/2026-12-24-wddm-a710/v39.tests` to `v43.tests`, `collect/2026-12-24-refresh/probe/run-20261225`.
+Brightness: [display](GPU_DISPLAY.md#brightness).

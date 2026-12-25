@@ -28,8 +28,8 @@ EFI_STATUS EFIAPI GetSectionFromAnyFv (
   CONST EFI_GUID *Guid, EFI_SECTION_TYPE Type, UINTN Instance, VOID **Buffer, UINTN *Size
   ) {
   assert (memcmp (Guid,&mFirmware,sizeof (*Guid)) == 0 && Type == EFI_SECTION_RAW && Instance < 2);
-  const char *Path = Instance ? "collect/2026-12-08-g71-wpss/wpss.mbn" :
-                               "collect/2026-12-08-g71-wpss/wpss.mdt";
+  const char *Path = Instance ? "collect/wifi/2026-12-08-g71-wpss/wpss.mbn" :
+                               "collect/wifi/2026-12-08-g71-wpss/wpss.mdt";
   FILE *File = fopen (Path,"rb"); assert (File);
   fseek (File,0,SEEK_END); *Size = ftell (File); rewind (File);
   *Buffer = malloc (*Size); assert (*Buffer);

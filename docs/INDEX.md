@@ -5,7 +5,7 @@
 Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc procedure: `docs/DOCS_PROCESS.md`. Per-boot log: `the per-boot image history` (one entry per image or driver change; read the tail). Minimal recipe: `the minimal recipe history`.
 
 ## Live docs
-- `docs/STATUS.md` — current state, images, next step, user decisions.
+- [Status](STATUS.md) — versions, images and next action. [Roadmap](ROADMAP.md) — user goals.
 - [Technical reference](REPLICATION_GUIDE.md) — Windows versions, USB layouts, boot evidence, peripherals, signing, BT PAN/SSH and safety.
 - `docs/PUBLISH_PLAN.md` — release package and approval gate (publish last).
 - `docs/DOCS_PROCESS.md` — write/curate/archive docs.
@@ -19,7 +19,7 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
   - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU_BRINGUP.md`).
   - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU_BRINGUP.md`).
   - `garnet-gpu` — private KMDF GPU driver (Vulkan, Direct3D 11 through DXVK); `garnet-wddm` — private WDDM miniport, `garnet-umd` — private D3D11 user-mode driver (`GPU_WDDM.md`).
-  - `garnet-dispprobe` — private read-only display probe, never loaded; its extension `collect/2026-12-24-refresh/probe/` ran read-only, PASS 2026-12-25 (`HW_TUNING.md`).
+  - `garnet-dispprobe` — private read-only display probe, never loaded; its extension `collect/gpu/display/2026-12-24-refresh/probe/` ran read-only, PASS 2026-12-25 (`GPU_DISPLAY.md`).
   - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up, superseded by `garnet-gpu` (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU_BRINGUP.md`).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).
@@ -46,12 +46,15 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 | `ADSP_LOAD_PLAN.md` | UEFI PIL (FULL_ADSP, base for FULL_WPSS): stock-like UFS route, cfg keys, IRQ masks, memory |
 | `BT_HW_FACTS.md` | BT/WCN399x hardware: LDO rails, UART pulse power-up, SW_CTRL, BDADDR, UEFI power-on (G60a–G65) |
 | `PEP_MINIPEP.md` | PEP/BSRC ABI, minipep design (SE5 clocks for BT), rails map |
-| `GPU.md` | GPU state, routes, hazards, next step (read first) |
-| `GPU_WDDM.md` | WDDM miniport, Turnip/D3D layers, builds, measurements, hazards |
+| `GPU.md` | GPU architecture, routes and safety (read before GPU work) |
+| `GPU_WDDM.md` | WDDM kernel, memory, scheduling, recovery |
+| `GPU_DISPLAY.md` | Display contracts, brightness, refresh, scaling and VSync |
+| `GPU_UMD.md` | Turnip, Vulkan, Direct3D and OpenGL |
+| `GPU_POWER.md` | Thermal and power gates, clock evidence |
 | `GPU_BRINGUP.md` | GPU evidence per step, GPU-SMMU access contract, lessons; read on demand |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence; read on demand |
 | `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); late-plug cause and fix (G103–G107) |
-| `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control |
+| `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned) |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |

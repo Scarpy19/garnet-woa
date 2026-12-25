@@ -19,7 +19,7 @@
 
 ## Keep the three registry zeros
 
-Static RE 2026-12-22 (`.4406`/`.4407` SYS `b140d138…`; driver default is 1 for each; `collect/2026-12-22-offline-research/wifi-flags/REPORT.md`). INFERRED: removing any one stops Wi-Fi; not tested one by one.
+Static RE 2026-12-22 (`.4406`/`.4407` SYS `b140d138…`; driver default is 1 for each; `collect/windows/2026-12-22-offline-research/wifi-flags/REPORT.md`). INFERRED: removing any one stops Wi-Fi; not tested one by one.
 
 - `enableSMMU`: nonzero registers an SMMU interface Windows does not provide (OBSERVED G77 `0xc0000001`). Zero does not disable the physical SMMU; the UEFI SID map is still required.
 - `ClaimACForMSA0`: nonzero claims MSA memory through the absent Tree driver (OBSERVED G77 `Failed to claim msa mm`).
@@ -36,7 +36,7 @@ Static RE 2026-12-22 (`.4406`/`.4407` SYS `b140d138…`; driver default is 1 for
 
 - UNKNOWN: RF calibration and regulatory data in use; WPSS node 13 state after a scan.
 - On battery Wi-Fi Power Saving Mode = 2 (AC 0); idle PC-to-phone ping avg 67 ms. Candidate: DC 0, rollback DC 2.
-- Modern Standby disconnects Wi-Fi (OBSERVED 2026-12-22, 23H2, 20 min timeouts).
+- Modern Standby disconnects Wi-Fi (OBSERVED 2026-12-22, 23H2, 20 min timeouts). 25H2: UNKNOWN; keep automatic sleep off.
 - PowerShell `Invoke-WebRequest`/`WebClient` silently kill the remote session (`curl.exe` is OK); cause UNKNOWN.
 - SSH stalls were the 23H2 USB stick, not Wi-Fi: [`WIN_DISK_STALLS.md`](WIN_DISK_STALLS.md). Explorer hang 1002: not Wi-Fi (user).
 

@@ -3,7 +3,7 @@
 How to write, curate and archive project docs. Applies to every session and to `/organizar-proyecto`.
 Goal: the next session loads **adequate, not excessive** context, and no fact is lost irrecoverably.
 
-## 1. Layers (read order; each layer points down, never duplicates)
+## 1. Owners (startup order in AGENTS.md)
 | Layer | File | Holds | Size target |
 |---|---|---|---|
 | Rules | `AGENTS.md` | prohibitions, workflow, build/deploy, capture summary, lessons | ≤8 KB |
@@ -19,7 +19,7 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 A fact lives in exactly one place (its owner); others link to it. When to write, and how much: `AGENTS.md`, Workflow. No build-by-build tables in topic docs: that is the per-boot log.
 
 ## 2. Writing rules
-- Token-efficient English (user talks Spanish; docs never). Tables/bullets over prose. Keep addresses, hashes, RVAs, GUIDs, paths, decisions.
+- Concise English except the Spanish roadmap. Keep addresses, hashes, RVAs, GUIDs, paths, decisions.
 - Label claims OBSERVED / INFERRED / UNKNOWN; cite evidence (`path:line`, boot tag, dump dir). Never mix boots.
 - Corrected facts only; a superseded claim gets at most one line "superseded by X (evidence)".
 - **Only what was done.** Document the option carried out: what, why, evidence. Each option not taken gets one line in the same owner doc: `Not chosen: X — reason`; if it was tried, add the evidence (boot tag or path). ADRs follow the same rule.
@@ -38,7 +38,7 @@ A fact lives in exactly one place (its owner); others link to it. When to write,
 6. **Archive** originals of ARCHIVE/MERGE items into a private dated tarball (`xz -t`, list count) → only then delete them. Add ≤2-line summaries to the private archive index. Only the main session deletes or moves files, never a subagent.
 7. **References.** Run `tools/docs_check.py` (links, cited paths, image hashes; size warnings against §1 do not fail it). Grep live docs for every removed name; repoint to the owner doc. Historical log may keep old names (the archive rule in `AGENTS.md` resolves them).
 8. **Indexes + Knowledge.** Regenerate `docs/INDEX.md`; update Knowledge notes that cite moved docs; check for duplicated/conflicting rules (writes, pauses, capture type) across `AGENTS.md`, Knowledge, plan, guides.
-9. **Workspace.** Scratch/draft dirs of finished analyses → `collect/<date>-workdirs.tar.xz` (0600, private) then delete; user-provided PDFs → `docs/refs/`; build logs kept only for images still on disk.
+9. **Workspace.** Closed scratch → `collect/archive/` (private; verify before any approved removal). Keep PDFs in `docs/refs/`. Preserve original captures and functional packages. Record old/new prefixes in `collect/paths.tsv`; resolve historical citations by substituting the longest matching path prefix. Check active callers separately.
 
 ## 4. Archive inventory
 Maintainers keep tarball hashes and summaries in the private archive index.

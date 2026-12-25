@@ -67,4 +67,4 @@ Tables (adreno_hfi.h:474-530; adreno_gen7_rpmh.c:382-514): PERF_TBL(4) `{hdr,gpu
 - PDC sequencer instruction-memory provenance (host fn writes none, :222-245); RSCC warm-boot wake/sleep sequences.
 - SQE encoding and version; the A730 SQE is a different file, compatibility not tested.
 - GMU-internal rail, clock and GX order.
-- ARC/BCM vote arrays are reconstructed per KGSL gen7 (INFERRED), accepted by the GMU with ACK 0: `collect/2026-12-11-gpu-analysis/cmddb-votes.md`.
+- ARC/BCM vote arrays are reconstructed per KGSL gen7 (INFERRED), accepted by the GMU with ACK 0: `collect/gpu/bringup/2026-12-11-gpu-analysis/cmddb-votes.md`.
