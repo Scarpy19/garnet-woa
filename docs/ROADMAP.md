@@ -37,11 +37,11 @@ Actualizado: 2026-12-25 · Detalle técnico: `docs/STATUS.md`
 | Brillo ajustable | — | — | — | ✅ El control de brillo de Windows funciona, del mínimo cómodo al máximo normal (0.0.41.0, 2026-12-25). Sin brillo extra, a propósito | — | — |
 | 90 y 120 Hz | — | — | — | ✅ Se eligen desde Windows, que recuerda la elección; prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
 | Driver de pantalla según la documentación | — | — | — | ✅ Correcciones hechas y prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
-| El driver se carga solo al arrancar | — | — | — | ✅ Tres arranques correctos (0.0.48.0 y 0.0.49.0, 2026-12-25) | — | — |
-| Resoluciones más bajas (1080×2400 y 720×1600) | — | — | — | ⏳ Programadas, sin probar en el teléfono | Dos arranques de prueba | Medio / media |
-| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ D3D12 funciona programa a programa; primera prueba de OpenGL correcta y otra con una caída del programa (2026-12-25) | Instalarlos con el driver | Medio / media |
-| Imagen directa a la pantalla | — | — | — | Pendiente | Aviso real de cada fotograma y quitar la copia de 3,7 ms: libera casi la mitad del tiempo de la GPU a 120 Hz | Alto / media |
-| Ahorro de energía de la GPU en reposo | — | — | — | Pendiente | Lector de temperatura, medir el gasto y activar el reposo como en Android | Alto / — |
+| El driver se carga solo al arrancar | — | — | — | ✅ También se para, arranca y actualiza sin reiniciar (0.0.62.0, 2026-12-25) | — | — |
+| Resoluciones más bajas (1080×2400 y 720×1600) | — | — | — | ✅ Funcionan a 60, 90 y 120 Hz, con el toque bien alineado (0.0.62.0, 2026-12-25) | — | — |
+| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ OpenGL y Vulkan, instalados con el driver (0.0.62.0, 2026-12-25); D3D12 funciona programa a programa | D3D12 básico instalado con el driver | Medio / media |
+| Imagen directa a la pantalla | — | — | — | ⏳ En curso: leer la salida de pantalla, correcto (0.0.64.0, 2026-12-25) | Aviso real de cada fotograma y quitar la copia de 3,7 ms: libera casi la mitad del tiempo de la GPU a 120 Hz | Alto / media |
+| Ahorro de energía de la GPU en reposo | — | — | — | Pendiente; la temperatura ya se ve en Windows (0.0.63.0, 2026-12-25) | Medir el gasto y activar el reposo como en Android | Alto / — |
 | Frecuencias de la GPU | — | — | — | Pendiente; hoy se solicitan 345 MHz | Subir por pasos hasta 734 MHz, vigilando la temperatura | Medio / media |
 | Escritorio fluido con un programa pesado | — | — | — | Pendiente | Medir y, si hace falta, interrumpir antes los trabajos largos | Alto / — |
 | Programas x64 y x86 con la GPU | — | — | — | Pendiente | Vulkan, Direct3D y OpenGL para programas emulados | Alto / media |
