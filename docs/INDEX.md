@@ -51,7 +51,7 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 | `GPU_BRINGUP.md` | GPU evidence per step, GPU-SMMU access contract, lessons; read on demand |
 | `GPU_FIRMWARE.md` | A710 GMU/SQE blob formats, hashes, HFI IDs/tables, boot/RSCC/PDC sequence; read on demand |
 | `USB_HOST_UEFI.md` | USB host: Qualcomm (stock binary) XhciDxe on G80/G82; Mu XhciDxe from G89, DMA bounce, xHCI MMIO window; G83–G89 results; PR #1 hub fix + HS PHY tune (G96/G97), 0019/0020 (G98); late-plug cause and fix (G103–G107) |
-| `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control route |
+| `HW_TUNING.md` | CPU clock (keep), RAM hidden from Windows (what can be returned), brightness control |
 | `ANDROID_FACTS.md` | hardware facts from Android collections |
 | `ESP32C3_SSH_TUNNEL.md` | ESP32-C3 fallback remote link |
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |

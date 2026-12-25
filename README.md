@@ -30,7 +30,7 @@ the project's test-signed drivers, reducing system security.
 | 8 cores at fixed clocks (big cores 1.9 GHz) | CPU frequency scaling (Android reaches 2.4 GHz) |
 | Touch, 10 points at once | Touch with screen off (tap to wake) — not planned |
 | Power and volume buttons | Internal speakers (Bluetooth audio works) |
-| Battery and charging | Brightness control, 120 Hz |
+| Battery and charging | Brightness control (works with our display driver, not released yet), 90/120 Hz (in progress) |
 | Bluetooth (incl. PAN) | Cameras, sensors, modem — not planned |
 | Wi-Fi 2.4 and 5 GHz | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
 | USB 2.0 (hub, passive USB-C to USB adapter, storage, input); open-source UEFI xHCI host, external hubs fixed | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |

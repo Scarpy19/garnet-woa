@@ -30,11 +30,14 @@ Owner of these three topics. Offline study 2026-12-22 unless a boot tag is given
 
 ## Brightness
 
-Route: a Windows slider in our display driver, which owns the screen since build 24 (`GPU_WDDM.md`). Order: second display feature, after colours (user, 2026-12-24). Steps: Knowledge plan "Brightness control from Windows".
+Works since display build 0.0.40.0 (2026-12-25, OBSERVED): the normal Windows slider and WMI (`WmiSetBrightness`), 14 to 44 ms per change, no picture fault, also while the GPU is loaded. Part of the default `full` build of our display driver (`GPU_WDDM.md`).
 
-- Panel takes DCS `0x51`, 12-bit; above 2047 is HBM (heat, burn-in), so clamp to 8..2047.
-- Transport: one `0x51` through the DSI0 (`0x0AE94000`) command FIFO. OBSERVED in Android source: the FIFO path exists for this DSI v2.6 but is used only in secure sessions. UNKNOWN: whether it works in video mode.
-- Not chosen: a separate KMDF tool beside BasicDisplay — no Windows slider that way (INFERRED), and our driver owns the display now.
-- State: slider and DSI transport written, host tests PASS, compiled out, not run (`collect/2026-12-24-brightness/PHONE_TESTS.md`). The read-only register probe is approved (user, 2026-12-24), not run; its first read may crash Windows.
-- Gate: read-only check from Windows that MDSS AHB clock is on and DSI0 is readable. An unclocked read can crash the SoC. Probe `collect/2026-12-24-refresh/probe/` (extends `drivers/garnet-dispprobe`), never loaded. Warn the user before it and before the first panel write.
-- DMA fetch is only a fallback: display SMMU state UNKNOWN.
+- **Range (user):** 0 % = level 52, 100 % = 2047, square curve `52 + 1995 * p^2 / 10000` (small steps at the dark end). 52 is what Android itself used on this phone in one capture; the panel minimum in its device tree is 8, the initial level 307, 2047 the normal maximum. Above 2047 is HBM (heat, burn-in): **left out for good** (user, 2026-12-25); the transport refuses it.
+- **Slider:** the driver answers `DxgkDdiQueryInterface` for the brightness interface. A change goes in at most 4 steps, one per frame. The percent is saved in the driver key (`BrightnessPercent`; 36 % if missing) and sent at start; then Windows applies the value of its power plan.
+- **Transport:** DCS `51 <hi> <lo>`, long write, low power, through the DSI0 (`0x0AE94000`) command FIFO while video runs, 2 to 6 ms after a frame starts (inside the 60 Hz front porch). No DMA, so no display SMMU. Before each send it checks clocks, PLL, timing, idle and errors; afterwards it restores the registers and waits for a clean frame.
+- **Hazard, FIFO status:** the high-speed lane FIFOs are not empty while the picture runs (`0x00c` = `1210`). Require only the low-power FIFO empty (`0x1000`) and no error bits.
+- **Fault:** any failed check stops brightness until the driver restarts, the picture stays. Log: `CALL 51xx`; `5109 1` = sent, `510S` with a reason = failed at stage S.
+- **Limits:** the send window and the timing check exist for 60 Hz only. UNKNOWN: whether the level survives turning the panel off and on; what level UEFI leaves (probably above 307, INFERRED).
+- Display registers (clocks, DSI0, INTF1, CTL0) are readable from Windows with the panel on (read-only probe, WHEA 0).
+- Not chosen: DMA fetch (display SMMU state UNKNOWN); a separate KMDF tool (no Windows slider that way).
+- Evidence (private): `collect/2026-12-24-wddm-a710/v39.tests` to `v41.tests`, `collect/2026-12-24-refresh/probe/run-20261225`.

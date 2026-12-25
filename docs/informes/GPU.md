@@ -34,11 +34,11 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 
 1. WDDM: GPU interrupt (GSIV 332, never connected; the driver polls).
 2. Power ownership: CX/MX/ICC votes without the APPS TCS.
-3. Display: we draw into the UEFI framebuffer and program no display register, so brightness, 90/120 Hz and a real flip are missing (`HW_TUNING.md`).
+3. Display: we draw into the UEFI framebuffer and program no display timing, so 90/120 Hz and a real flip are missing (`HW_TUNING.md`).
 
 ## 12. Resume here
 
-1. **Display build 0.0.38.0 is installed, first stable one** (`drivers/garnet-wddm/`, variant `full`): render plus one display source. A flip is copied by the GPU to the UEFI framebuffer (CPU as fallback); no display register is touched; vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Next: brightness, then 90/120 Hz. State and limits: `GPU_WDDM.md`; commands: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`.
+1. **Display build 0.0.41.0 is installed, stable** (`drivers/garnet-wddm/`, variant `full`): render plus one display source. A flip is copied by the GPU to the UEFI framebuffer (CPU as fallback); the only display register access is the brightness command (`HW_TUNING.md`); vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Next: 90/120 Hz. State and limits: `GPU_WDDM.md`; commands: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`.
 2. Render-only build 21 is the fallback with a full run PASS: page faults, endless redraw and GPU hangs solved (`GPU_WDDM.md`). Reset design and evidence: `collect/2026-12-24-wddm-a710/RESET.md`. Improvements: `collect/2026-12-24-improvements/`.
 3. **KMDF driver** (`drivers/garnet-gpu/`, G108): regression and tests E1, E3a, E3b PASS (2026-12-24, `collect/2026-12-23-gpu-e1e3/README.md`): interrupt mask and status 0; CB4 is 32-bit LPAE (TCR `0x80800000`, CBA2R 0); driver window at `0xc0000000` works; writes below 512 KiB reach memory, not GMEM (UNKNOWN while a job draws through GMEM). Runners `tools/win/gpu_m2.ps1`, then `tools/win/gpu_client.ps1`. It replaced the DIAG pair `drivers/garnet-gmuboot` + `drivers/garnet-scm`.
 4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Standby loses the GPU until reboot.

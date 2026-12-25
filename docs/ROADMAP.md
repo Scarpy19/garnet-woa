@@ -34,8 +34,8 @@ Actualizado: 2026-12-25 · Detalle técnico: `docs/STATUS.md`
 | Host USB en UEFI y hubs externos | — | G83–G108 | días | ✅ Driver xHCI de código abierto (G89); arreglos de hub del PR #1 y seguimientos, ajuste de PHY HS (G97/G98); hub externo Sitecom OK (G97); hub o adaptador conectado con el menú ya abierto: fallo intermitente resuelto (G106/G107); Windows arranca solo con el adaptador USB-C a USB (G108) | Sin probar en el hub Sitecom desde G98 | Medio / alta |
 | GPU acelerada | 7 | G85–G109 | semanas–meses | ⏳ En curso: driver WDDM propio; programas Vulkan, Direct3D 11 y Direct3D 12 sobre la GPU en Windows 25H2 (2026-12-24). **Objetivo final: escritorio acelerado y DirectX nativo, o lo más cercano posible** | Resistencia OK (1000 envíos seguidos, 2026-12-23); primer triángulo exacto fuera de pantalla y primera aplicación Direct3D 11 en ventana, con DXVK junto a la aplicación (2026-12-23); driver WDDM cargado, cubo Direct3D 11 a unos 305 fps (2026-12-24); primer programa con el Direct3D 11 del propio Windows sobre la GPU (2026-12-24); los programas normales de Windows usan la GPU sin caídas y Windows se recupera si la GPU se cuelga (2026-12-24); el escritorio se muestra con nuestro driver y se recupera de un cuelgue de la GPU (2026-12-24); **primera versión estable del driver con pantalla (0.0.38.0): resuelto el cuelgue del escritorio y el pantallazo al apagar la pantalla (2026-12-25)**. Falta que el driver se cargue solo al arrancar: hoy hay que instalarlo tras cada reinicio | Muy alto / baja |
 | Colores y luz nocturna | — | — | — | ✅ Windows reconoce la pantalla y la luz nocturna funciona, calculada por la GPU (0.0.38.0, 2026-12-25) | — | — |
-| Brillo ajustable | — | — | — | ⏳ Código probado en el PC (2026-12-24); falta probarlo en el teléfono. Hoy el brillo es fijo, heredado del arranque | Es lo siguiente. Primero, comprobar desde Windows que la pantalla se puede leer (riesgo de cuelgue) y probar el deslizador | Medio-alto / — |
-| 90 y 120 Hz | — | — | — | ⏳ Código probado en el PC (2026-12-24); falta probarlo en el teléfono. Hoy, 60 Hz | Va después del brillo; falta adaptarlo a la última versión del driver | Medio / — |
+| Brillo ajustable | — | — | — | ✅ El control de brillo de Windows funciona, del mínimo cómodo al máximo normal (0.0.41.0, 2026-12-25). Sin brillo extra, a propósito | — | — |
+| 90 y 120 Hz | — | — | — | ⏳ Código probado en el PC (2026-12-24); falta probarlo en el teléfono. Hoy, 60 Hz | Es lo siguiente. Primero, unirlo con el brillo: hoy el brillo solo sabe enviar a 60 Hz | Medio / — |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El culpable de los bloqueos de hasta 3 min era el pendrive; Windows ya funciona desde el SSD USB (25H2, 2026-12-22) | Bajo / alta |
@@ -77,6 +77,7 @@ Actualizado: 2026-12-25 · Detalle técnico: `docs/STATUS.md`
 
 No volver a proponer.
 
+- **Brillo extra de la pantalla (HBM, por encima del máximo normal):** descartado por el usuario (2026-12-25).
 - **Reposo C3 de CPU:** cuelgues a los 10–24 min.
 - **Driver Verifier:** cuelga el arranque.
 - **Filtro de palma en el táctil:** descartado por el usuario.
