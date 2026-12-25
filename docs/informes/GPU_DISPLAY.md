@@ -11,7 +11,7 @@ Read [miniport hazards and rollback](GPU_WDDM.md) first. Screen recovery: `colle
   - `DxgkCbGetHandleData` returns NULL to a WDDM 2 driver: use `DxgkCbAcquireHandleData` and `DxgkCbReleaseHandleData`.
   - No registry flush inside a callback: it stalls paging. The log is saved once per second, so a crash can lose the last second.
 - **0.0.47.0** (2026-12-25, boot 18:22:30, OBSERVED): full run ALL PASS, `HZSET PASS` x3, WHEA 0. 0.0.41.0 plus 60/90/120 Hz, documented VSync flags and the release and reset corrections. See mode-change faults in `GPU_WDDM.md`.
-  - **Hazard:** stopping or disabling the driver live leaves the screen black although Windows lists the basic display as active; restart (0.0.46.0, OBSERVED; the graphics session looks stuck, INFERRED; cause UNKNOWN).
+  - Stopping the driver live left the screen black up to 0.0.48.0; fixed in 0.0.49.0 (OBSERVED, desktop usable on the basic display). Cause and rule: `GPU_UMD.md`.
   - No CPU frame copy runs between a GPU reset and its end (host tests; one hang recovered on the phone).
 - **0.0.38.0 → 0.0.41.0** (2026-12-25, full run PASS with hard desktop use): desktop on our adapter, windows of both presentation models, recovery from a hung job, EDID, night light, brightness, panel off and on. The GPU copies each frame to the UEFI framebuffer (CPU copy as fallback).
 - **60, 90 and 120 Hz chosen by Windows** (OBSERVED): three target modes, 60 the default; `CommitVidPn` switches the panel. Median frame right after a change: 8.3 / 11.1 / 16.6 ms (0.0.45.0: 8.9 to 9.3 / 12.3 / 17.1; it held back a VSync per flip). Design: `collect/gpu/display/2026-12-24-refresh/PLAN.md`. Test: `phone/hzset.ps1` (`HZ=2 go.sh -d`).

@@ -8,6 +8,7 @@ OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. 
 - The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
 - Turnip is registered as the system Vulkan driver (`HKLM\SOFTWARE\Khronos\Vulkan\Drivers`): any Vulkan program may use it while the driver is loaded.
 - The D3D11 driver declares feature level 11_0 since 0.0.47.0: 11_1 promises a forced sample count that DXVK on Turnip ignores (OBSERVED on the phone with the old DLL: Direct2D icons may come out nearly transparent). Integer vertex inputs are right with the old and the new DLL on the system runtime (OBSERVED). `rt_test` checks both.
+- **Stopped adapter:** Windows neither signals our monitored fences nor sets them to `UINT64_MAX` when the driver is stopped; DWM waited for ever in Turnip `wddm_wait` (black screen, stacks OBSERVED with 0.0.48.0). Since 0.0.49.0 every long wait asks each 200 ms with `D3DKMTQueryAdapterInfo`, from any thread; c00002b6 = device removed. Never wait without that check.
 D3D cube, cached (build 4) against uncached (build 3): D3D11 305 / 222 fps idle, 28 / 3 beside 8 busy threads; D3D12 335 / 285 (`collect/gpu/wddm/2026-12-24-fps/`). What remains under load is ordinary CPU competition with the program itself (INFERRED). Right after a restart Windows is busy: measure later.
 ## Clients
 
