@@ -1,6 +1,6 @@
 # GPU — WDDM driver stack
 
-Owner of the WDDM miniport, its user-mode clients and their results. State and next step: `GPU.md`. Runs are G109, 25H2, 2026-12-24, OBSERVED, WHEA 0, unless noted. `drivers/garnet-*` and `collect/` are private.
+Owner of the WDDM miniport, its user-mode clients and their results. State and next step: `GPU.md`. Runs are G109, 25H2, 2026-12-24/25, OBSERVED, WHEA 0, unless noted. `drivers/garnet-*` and `collect/` are private.
 
 ## Miniport (`drivers/garnet-wddm/`)
 
@@ -14,12 +14,11 @@ Owner of the WDDM miniport, its user-mode clients and their results. State and n
 ### Hazards
 
 - The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so `a710` should never load by itself at a later boot.
-- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. Do not load builds 11 or 15 (page fault) or 23 (below).
+- With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. Do not load builds 11, 15 (page fault), 23 (below), 30 or 31 (a hostile local program can stop Windows through their diagnosis code, `check_ibs`; OBSERVED in code, `collect/2026-12-24-static-review/`).
 - **Page faults, fixed in builds 18 and 19.** A clear through the resolve block (CCU) reads the whole 64 KiB block around its target (OBSERVED, `fault_client.c`). An unmapped part faults, and with CB4 SCTLR HUPCF 0 the SMMU drops the rest of the job, end marker included: bugcheck 0x7E (builds 11, 15). So map start and length in 64 KiB steps; HUPCF 1 keeps the job alive if a fault still happens. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
 - `pfnPresent1` may bring several surfaces (DirectComposition): submit all, give only the last to `pfnPresentCb`. Refusing makes XAML programs create the device again without end (OBSERVED, build 19).
 - **dwm compiles pipelines on a thread with a 128 KiB stack**: large local arrays in our user-mode DLLs kill the desktop (0xC00000FD in `__chkstk`, build 24). Fixed in Turnip for build 25; the largest frame is now 15 KiB (was 71). `dumps/dwm_v24_20261224_1528/ANALYSIS.md`.
-- After a GPU reset programs crashed in our D3D11 driver (null command chunk after an exception between two halves of a flush). Fixed; resets of 0.0.35.0 and 0.0.38.0 crashed nothing (OBSERVED). `collect/2026-12-24-umd3/NOTES.md`.
-- **Builds 30 and 31 carry diagnosis code that a hostile local program can use to stop Windows** (`check_ibs` in `kmd.c`: unbounded work on the executor thread, then bugcheck 0x116; OBSERVED in code, duration INFERRED, never run). Our own user-mode driver does not trigger it in build 31. Fixed in 0.0.32.0: `collect/2026-12-24-static-review/`.
+- Programs that crashed in our D3D11 driver after a GPU reset: fixed; resets of 0.0.35.0 and 0.0.38.0 crashed nothing (OBSERVED). `collect/2026-12-24-umd3/NOTES.md`, `collect/2026-12-25-umd-lost/README.md`.
 - The user-mode DLL cannot be replaced without a restart: Windows reads its path at adapter start and the installed file is locked (OBSERVED).
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/2026-12-24-gpu-privilege/`.
 - A hung job is reset in 2.4 to 3.4 s (OBSERVED, 4 hangs); every program loses its device, dwm and explorer recover by themselves. Windows stops on purpose after more than 5 resets in 60 s. Sleep would still lose the GPU (INFERRED): phone awake.
@@ -42,6 +41,7 @@ Every build, with hashes and evidence: the per-boot log. Render-only fallback: b
 
 - **Stable since 0.0.38.0, now 0.0.41.0** (2026-12-25, full run PASS with hard desktop use): desktop on our adapter, windows of both presentation models, recovery from a hung job, EDID, night light, brightness (`HW_TUNING.md`), panel off and on. The GPU copies each frame to the UEFI framebuffer (CPU copy as fallback).
 - **Desktop hang, fixed in 0.0.35.0.** Windows signals the fence of dwm's jobs before the GPU has finished them (OBSERVED on 41 of 48 logged jobs, 0 of 103 of other programs; why: UNKNOWN), so Turnip recorded over a buffer still in use. Now the GPU writes its own completion marker and Turnip waits for that; a job resubmitted after completion is not run again. The same desktop load hung in 10 s before, and ran 10 min after. Limit: if the marker never arrives and Windows reports no device loss, that program waits forever. `collect/2026-12-25-hang-fix/NOTES.md`.
+- **90/120 Hz, trial only.** 0.0.43.0 switched 60, 90, 120, 60 by itself: 11108 and 8333 us per frame measured, picture good, WHEA 0 (OBSERVED). Brightness fails at 120 Hz in that build (`HW_TUNING.md`). Windows choosing the rate: built, never run. Design: `collect/2026-12-24-refresh/PLAN.md`.
 - **Panel off** calls `SetVidPnSourceAddressWithMultiPlaneOverlay` ("plane 0 disabled") although our overlay caps are 0: NULL is bugcheck 0xD1 (OBSERVED, 0.0.35.0). Return success; it is an immediate flip, no VSync is awaited (`dxgmms2`, static). `dumps/ramdump_wddm35_adb5fd2c_20261225_013318/stk.txt`.
 - **EDID**: `QueryDeviceDescriptor` gives 128 bytes, `Garnet OLED`; registry `DisableEdid`=1 turns it off. Read registry defaults with the type in `DefaultType`, not in `Flags` (c0000024).
 - **Night light**: `SetTargetGamma` and the path gamma ramp, applied by the copy shader (`colour.asm`), CPU code as fallback (`colour.c`); `ForceCpuCopy`=1 selects it. Mean copy 4.5 ms, longest 16.6 ms (OBSERVED, mixed desktop use). `HKLM\SOFTWARE\GarnetWddm\Copies` counts GPU and CPU copies.

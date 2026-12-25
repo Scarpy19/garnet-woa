@@ -1,4 +1,4 @@
-# Docs index (2026-12-24)
+# Docs index (2026-12-25)
 
 **[Start here: install Windows on a USB SSD](INSTALL.md)** — Linux setup, first boot, settings, driver limits and return to Android.
 
@@ -19,7 +19,7 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
   - `garnet-gpuccprobe`, `garnet-cmddbprobe` — read-only GPU_CC / cmd-db probes, diagnostic only (G95; results `GPU_BRINGUP.md`).
   - `garnet-smmuvote` — GPU SMMU vote/CB/GR test driver, compile-time modes (diagnostic; results `GPU_BRINGUP.md`).
   - `garnet-gpu` — private KMDF GPU driver (Vulkan, Direct3D 11 through DXVK); `garnet-wddm` — private WDDM miniport, `garnet-umd` — private D3D11 user-mode driver (`GPU_WDDM.md`).
-  - `garnet-dispprobe` — private read-only display probe, never loaded; extended by `collect/2026-12-24-refresh/probe/` (`HW_TUNING.md`).
+  - `garnet-dispprobe` — private read-only display probe, never loaded; its extension `collect/2026-12-24-refresh/probe/` ran read-only, PASS 2026-12-25 (`HW_TUNING.md`).
   - `garnet-gmuboot`, `garnet-scm`, `garnet-smmuw4`, `garnet-gmuclk` — private DIAG GPU bring-up, superseded by `garnet-gpu` (GMU/CP/ring) and SCM/zap PAS 13 loader, SMMU W4 and GMU/hub clock tests; runners `tools/win/gmuboot.ps1`, `tools/win/scm.ps1` (results `GPU_BRINGUP.md`).
   - `qcbt7180_garnet` — native BT package notes.
   - `qcipcc-patch`, `qcpmic-patch` — IPCC / PMIC binary patch notes (battery, buttons).

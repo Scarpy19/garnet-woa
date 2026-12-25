@@ -37,7 +37,7 @@ Works since display build 0.0.40.0 (2026-12-25, OBSERVED): the normal Windows sl
 - **Transport:** DCS `51 <hi> <lo>`, long write, low power, through the DSI0 (`0x0AE94000`) command FIFO while video runs, 2 to 6 ms after a frame starts (inside the 60 Hz front porch). No DMA, so no display SMMU. Before each send it checks clocks, PLL, timing, idle and errors; afterwards it restores the registers and waits for a clean frame.
 - **Hazard, FIFO status:** the high-speed lane FIFOs are not empty while the picture runs (`0x00c` = `1210`). Require only the low-power FIFO empty (`0x1000`) and no error bits.
 - **Fault:** any failed check stops brightness until the driver restarts, the picture stays. Log: `CALL 51xx`; `5109 1` = sent, `510S` with a reason = failed at stage S.
-- **Limits:** the send window and the timing check exist for 60 Hz only. UNKNOWN: whether the level survives turning the panel off and on; what level UEFI leaves (probably above 307, INFERRED).
+- **Limits:** stable build 0.0.41.0 sends at 60 Hz only. At 120 Hz a change stopped brightness until a restart (OBSERVED, trial 0.0.43.0, `CALL 5105 8`; cause: a send that came too late counted as a hardware fault, INFERRED). The level survives a restart and turning the panel off and on (user, OBSERVED). UNKNOWN: what level UEFI leaves (probably above 307, INFERRED).
 - Display registers (clocks, DSI0, INTF1, CTL0) are readable from Windows with the panel on (read-only probe, WHEA 0).
 - Not chosen: DMA fetch (display SMMU state UNKNOWN); a separate KMDF tool (no Windows slider that way).
-- Evidence (private): `collect/2026-12-24-wddm-a710/v39.tests` to `v41.tests`, `collect/2026-12-24-refresh/probe/run-20261225`.
+- Evidence (private): `collect/2026-12-24-wddm-a710/v39.tests` to `v43.tests`, `collect/2026-12-24-refresh/probe/run-20261225`.

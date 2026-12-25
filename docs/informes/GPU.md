@@ -1,6 +1,6 @@
 # GPU — state and next step
 
-**State (2026-12-24):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). Our adapter also owns the screen: desktop right and fluid, each frame copied by the GPU (build 27 on). One hang of the desktop has no known cause (§12).
+**State (2026-12-25):** the A710 runs Vulkan, Direct3D 11 and Direct3D 12 programs in Windows 11 25H2 through our own WDDM driver, Mesa Turnip, DXVK and vkd3d-proton (libraries copied beside each program). Normal Windows programs, dwm and explorer included, also use the GPU through our installed D3D11 driver, and a GPU hang is recovered (build 21). Our adapter also owns the screen: desktop right and fluid, each frame copied by the GPU. Stable since display build 0.0.38.0.
 
 **Goal (user, 2026-12-23):** accelerated desktop (DWM) and native DirectX, or the closest achievable.
 
@@ -10,7 +10,7 @@ Read on demand: `GPU_WDDM.md` (WDDM driver, user-mode layers, results per build)
 
 ## Routes
 
-- **Active:** own WDDM 2.7 miniport on our bring-up: render-only and display variants work; the display variant is not yet called stable. `SharkyWoA/Adreno740-KMD` (AGPL) is a reference, never copied: `collect/2026-12-09-gpu-static/SHARKY_A740_KMD.md`.
+- **Active:** own WDDM 2.7 miniport on our bring-up: render-only and display variants work, both stable. `SharkyWoA/Adreno740-KMD` (AGPL) is a reference, never copied: `collect/2026-12-09-gpu-static/SHARKY_A740_KMD.md`.
 - **Fallback, display only:** own KMDOD on the UEFI framebuffer, no 3D: `collect/2026-12-09-gpu-static/R2_DISPLAY_ONLY.md`.
 - Not chosen: adapting qcdx8380 — not a small binary patch (INFERRED): `collect/2026-12-09-gpu-static/KMD8380_RE.md`.
 - Hardware (OBSERVED, Android): Adreno710v1, deviceID `0x07010000`, max 940 MHz; panel N16_36, id `0x4e313600360d00`, 1220x2712, 60/90/120 Hz (`collect/2026-12-09-gpu-android/SUMMARY.md`). `collect/2026-12-09-gpu-static/PANEL_FACTS.md` mostly describes the N16_42 variant: do not mix.
@@ -34,11 +34,11 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 
 1. WDDM: GPU interrupt (GSIV 332, never connected; the driver polls).
 2. Power ownership: CX/MX/ICC votes without the APPS TCS.
-3. Display: we draw into the UEFI framebuffer and program no display timing, so 90/120 Hz and a real flip are missing (`HW_TUNING.md`).
+3. Display: we draw into the UEFI framebuffer, so a real flip is missing; 90/120 Hz has only run in a trial build (`GPU_WDDM.md`).
 
 ## 12. Resume here
 
-1. **Display build 0.0.41.0 is installed, stable** (`drivers/garnet-wddm/`, variant `full`): render plus one display source. A flip is copied by the GPU to the UEFI framebuffer (CPU as fallback); the only display register access is the brightness command (`HW_TUNING.md`); vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Next: 90/120 Hz. State and limits: `GPU_WDDM.md`; commands: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`.
+1. **Display build 0.0.41.0 is the stable one** (`drivers/garnet-wddm/`, variant `full`): render plus one display source. A flip is copied by the GPU to the UEFI framebuffer (CPU as fallback); its only display register access is the brightness command (`HW_TUNING.md`); vertical sync comes from a timer. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. Next: 90/120 Hz. State and limits: `GPU_WDDM.md`; commands: `collect/2026-12-24-wddm-a710/NEXT.md`; screen and recovery: `collect/2026-12-24-wddm-display/INSTALL_FULL.md`.
 2. Render-only build 21 is the fallback with a full run PASS: page faults, endless redraw and GPU hangs solved (`GPU_WDDM.md`). Reset design and evidence: `collect/2026-12-24-wddm-a710/RESET.md`. Improvements: `collect/2026-12-24-improvements/`.
 3. **KMDF driver** (`drivers/garnet-gpu/`, G108): regression and tests E1, E3a, E3b PASS (2026-12-24, `collect/2026-12-23-gpu-e1e3/README.md`): interrupt mask and status 0; CB4 is 32-bit LPAE (TCR `0x80800000`, CBA2R 0); driver window at `0xc0000000` works; writes below 512 KiB reach memory, not GMEM (UNKNOWN while a job draws through GMEM). Runners `tools/win/gpu_m2.ps1`, then `tools/win/gpu_client.ps1`. It replaced the DIAG pair `drivers/garnet-gmuboot` + `drivers/garnet-scm`.
 4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Standby loses the GPU until reboot.
