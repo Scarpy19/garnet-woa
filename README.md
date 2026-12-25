@@ -24,16 +24,32 @@ the project's test-signed drivers, reducing system security.
 
 ## Status
 
+What you get by following the guide:
+
 | Works | Doesn't work (yet) |
 |---|---|
-| Desktop, restart/shutdown; sleep = Modern Standby (S0 low-power idle) enters and resumes, CPU idle limited to WFI (no deep C-states) | GPU acceleration (in progress) |
+| Desktop, restart/shutdown; sleep = Modern Standby (S0 low-power idle) enters and resumes, CPU idle limited to WFI (no deep C-states) | GPU acceleration, brightness control, 90/120 Hz: working on our phone, driver not released yet (see below) |
 | 8 cores at fixed clocks (big cores 1.9 GHz) | CPU frequency scaling (Android reaches 2.4 GHz) |
 | Touch, 10 points at once | Touch with screen off (tap to wake) — not planned |
 | Power and volume buttons | Internal speakers (Bluetooth audio works) |
-| Battery and charging | Brightness control and 90/120 Hz (work with our display driver, not released yet) |
-| Bluetooth (incl. PAN) | Cameras, sensors, modem — not planned |
-| Wi-Fi 2.4 and 5 GHz | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
-| USB 2.0 (hub, passive USB-C to USB adapter, storage, input); open-source UEFI xHCI host, external hubs fixed | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
+| Battery and charging | Cameras, sensors, modem — not planned |
+| Bluetooth (incl. PAN) | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
+| Wi-Fi 2.4 and 5 GHz | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
+| USB 2.0 (hub, passive USB-C to USB adapter, storage, input); open-source UEFI xHCI host, external hubs fixed | |
+
+### In development: our own GPU driver
+
+A WDDM display driver for the Adreno 710, tested on one phone and **not in
+this repository yet**. State on 2026-12-25:
+
+- Windows loads it at boot, like any other display driver.
+- The desktop and normal programs run on the GPU; Direct3D 11 (feature level 11_0)
+  and Vulkan are installed with it. Windows recovers when a GPU job hangs.
+- Brightness, night light and 60, 90 or 120 Hz, chosen in Windows settings.
+- Still to do: Direct3D 12 and OpenGL for every program (Direct3D 12 works per
+  program; OpenGL only in a basic test), lower resolutions, power saving, higher
+  GPU clocks, x64 and x86 programs. The phone must not sleep while it is in use, and
+  restarting or updating the driver needs a Windows restart.
 
 Hardware support is not guaranteed on another installation; an image alone does
 not provide the drivers. See [current status](docs/STATUS.md) for supported
@@ -64,6 +80,8 @@ Contributors: activate the publication hook with `git config core.hooksPath .git
   for upstream driver sources used in this work.
 - [ximiyad123](https://github.com/ximiyad123) for the xHCI hub enumeration
   fixes (PR #1).
+- [Mesa](https://www.mesa3d.org/) (Turnip) and [DXVK](https://github.com/doitsujin/dxvk),
+  the base of the user-mode part of the GPU driver in development.
 - [qdl](https://github.com/linux-msm/qdl) contributors for the diagnostic
   capture tool; this project uses an audited local build.
 
