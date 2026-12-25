@@ -4,6 +4,10 @@ Experimental Windows 11 ARM64 (25H2) port for the Xiaomi Redmi Note 13 Pro 5G
 (`garnet`, SM7435). Windows runs from an external USB drive. Mu-Silicium UEFI is
 loaded into RAM with `fastboot boot` and is never flashed.
 
+Touch, buttons, battery, Bluetooth and Wi-Fi work with the drivers in this
+repository. GPU acceleration, brightness and 120 Hz also work on the test phone, with
+a driver that is not published yet.
+
 ## Quick start
 
 **[Start here: run Windows from a USB SSD](docs/INSTALL.md)**
@@ -24,43 +28,48 @@ the project's test-signed drivers, reducing system security.
 
 ## Status
 
-What you get by following the guide:
+Updated 2026-12-25, tested on one phone with Windows 11 25H2.
 
-| Works | Doesn't work (yet) |
-|---|---|
-| Desktop, restart/shutdown; sleep = Modern Standby (S0 low-power idle) enters and resumes, CPU idle limited to WFI (no deep C-states) | GPU acceleration, brightness control, 90/120 Hz: working on our phone, driver not released yet (see below) |
-| 8 cores at fixed clocks (big cores 1.9 GHz) | CPU frequency scaling (Android reaches 2.4 GHz) |
-| Touch, 10 points at once | Touch with screen off (tap to wake) — not planned |
-| Power and volume buttons | Internal speakers (Bluetooth audio works) |
-| Battery and charging | Cameras, sensors, modem — not planned |
-| Bluetooth (incl. PAN) | Internal storage (UFS): no Windows driver; UEFI only reads firmware — not planned (keeps Android safe) |
-| Wi-Fi 2.4 and 5 GHz | Booting without a PC (`fastboot boot` each time) — not planned (would need flashing) |
-| USB 2.0 (hub, passive USB-C to USB adapter, storage, input); open-source UEFI xHCI host, external hubs fixed | |
+- ✅ works by following the guide
+- 🔒 works on the test phone; its driver is **not published yet**
+- 🚧 not finished
+- ❌ does not work, not planned
 
-### In development: our own GPU driver
+| Feature | | Details |
+|---|---|---|
+| Desktop, restart, shutdown | ✅ | Every start needs a PC (`fastboot boot`) |
+| Sleep | ✅ | Modern Standby enters and resumes; no deep CPU idle. Not with the GPU driver, which keeps the phone awake |
+| CPU | ✅ | 8 cores at fixed clocks, big cores at 1.9 GHz (Android reaches 2.4 GHz); no frequency scaling |
+| RAM | ✅ | Windows sees 6953 MB; about 1 GB stays reserved |
+| Touch | ✅ | 10 points; no tap to wake |
+| Power and volume buttons | ✅ | |
+| Battery and charging | ✅ | |
+| Bluetooth | ✅ | Audio and PAN included |
+| Wi-Fi | ✅ | 2.4 and 5 GHz |
+| USB | ✅ | USB 2.0: storage, input, hubs, passive USB-C to USB adapter |
+| GPU: desktop, Direct3D 11, Vulkan | 🔒 | Own WDDM driver for the Adreno 710, loaded by Windows at boot; Direct3D feature level 11_0; recovers when a GPU job hangs |
+| Brightness, night light | 🔒 | From Windows settings |
+| 60, 90 and 120 Hz | 🔒 | From Windows settings |
+| Direct3D 12 | 🚧 | Works program by program, not yet for all |
+| OpenGL | 🚧 | Basic test passes; a second one crashes |
+| Lower resolutions | 🚧 | Written, not tested on the phone |
+| GPU power saving, higher clocks, x86/x64 programs | 🚧 | Not started |
+| Internal speakers | ❌ | Bluetooth audio works |
+| Cameras, sensors, modem | ❌ | |
+| Internal storage (UFS) | ❌ | No Windows driver, on purpose: keeps Android safe |
+| Start without a PC | ❌ | Would need flashing |
 
-A WDDM display driver for the Adreno 710, tested on one phone and **not in
-this repository yet**. State on 2026-12-25:
-
-- Windows loads it at boot, like any other display driver.
-- The desktop and normal programs run on the GPU; Direct3D 11 (feature level 11_0)
-  and Vulkan are installed with it. Windows recovers when a GPU job hangs.
-- Brightness, night light and 60, 90 or 120 Hz, chosen in Windows settings.
-- Still to do: Direct3D 12 and OpenGL for every program (Direct3D 12 works per
-  program; OpenGL only in a basic test), lower resolutions, power saving, higher
-  GPU clocks, x64 and x86 programs. The phone must not sleep while it is in use, and
-  restarting or updating the driver needs a Windows restart.
-
-Hardware support is not guaranteed on another installation; an image alone does
-not provide the drivers. See [current status](docs/STATUS.md) for supported
-components, evidence and limitations.
+Without the GPU driver, Windows uses its basic display driver: no acceleration,
+fixed brightness and refresh rate. Hardware support is not guaranteed on another
+installation, and the boot image alone does not include the drivers. Evidence
+and limits: [current status](docs/STATUS.md).
 
 ## Repository
 
 | Path | Contents |
 |---|---|
 | [uefi](uefi/README.md) | Pinned firmware patch series and build instructions |
-| [drivers](drivers/minipep/INSTALL.md) | Project drivers and driver-related work |
+| `drivers/` | Project drivers and patch notes; the [driver kit](docs/DRIVER_KIT.md) builds and installs them |
 | [tools](tools/android/README.md) | PC, Windows and read-only Android utilities |
 | [docs](docs/INDEX.md) | Status, replication, research and decisions |
 | [GLOSSARY.md](GLOSSARY.md) | Project terminology |
@@ -81,7 +90,7 @@ Contributors: activate the publication hook with `git config core.hooksPath .git
 - [ximiyad123](https://github.com/ximiyad123) for the xHCI hub enumeration
   fixes (PR #1).
 - [Mesa](https://www.mesa3d.org/) (Turnip) and [DXVK](https://github.com/doitsujin/dxvk),
-  the base of the user-mode part of the GPU driver in development.
+  the base of the user-mode part of the unpublished GPU driver.
 - [qdl](https://github.com/linux-msm/qdl) contributors for the diagnostic
   capture tool; this project uses an audited local build.
 
