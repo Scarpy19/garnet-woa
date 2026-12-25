@@ -27,7 +27,7 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 - `collect/`, `dumps/`, `sources/`, `downloads/` paths cited in docs are maintainer-only evidence.
 - Dumps: `dumps/ramdump_*` (private, 0700); closed dumps archived in `dumps/ARCHIVED-20261208-closed-dumps.tar.xz` (see `dumps/ARCHIVED.md`); capture `docs/informes/INFORME_RECOLECCION_LOGS.md`.
 - `docs/refs/` — user-provided PDFs. Not agent-curated.
-- Deleted 2026-12-08 (user-approved): UEFI images G42e/G43/G66–G78 (kept: G8b/G48/G59/G65; G79 deleted 2026-12-09, superseded by clean G80), plan A driver packages, old downloads, `artifacts/bootmgfw_from_ram.bin`; `.gNN` sources kept in `the private UEFI source history`.
+- Deleted 2026-12-08 (user-approved): UEFI images G42e/G43/G66–G78 (G79 deleted 2026-12-09; G8b to G102 except G48 on 2026-12-25, user: G107 is the way back), plan A driver packages, old downloads, `artifacts/bootmgfw_from_ram.bin`; `.gNN` sources kept in `the private UEFI source history`.
 
 ### `docs/informes/` (active topics only)
 | Doc | Owns |

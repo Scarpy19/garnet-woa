@@ -1,6 +1,6 @@
 # USB host in UEFI
 
-Owner of xHCI host facts. Since G89 the images use the open-source Mu `MdeModulePkg` XhciDxe plus project patches; G80/G82 (rollback) keep the Qualcomm stock binary. Evidence: per-boot log (`the per-boot image history`), diffs in `the private UEFI source history`.
+Owner of xHCI host facts. Since G89 the images use the open-source Mu `MdeModulePkg` XhciDxe plus project patches; G80/G82 (images deleted) keep the Qualcomm stock binary. Evidence: per-boot log (`the per-boot image history`), diffs in `the private UEFI source history`.
 
 ## Host driver
 
