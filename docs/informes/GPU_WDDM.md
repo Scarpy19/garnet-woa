@@ -13,7 +13,7 @@ OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. 
 
 ### Hazards
 
-- The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Our `AddDevice` then writes 4, so `a710` should never load by itself at a later boot.
+- The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). Since 0.0.48.0 the driver leaves it at 3, so PnP loads it at every boot; Start=4 before a restart keeps it unloaded (needed to swap builds). Up to 0.0.47.0 `AddDevice` wrote 4 and flushed; that early the flush fails (c000014d, problem 31, OBSERVED): never make the start depend on a registry write.
 - With the D3D11 driver installed our adapter is DXGI adapter 0: normal Windows programs use it at once. Do not load builds 11, 15 (page fault), 23 (`GPU_DISPLAY.md`), 30 or 31 (a hostile local program can stop Windows through their diagnosis code, `check_ibs`; OBSERVED in code, `collect/gpu/wddm/2026-12-24-static-review/`).
 - **Unmapped 64 KiB tails, fixed in builds 18 and 19.** A clear through the resolve block (CCU) reads the whole 64 KiB block around its target; an unmapped part faults and, with CB4 SCTLR HUPCF 0, the job never ends: 0x7E (builds 11, 15). So map start and length in 64 KiB steps; HUPCF 1 keeps a faulting job alive. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/gpu/wddm/2026-12-24-gpu-privilege/`.
