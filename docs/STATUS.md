@@ -4,14 +4,14 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM display corrections (G109)
 
-**Next: 0.0.46.0, planned only.** Start with finding 1 (`StopAndRelease`, TargetId, black frame and 60 Hz) in `collect/gpu/wddm/2026-12-25-wddm-docs/REVIEW.md`. Write the host test first. See Knowledge → GPU → Continue for commands and acceptance gates. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.47.0 is stable (2026-12-25).** Next: load the driver by itself after sign-in. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25) |
 |---|---|
-| Stable 0.0.41.0 | Full run PASS; accelerated desktop, night light and brightness |
-| Testing 0.0.45.0 | User check PASS at 60/90/120 Hz with brightness; original `HZSET FAIL`, tolerated read faults, no full run |
+| Stable 0.0.47.0 | Full run ALL PASS; accelerated desktop at 60/90/120 Hz, night light, brightness; Direct3D 11_0. Known: stopping the driver live leaves the screen black until a restart; tolerated read faults after a rate change |
+| Rollback 0.0.41.0 | Full run PASS, 60 Hz only |
 
-Last recorded restart 04:46 to Android. On the next Windows boot expect BasicDisplay (Start=4 by design). No automatic load yet.
+On the next Windows boot expect BasicDisplay (Start=4 by design). No automatic load yet.
 
 ## Images on disk (`sources/Mu-Silicium-v4.1/`; boot with `fastboot boot Mu-garnet-gNN.img`, does not persist)
 
