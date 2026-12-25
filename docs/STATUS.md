@@ -10,7 +10,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 |---|---|---|
 | `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, PASS on 23H2 and 25H2 (`USB_HOST_UEFI.md`) |
 | `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **GPU line** (DIAG): G102 + USB fixes of G107; Windows PASS; KMDF GPU driver, Vulkan and Direct3D 11 app PASS (2026-12-23) |
-| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM trial**: G108 + ACPI device `GRNT0710`; render-only WDDM driver with the D3D11 driver installed PASS, build 21; display variant: full run PASS build 41, 90/120 Hz build 45 (2026-12-25) |
+| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM trial**: G108 + ACPI device `GRNT0710`; render-only driver PASS build 21; display driver full run PASS build 41, 90/120 Hz build 45 (2026-12-25) |
 | `g102` | `3acc9033f4321cbb861c0f765f6b357319c72a57a6bf3e6ba24012148ebe9f01` | G101 + G100 change; last PASS of the old compute runner |
 | `g99` | `d7bf91b8ff308e899bdf1b9c80d314568ce8cef8f683f5b2a4cdbbab538a8624` | G98 + G95 CX hold (DIAG); most GPU evidence ran here (`GPU.md`) |
 | `g98` | `92be019d2577469b90509e15481c9c4848e219988d1d4aa98fe44618c4328fda` | rollback: G97 + 0019/0020 |
@@ -35,8 +35,8 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 ## Next (one variable per boot; open work: Knowledge plans and todos)
 
 1. **Now working on: making the display driver follow the Microsoft documentation, then loading it at boot.** 60, 90 and 120 Hz can be chosen in Windows and brightness works at each one (build 0.0.45.0, G109, 2026-12-25, checked by the user). Next build: a short list of corrections found by comparing the driver with the documentation and other ARM64 drivers; its full run makes it the stable one.
-   Done: accelerated desktop. Display build 0.0.41.0 (2026-12-25, G109) is the stable one: full run PASS, monitor name (EDID), night light on the GPU, brightness from the Windows slider (`HW_TUNING.md`), panel off and on. After a restart BasicDisplay shows the screen until a package is installed again. State and limits: `GPU_WDDM.md`.
-2. Display features (user order, 2026-12-24): colours and night light (done, build 38), brightness (done, build 41), 90/120 Hz (done, build 45, full run pending). Then, by phases: driver loaded at boot, scaled resolutions, OpenGL and D3D12 for every program, picture without the copy, idle power, GPU clocks, finer preemption, x64/x86 programs, HDR.
+   Stable: display build 0.0.41.0 (2026-12-25, G109), full run PASS: accelerated desktop, night light, brightness. After a restart BasicDisplay shows the screen until a package is installed again. State and limits: `GPU_WDDM.md`.
+2. Then, by phases (order approved by the user, 2026-12-25): driver loaded at boot, scaled resolutions, OpenGL and D3D12 for every program, picture without the copy, idle power, GPU clocks, finer preemption, x64/x86 programs, HDR.
 3. Later (user): recover more hidden RAM (`HW_TUNING.md`).
 4. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
 
