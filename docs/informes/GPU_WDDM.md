@@ -19,25 +19,23 @@ OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. 
 - Internal buffers are privileged pages since 2026-12-24 (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job (KMDF, G108). `collect/gpu/wddm/2026-12-24-gpu-privilege/`.
 - A hung job is reset in 2.4 to 3.4 s (OBSERVED, 4 hangs); every program loses its device, dwm and explorer recover by themselves. Windows stops on purpose after more than 5 resets in 60 s. Sleep would still lose the GPU (INFERRED): phone awake.
 - After an unclean end the clock is wrong until the first network sync, and an armed `GarnetWddmRescue` may be refused (0x800710e0, OBSERVED): do not count on it. Arm it after the sync; delete it after a crash.
-- One GPU bring-up per boot: a new build, or a start after a live stop, needs a restart. **Do not enable the driver again after disabling it** (0.0.49.0): the reloaded image forgets the first start, takes the screen and only then finds the GMU running; the screen may stay black (INFERRED from code). Never load the KMDF driver and the miniport in one boot.
+- Stop, start and update without a restart, from 0.0.51.0 (OBSERVED, over 40 cycles): the GMU and the GPU tables stay alive in RAM the UEFI already hides (`KEEP_PA` `0xb7000000`, 2 MB); the next start checks them read-only, resets the GPU and takes it over in about 1.5 s. A failed check refuses the start and leaves the basic display. Raise `KEEP_MAGIC` with any change of that layout. 0.0.49.0 and older: one bring-up per boot. A start puts back the refresh rate saved in Windows, not a temporary one.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
 - `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic) is required while render-only. Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
 
 ### State and limits
 
-Every build, with hashes and evidence: the per-boot log. Render-only fallback: build 21 (`91943144…`). Tests: `drivers/garnet-wddm/phone/go.sh`.
+Render-only fallback: build 21 (`91943144…`). Tests: `drivers/garnet-wddm/phone/go.sh`.
 
-- **Desktop hang, fixed in 0.0.35.0.** Windows signals the fence of dwm's jobs before the GPU has finished them (OBSERVED on 41 of 48 logged jobs, 0 of 103 of other programs; why: UNKNOWN), so Turnip recorded over a buffer in use. Now Turnip waits for a completion marker written by the GPU, and a job resubmitted after completion is not run again. Limit: if the marker never arrives, no device loss is reported and the adapter still exists, that program waits forever. `collect/gpu/wddm/2026-12-25-hang-fix/NOTES.md`.
-- **GPU read faults after a mode change** (0.0.44.0 to 0.0.47.0, OBSERVED): a job of dwm reads addresses of the old primary just unmapped; tolerated, reads only, picture good. The log stops at 64. Cause UNKNOWN; the kernel side unmaps in the right order, so our D3D11 driver or Turnip frees too early (INFERRED). `collect/gpu/wddm/2026-12-25-wddm-docs/REVIEW.md`.
-- **Checked against the Microsoft documentation** (2026-12-25): `collect/gpu/wddm/2026-12-25-wddm-docs/` (`REVIEW.md`: defects and the documented way for each planned feature; `DDI.md`: every DDI). Read it before touching a DDI or a cap.
+- **Desktop hang, fixed in 0.0.35.0.** Windows signals the fence of dwm's jobs before the GPU has finished them (OBSERVED on 41 of 48 logged jobs, 0 of 103 of other programs; why: UNKNOWN), so Turnip recorded over a buffer in use. Now Turnip waits for a marker written by the GPU, and a completed job is not run again. Since 0.0.56.0 a job still open after 10 s is a lost device, not an endless wait. `collect/gpu/wddm/2026-12-25-hang-fix/NOTES.md`.
+- **GPU read faults after a mode change** (0.0.44.0 to 0.0.60.0; fixed in 0.0.61.0, 10 of 10 rounds clean, OBSERVED): Windows rotates its kernel allocations with the swap chain buffers, so `pfnDeallocateCb(hRTResource)` frees what the buffer stands for NOW; our D3D11 driver assumed the one it was created with, read the dead buffer and freed its address again. INFERRED: the same late free caused the one GPU hang at a driver restart (0.0.57.0). `collect/gpu/wddm/2026-12-25-modechange-hang/`.
+- **Checked against the Microsoft documentation** (2026-12-25): `collect/gpu/wddm/2026-12-25-wddm-docs/` (`REVIEW.md`: defects and the documented way for each planned feature; `DDI.md`: every DDI). Read it before touching either.
 - `UNEXPECTED` in the log: f = Windows' fence ahead of the GPU marker, harmless, logged at 1, 2, 4, 8...; 10 = completed job resubmitted, not run; 7 = command buffer reset before its job ended (its count was wrong before 0.0.35.0); at a hang: d = reset although the fence said done, e = reset while pending, c = no matching stamp, b = not readable (seen at the deliberate hang).
 - Not covered: several faults in one job (MULTI), many faults in a row, GPU paging work (cannot occur with our caps, INFERRED), a hang inside a draw.
 - Not chosen: real-time executor thread — no gain (build 5). CPU-only frame copy — 8 ms, GPU 3.3 ms. Command buffer checksums — filled the log (build 30). `wait-before-publish.patch` — serializes everything, may hide the race.
-
-- `wait_idle` (since 0.0.29.0): a job can start between sample and write; failed containment continues. Older alternative: `collect/gpu/wddm/2026-12-24-wait-idle/fix.patch` (0.0.28.0, bugcheck e0475702). UNKNOWN: CCU floor read mechanism outside resolve clears.
+- `wait_idle` (since 0.0.29.0): a job can start between sample and write; failed containment continues. Not chosen: `collect/gpu/wddm/2026-12-24-wait-idle/fix.patch` (bugcheck e0475702). UNKNOWN: CCU floor read mechanism outside resolve clears.
 - Paging refusal risks 0x119 (`collect/gpu/wddm/2026-12-24-paging-review/`). Diagnosis hooks `UNEXPECTED` 7/8, `hw_peek`, `check` remain; remove before release.
-- Shutdown/restart incomplete on 0.0.18.0; menu restart worked once on 0.0.20.0. Busy LogonUI INFERRED.
 
 ### Facts learned
 
@@ -47,6 +45,6 @@ Every build, with hashes and evidence: the per-boot log. Render-only fallback: b
 
 ## Procedure
 
-Install, rescue restart and rollback: `collect/gpu/wddm/2026-12-23-wddm-inf/ROLLBACK.md`. New build: service Start=4, restart into G109, then all steps from the PC: `bash drivers/garnet-wddm/phone/go.sh <package dir>` (`-n`: dry run, `-d`: first look at a display build). Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
+Install, rescue restart and rollback: `collect/gpu/wddm/2026-12-23-wddm-inf/ROLLBACK.md`. New build: from the PC, live over 0.0.50.0 or later (older: service Start=4, then restart into G109): `drivers/garnet-wddm/phone/go.sh -q <package dir>` (quick), without `-q` the full run; `-n` dry run. A build under test is left at Start=4: the next boot shows the basic display. Any failure: first `phone/triage.sh <new dir>`. Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
 
-If the desktop hang returns and blocks, preserve the boot: `gpu_reset_trace.ps1`, `wddm_log.ps1 -First 5000`, decode with `pm4.py`; unattended `watch.sh <build> 1` in `collect/gpu/wddm/2026-12-24-wddm-a710/`. Reproducer `collect/gpu/wddm/2026-12-24-hang-repro/desk.ps1 -Seconds 120` hung v28 in 10 s.
+Decode a hang trace with `pm4.py` (`collect/gpu/wddm/2026-12-24-wddm-a710/`). Desktop hang reproducer: `collect/gpu/wddm/2026-12-24-hang-repro/desk.ps1 -Seconds 120`, hung v28 in 10 s.

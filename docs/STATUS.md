@@ -4,12 +4,12 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.49.0 is stable (2026-12-25): Windows loads it at boot like any other driver, and it can be stopped live.** Next: start it again without a restart. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.62.0 is stable (2026-12-25): Windows loads it at boot, and it can be stopped, started and updated without a restart.** 0.0.63.0 adds the GPU temperature: PASS, not promoted yet. Next: real flip (picture straight from memory, no copy). See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25) |
 |---|---|
-| Stable 0.0.49.0 | Loaded at boot by Windows (3 clean boots with this .sys); live stop returns to the basic display; full run ALL PASS; accelerated desktop at 60/90/120 Hz, night light, brightness; Direct3D 11_0. Known: after a live stop it starts again only after a restart; tolerated read faults after a rate change |
-| Rollback 0.0.48.0 | Same, but a live stop leaves the screen black |
+| Stable 0.0.62.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed |
+| Rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
 
 If a build stops Windows at boot: start G108 (no `GRNT0710`), set the service `garnetwddm` Start=4 or remove the package.
 

@@ -16,7 +16,15 @@ Goal: the next session loads **adequate, not excessive** context, and no fact is
 | Private archive | maintainer archive | originals, historical evidence and snapshot index | load on demand |
 | Knowledge | OpenChamber notes/todos/plan | one short resume note, open plans and todos; rules go to `AGENTS.md` | short; link, don't copy |
 
-A fact lives in exactly one place (its owner); others link to it. When to write, and how much: `AGENTS.md`, Workflow. No build-by-build tables in topic docs: that is the per-boot log.
+A fact lives in exactly one place (its owner); others link to it. No build-by-build tables in topic docs: that is the per-boot log.
+
+| Trigger | Write | Not |
+|---|---|---|
+| Any attempt | per-boot entry; WDDM: `patches/result.py`, which also fills the manifest | plan, STATUS, topic doc |
+| Next action or open decision changes | plan Continue: replace the old text, at most 10 lines, no results | STATUS |
+| Stable version or work area changes, or a pause | STATUS | — |
+| A contract, limit or hazard changes | topic doc, replacing the old claim | build story |
+| A user-visible feature starts or stops working | root `README.md` table | — |
 
 ## 2. Writing rules
 - Concise English except the Spanish roadmap. Keep addresses, hashes, RVAs, GUIDs, paths, decisions.
@@ -30,7 +38,7 @@ A fact lives in exactly one place (its owner); others link to it. When to write,
 - Dumps are private: cite paths and offsets, never copy dump contents beyond what a finding needs.
 
 ## 3. Curation procedure (safe order)
-1. **Snapshot first.** Before any rewrite/merge/delete: archive docs (excluding the private archive), `AGENTS.md`, the root entry page, and driver `INSTALL.md` files; `xz -t`; record sha256 in the private archive index. Git tracks only the public allowlist (ADR 0001); private docs/files still need snapshots.
+1. **Snapshot first**, for a rewrite, merge or delete. A plain edit of a file already committed in the public or private git needs none; commit first. Knowledge is in neither git: always snapshot it. Otherwise: archive docs (excluding the private archive), `AGENTS.md`, the root entry page, and driver `INSTALL.md` files; `xz -t`; record sha256 in the private archive index. Git tracks only the public allowlist (ADR 0001); private docs/files still need snapshots.
 2. **Classify** each doc: KEEP (needed now/next or unique reusable facts) · MERGE (overlaps a topic doc) · ARCHIVE (closed, contributed) · DELETE (never contributed; duplicate/empty). Uncertain → ask the user.
 3. **Verify before rewriting.** Check claims against ground truth, in priority: source/ACPI/driver code → per-boot log → `STATUS.md` → file hashes. Findings list: `file:line | WRONG|STALE|CONTRADICTS|DEADREF|DUP | claim | evidence`.
 4. **Rewrite/merge** from the verified list: fix WRONG/STALE, resolve CONTRADICTS to the evidenced value, merge DUPs into the owner doc.
