@@ -36,7 +36,7 @@ Log: `the per-boot image history` (authoritative per-image hashes/commands). Own
 
 1. **Now working on: making the display driver follow the Microsoft documentation, then loading it at boot.** 60, 90 and 120 Hz can be chosen in Windows and brightness works at each one (build 0.0.45.0, G109, 2026-12-25, checked by the user). Next build: a short list of corrections found by comparing the driver with the documentation and other ARM64 drivers; its full run makes it the stable one.
    Done: accelerated desktop. Display build 0.0.41.0 (2026-12-25, G109) is the stable one: full run PASS, monitor name (EDID), night light on the GPU, brightness from the Windows slider (`HW_TUNING.md`), panel off and on. After a restart BasicDisplay shows the screen until a package is installed again. State and limits: `GPU_WDDM.md`.
-2. Display features (user order, 2026-12-24): colours and night light (done, build 38), brightness (done, build 41), 90/120 Hz (done, build 45, full run pending). Then, by phases: driver loaded at boot, scaled resolutions, OpenGL and D3D12 for every program, picture without the copy, GPU clocks, finer preemption, x64/x86 programs, idle power, HDR.
+2. Display features (user order, 2026-12-24): colours and night light (done, build 38), brightness (done, build 41), 90/120 Hz (done, build 45, full run pending). Then, by phases: driver loaded at boot, scaled resolutions, OpenGL and D3D12 for every program, picture without the copy, idle power, GPU clocks, finer preemption, x64/x86 programs, HDR.
 3. Later (user): recover more hidden RAM (`HW_TUNING.md`).
 4. Optional: remaining USB MINORs (`USB_HOST_UEFI.md` Open), performance tweaks (`collect/offtopic/README.md`).
 

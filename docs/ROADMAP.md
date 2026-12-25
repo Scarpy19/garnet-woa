@@ -39,12 +39,12 @@ Actualizado: 2026-12-25 · Detalle técnico: `docs/STATUS.md`
 | Driver de pantalla según la documentación | — | — | — | ⏳ Revisado frente a la documentación de Microsoft y otros drivers ARM64 (2026-12-25): no hace falta rehacerlo | Unas ocho correcciones pequeñas y la prueba completa | Bajo / alta |
 | El driver se carga solo al arrancar | — | — | — | ⏳ Diseñado, sin probar | Tres arranques de prueba | Bajo / media |
 | Resoluciones más bajas (1080×2400 y 720×1600) | — | — | — | ⏳ Programadas, sin probar en el teléfono | Dos arranques de prueba | Medio / media |
-| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ D3D12 funciona programa a programa; OpenGL sin probar | Instalarlos con el driver | Medio / media |
+| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ D3D12 funciona programa a programa; primera prueba de OpenGL correcta y otra con una caída del programa (2026-12-25) | Instalarlos con el driver | Medio / media |
 | Imagen directa a la pantalla | — | — | — | Pendiente | Aviso real de cada fotograma y quitar la copia de 3,7 ms: libera casi la mitad del tiempo de la GPU a 120 Hz | Alto / media |
-| Frecuencias de la GPU | — | — | — | Pendiente; hoy fija a 345 MHz | Leer la temperatura y subir por pasos | Medio / media |
+| Ahorro de energía de la GPU en reposo | — | — | — | Pendiente | Lector de temperatura, medir el gasto y activar el reposo como en Android | Alto / — |
+| Frecuencias de la GPU | — | — | — | Pendiente; hoy fija a 345 MHz | Subir por pasos hasta 734 MHz, vigilando la temperatura | Medio / media |
 | Escritorio fluido con un programa pesado | — | — | — | Pendiente | Medir y, si hace falta, interrumpir antes los trabajos largos | Alto / — |
 | Programas x64 y x86 con la GPU | — | — | — | Pendiente | Vulkan, Direct3D y OpenGL para programas emulados | Alto / media |
-| Ahorro de energía de la GPU en reposo | — | — | — | Pendiente | Medir el gasto y activar el reposo como en Android | Alto / — |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
 | Lentitud y disco saturado | — | G82 | ~3 h | ✅ Defender desactivado del todo y actualizaciones en segundo plano cortadas; disco de cola 8–15 a ~0,15 con Wi-Fi | El culpable de los bloqueos de hasta 3 min era el pendrive; Windows ya funciona desde el SSD USB (25H2, 2026-12-22) | Bajo / alta |
