@@ -53,7 +53,7 @@ Updated 2026-12-25, tested on one phone with Windows 11 25H2.
 | Direct3D 12 | 🚧 | Works program by program, not yet for all |
 | OpenGL | 🔒 | Installed with the driver, for ARM64 programs; test programs pass |
 | Lower resolutions | 🔒 | 1080x2400 and 720x1600, from Windows settings |
-| GPU power saving, higher clocks, x86/x64 programs | 🚧 | Not started |
+| GPU power saving, higher clocks, x86/x64 programs | 🚧 | Power saving in development; the rest not started |
 | Internal speakers | ❌ | Bluetooth audio works |
 | Cameras, sensors, modem | ❌ | |
 | Internal storage (UFS) | ❌ | No Windows driver, on purpose: keeps Android safe |

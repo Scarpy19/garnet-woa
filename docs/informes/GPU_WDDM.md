@@ -24,6 +24,8 @@ OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. 
 - `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic) is required while render-only. Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
 
+- **Busy boot:** up to 0.0.64.0 the start gives up when the secure call is interrupted more than 64 times: code 43, basic display (OBSERVED once, 0.0.63.0, boot 2026-12-25 23:58:24). From 0.0.65.0 the limit is 2000; 0.0.69.0 also repeats a busy answer. Not proven by enough boots yet.
+
 ### State and limits
 
 Render-only fallback: build 21 (`91943144…`). Tests: `drivers/garnet-wddm/phone/go.sh`.
@@ -41,6 +43,7 @@ Render-only fallback: build 21 (`91943144…`). Tests: `drivers/garnet-wddm/phon
 
 - The GPU snoops CPU caches: MAIR index 1 write-back, inner shareable (`GW_CACHED`). The vendor DT marks the GPU SMMU `dma-coherent`; KGSL lists IOCOHERENT.
 - CPU reads of GPU memory, slow core / fast core: uncached 142 / 1570 MB/s, cached 4900 / 6900.
+- One `SHOW_FAILED` line in the mode test is known: a picture freed during a mode change; the next one is fine (0.0.63.0, 0.0.68.0, 0.0.69.0).
 - The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang.
 
 ## Procedure

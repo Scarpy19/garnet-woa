@@ -1,14 +1,15 @@
-# Garnet · 2026-12-25
+# Garnet · 2026-12-26
 
 Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching Android: stable and fast first, then every peripheral including the GPU, then publish.
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.62.0 is stable (2026-12-25): Windows loads it at boot, and it can be stopped, started and updated without a restart.** 0.0.63.0 adds the GPU temperature: PASS, not promoted yet. Next: real flip (picture straight from memory, no copy). See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.62.0 is stable (2026-12-25): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Builds under test: GPU temperature, start fixes, shaders kept on disk, up to 0.0.69.0 (full runs PASS; not promoted, they need more good boots). Work now, in this order: less heat, picture without the copy, automatic GPU clock, basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25) |
 |---|---|
 | Stable 0.0.62.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed |
+| Limit of 0.0.62.0 | It can fail to start at a busy boot (code 43, basic display); restart, or use 0.0.65.0 or later ([hazards](informes/GPU_WDDM.md#hazards)) |
 | Rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
 
 If a build stops Windows at boot: start G108 (no `GRNT0710`), set the service `garnetwddm` Start=4 or remove the package.
@@ -20,6 +21,7 @@ If a build stops Windows at boot: start G108 (no `GRNT0710`), set the service `g
 | `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, PASS on 23H2 and 25H2 (`USB_HOST_UEFI.md`) |
 | `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **KMDF tests** (DIAG): G102 + USB fixes of G107; Windows PASS; KMDF GPU driver, Vulkan and Direct3D 11 app PASS (2026-12-23) |
 | `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM development**: G108 + ACPI device `GRNT0710`; render-only rollback 21; display versions above |
+| `g111` | `000c00eeb8332e9b1678052d7826ad24e46585b3c335c2f63c14f03a270c7a24` | diagnosis only: G109 + one read of the display SMMU, PASS 2026-12-25; not needed for normal use |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback without ADSP, when Windows does not start because of the battery drivers (`WIN_BATTERY.md`) |
 
 `Mu-garnet.img` = last build output; use numbered images. Trees: `sources/Mu-Silicium-v4.1` = G107 (= `uefi/`), `sources/g85-clean` = G109. Publishing with `uefi/export.sh` needs user approval.

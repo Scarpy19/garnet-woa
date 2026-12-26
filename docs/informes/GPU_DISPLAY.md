@@ -1,7 +1,7 @@
 # Display, refresh and brightness
 
 OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. Evidence paths are private.
-Read [miniport hazards and rollback](GPU_WDDM.md) first. Screen recovery: `collect/gpu/display/2026-12-24-wddm-display/INSTALL_FULL.md`. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. VSync is software; no display interrupt or direct scanout yet.
+Read [miniport hazards and rollback](GPU_WDDM.md) first. Screen recovery: `collect/gpu/display/2026-12-24-wddm-display/INSTALL_FULL.md`. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`. VSync is software; no display interrupt yet, and every picture is still copied.
 
 ## Contracts and failure modes
 - **Display variant, rules learned from builds 22 and 23** (evidence `dumps/ramdump_wddm23_76bd4e84_20261224_142744/ANALYSIS.md`; fixed in build 24, PASS):
@@ -37,6 +37,7 @@ Works since display build 0.0.40.0 (2026-12-25, OBSERVED): the normal Windows sl
 - **Fault:** a latched hardware fault stops brightness until the driver restarts; the picture stays. Log: `CALL 51xx`; `5109 1` = sent, `510S` with a reason = failed at stage S.
 - **Refresh rates:** brightness changes at 60, 90 and 120 Hz without errors (0.0.47.0, 105 changes 1 s apart, OBSERVED). Back to back, an older level shows for a moment in about 4 %, right at rest. A send that comes too late for its slot is tried again once per second; only real hardware errors stop it. 0.0.41.0 sends at 60 Hz only; 0.0.43.0 stopped at 120 Hz because it took a late send for a fault.
 - **Limits:** the level survives a restart and turning the panel off and on (user, OBSERVED). UNKNOWN: what level UEFI leaves (probably above 307, INFERRED).
-- Readable from Windows with the panel on (WHEA 0, OBSERVED): clocks, DSI0, INTF1, CTL0, the interrupt registers (all disabled; VSync of INTF1 latches in the status, `collect/gpu/display/2026-12-24-refresh/probe2/run1/`) and VIG0 `0x0ae05000` up to +0xa4, equal to the firmware state (0.0.64.0). Writing VIG0: UNKNOWN.
+- Readable from Windows with the panel on (WHEA 0, OBSERVED): clocks, DSI0, INTF1, CTL0, the interrupt registers (all disabled; VSync of INTF1 latches in the status, `collect/gpu/display/2026-12-24-refresh/probe2/run1/`) and VIG0 `0x0ae05000` up to +0xa4, equal to the firmware state (0.0.64.0).
+- **The pipe can show another buffer** (OBSERVED, 2026-12-25/26): the display stream is not translated, address = physical (G111), so a buffer must be contiguous. Writing VIG0 `SRC0` and flushing moved the picture to `b8ca0000` and back in one frame each (0.0.67.0, trial build); +0xa4 is the address in use. UNKNOWN: ordinary RAM as source, addresses past the 13 MB shown. `collect/gpu/display/2026-12-26-flip-trial/`.
 - Not chosen: DMA fetch (display SMMU state UNKNOWN); a separate KMDF tool (no Windows slider that way).
 - Evidence (private): `collect/gpu/wddm/2026-12-24-wddm-a710/v39.tests` to `v43.tests`, `collect/gpu/display/2026-12-24-refresh/probe/run-20261225`.

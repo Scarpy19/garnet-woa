@@ -12,6 +12,8 @@ if ($t.Length -ge 628) {
     foreach ($at in 488, 600) { "$(if ($at -eq 488) { 'last ' } else { 'first' }) IB1 {1:x}{0:x8} left {2:x}  IB2 {4:x}{3:x8} left {5:x}  STATUS3 {6:x}" -f (0..6 | ForEach-Object { U ($at + 4 * $_) }) }
     'first reset, before: ' + ((0..20 | ForEach-Object { "$($names[$_])=$('{0:x}' -f (U (516 + 4 * $_)))" }) -join ' ')
 }
+# From 0.0.70.0 on: clock gating register of the last start or reset (on before 0.0.70.0 too). Wanted: after 8aa8aa82, 0 different.
+if ($t.Length -ge 644) { "clock gating before $('{0:x}' -f (U 632)) after $('{0:x}' -f (U 636)) different $(U 640)" }
 # From 0.0.27.0 on: CP state and command words of the first and the last hang (hang_look in hw_a710.c).
 $k = Get-ItemProperty HKLM:\SOFTWARE\GarnetGpu
 foreach ($n in 'HangFirst', 'HangLast') { if ($k.$n) { "$n $([Convert]::ToBase64String($k.$n))" } }
