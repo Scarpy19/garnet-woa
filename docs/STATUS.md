@@ -4,13 +4,13 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.62.0 is stable (2026-12-25): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Builds under test: GPU temperature, start fixes, shaders kept on disk, up to 0.0.69.0 (full runs PASS; not promoted, they need more good boots). Work now, in this order: less heat, picture without the copy, automatic GPU clock, basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.70.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Work now, in this order: less heat, picture without the copy, automatic GPU clock, basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
-| Display | Evidence (G109, 2026-12-25) |
+| Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
-| Stable 0.0.62.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed |
-| Limit of 0.0.62.0 | It can fail to start at a busy boot (code 43, basic display); restart, or use 0.0.65.0 or later ([hazards](informes/GPU_WDDM.md#hazards)) |
-| Rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
+| Stable 0.0.70.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed; GPU temperature shown in Windows; shaders kept on disk; safer start at a busy boot (2 good boots since the fix, not yet proven) |
+| Rollback 0.0.62.0 | No GPU temperature or shader cache; it can fail to start at a busy boot (code 43, basic display): restart ([hazards](informes/GPU_WDDM.md#hazards)) |
+| Older rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
 
 If a build stops Windows at boot: start G108 (no `GRNT0710`), set the service `garnetwddm` Start=4 or remove the package.
 
