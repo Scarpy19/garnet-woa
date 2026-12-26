@@ -8,7 +8,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 | Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
-| Stable 0.0.70.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed; GPU temperature shown in Windows; shaders kept on disk; safer start at a busy boot (2 good boots since the fix, not yet proven) |
+| Stable 0.0.70.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed; GPU temperature shown in Windows; shaders kept on disk; safer start at a busy boot (3 good boots since the fix, not yet proven) |
 | Rollback 0.0.62.0 | No GPU temperature or shader cache; it can fail to start at a busy boot (code 43, basic display): restart ([hazards](informes/GPU_WDDM.md#hazards)) |
 | Older rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
 
