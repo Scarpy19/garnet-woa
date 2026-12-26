@@ -8,7 +8,9 @@ Offline study 2026-12-22 unless a boot tag is given. Evidence (private): `collec
 - OBSERVED (G12, `SetCpuPerfLevel` before EBS): silver level 7→8 = 1804.8→1958.4 MHz works (+8.5 % ceiling; bench ~1922–1936 MHz). Gold level 7 had no effect (EPSS1 enable bit0 = 0); ClockDxe's 691.2 MHz gold report is wrong.
 - Decision: no fixed maximum, no `_CPC`. UNKNOWN: EL1 access to EPSS from Windows, thermal policy under sustained load, whether DDR/L3 votes suffice.
 - Open: why gold EPSS is disabled and what sets its clock. First test if resumed: read-only silver EPSS snapshot before EBS.
-- Older studies: `CPU_FREQ_FEASIBILITY.md`, `CPPC_DVFS_STUDY.md` (private archive). `_LPI`/C3 idle: discarded.
+- Older studies: `CPU_FREQ_FEASIBILITY.md`, `CPPC_DVFS_STUDY.md` (private archive). `_LPI`/C3 idle: discarded (watchdogs).
+- OBSERVED (G109, 2026-12-26): Windows knows no idle and no performance state for any core (Kernel-Processor-Power event 55), so an idle core only waits. The "C2" counter of parked gold cores is a Windows label (INFERRED). At rest each core is at most 3.2 % busy: a lower fixed clock would save little (INFERRED).
+- Only idea left, after the GPU work: a retention state (`0x2`, declared but off in similar laptops, unverified on this chip). `collect/windows/2026-12-26-cpu-heat/`.
 
 ## Hidden RAM
 

@@ -50,7 +50,12 @@ DT values (OBSERVED `garnet.dts`): SMEM `0x80900000/0x200000`; ADSP GLINK remote
 - Check: `Get-Service qcipcc,QCRPEN,qcGLINK,qcpmicglink,qcbattminiclass`; `Get-PnpDevice -Class Battery`; `Win32_Battery`; `powercfg /batteryreport /output C:\battery-report.html`. A loaded driver is not a working channel: `QCOMBATTMGR` and nonzero battery data are the proof.
 - Roll back: `REMOVE_DRIVERS.cmd`. If Windows does not start, boot G48 `d54d3751…` (no ADSP) and remove them from there. Never use qcsubsys/qcpil as recovery.
 
-## 7. Protocol notes and closed questions
+## 7. Values Windows gives
+
+- OBSERVED (25H2, boot 2026-12-26 02:25:05, on battery): `root\wmi` `BatteryStatus.DischargeRate` is always 0; `PowerOnline` and `RemainingCapacity` are right. Measure drain by capacity over minutes (`collect/gpu/power/2026-12-26-heat/heat.ps1`). The phone also feeds the USB SSD and the hub: the figure includes them.
+- Cause of the 0 UNKNOWN; study: `collect/windows/2026-12-26-battery-values/`.
+
+## 8. Protocol notes and closed questions
 
 - BattMngr over PMIC GLINK (static): 12-byte header `{owner,type,opcode}`, owner `0x800A`, request/response type 1, notification 2; status `0x01`, notification request `0x04`, notification `0x07`, info `0x09`, property get/set `0x30`/`0x31`, charge limit `0x48`. UNKNOWN: whether the platform accepts each one.
 - Not chosen: reading charger register `+0x58` to interpret `fv=0x83` (G50) — the ADSP controls the charger as in Android.

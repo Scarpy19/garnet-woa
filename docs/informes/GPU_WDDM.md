@@ -23,7 +23,7 @@ OBSERVED unless marked otherwise: G109, Windows 11 25H2, 2026-12-24/25, WHEA 0. 
 - `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic) is required while render-only. Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
 - The `wddm_client` binary older than the first `a710` load submitted arbitrary data: never run it on `a710`.
 
-- **Busy boot:** up to 0.0.64.0 the start gives up when the secure call is interrupted more than 64 times: code 43, basic display (OBSERVED once, 0.0.63.0, boot 2026-12-25 23:58:24). 0.0.65.0: limit 2000; 0.0.69.0 also repeats a busy answer. More boots needed.
+- **Busy boot:** up to 0.0.64.0 the start gives up when the secure call is interrupted more than 64 times: code 43, basic display (OBSERVED once, 0.0.63.0, boot 2026-12-25 23:58:24). 0.0.65.0: limit 2000; 0.0.69.0 also repeats a busy answer. 3 good boots since; not proven.
 
 ### State and limits
 
