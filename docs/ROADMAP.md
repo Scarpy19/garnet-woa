@@ -72,7 +72,7 @@ Actualizado: 2026-12-26 · Detalle técnico: `docs/STATUS.md`
 | Recuperación del firmware Wi-Fi | Si el WPSS se cae, sin Wi-Fi hasta reiniciar | Reinicio automático del subsistema (SSR) | Alto | Prioridad baja; sin fallos vistos; riesgo de watchdog al probar |
 | Dominio regulatorio Wi-Fi | Canales y potencia por defecto del firmware | Datos regulatorios de Xiaomi (`regdb_xiaomi.bin`, país ES) | Medio | Sin comprobar qué aplica hoy |
 | Calibración del cristal Wi-Fi (DPP) | Calibración por defecto del firmware | Calibración de fábrica como en Android | Medio-alto | Prioridad baja; ganancia sin demostrar |
-| Datos de la batería | Carga y estado correctos; el gasto instantáneo siempre marca 0 | Gasto, voltaje y temperatura reales | — | En estudio (2026-12-26) |
+| Datos de la batería | Carga y estado correctos; el gasto instantáneo siempre marca 0 | Gasto, voltaje y temperatura reales | — | Estudiado (2026-12-26): falta una prueba de lectura de 5 minutos con batería |
 | Consumo en reposo con Wi-Fi | Suspensión OK, consumo sin medir | Medir gasto y ajustar ahorro de energía | Bajo-medio | `powercfg /sleepstudy` |
 | Rendimiento Wi-Fi | ~124 Mbps descarga, enlace 866 Mbps | Medir con iperf y subir si se puede | Bajo | Límite puede ser conexión, disco USB o CPU |
 | Aviso de versión de firmware Wi-Fi | Evento 5006 en cada arranque, saltado con `enableFwVerValidation=0` | Entender el aviso o usar par driver/firmware coherente | Medio | Sin efecto visible |
