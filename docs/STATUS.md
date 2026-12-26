@@ -4,11 +4,12 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.70.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Work now, in this order: less heat, picture without the copy, automatic GPU clock, basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.71.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Next: test GPU power requests with idle power collapse disabled, then qualify idle power saving, scanout without a copy, automatic GPU clocks and basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
-| Stable 0.0.70.0 | Loaded at boot by Windows; live stop/start and update; full run ALL PASS; accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), touch right at each; night light, brightness; Direct3D 11_0; OpenGL and Vulkan installed for every ARM64 program; read faults after a mode change and the dwm crash at a driver stop fixed; GPU temperature shown in Windows; shaders kept on disk; safer start at a busy boot (3 good boots since the fix, not yet proven) |
+| Stable 0.0.71.0 | Boot and live stop/start PASS; full run ALL PASS. The GPU copies into alternating display buffers with the firmware picture as fallback. Accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), brightness, Direct3D 11_0, OpenGL, Vulkan, GPU temperature and shader cache. Transient drawing failures while hidden during mode changes. A brief monitor power cycle recovered; prolonged standby remains unqualified. |
+| Rollback 0.0.70.0 | Previous stable build with a single display target. Same graphics APIs, temperature and shader cache. |
 | Rollback 0.0.62.0 | No GPU temperature or shader cache; it can fail to start at a busy boot (code 43, basic display): restart ([hazards](informes/GPU_WDDM.md#hazards)) |
 | Older rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
 
