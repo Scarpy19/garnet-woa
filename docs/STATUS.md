@@ -4,7 +4,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.71.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Next: test GPU power requests with idle power collapse disabled, then qualify idle power saving, scanout without a copy, automatic GPU clocks and basic D3D12. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.71.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** Next: test GPU power requests with idle power collapse disabled, then qualify idle power saving, scanout without a copy, automatic GPU clocks and D3D12 beyond the first triangle (runs since 2026-12-26, test program only). See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
