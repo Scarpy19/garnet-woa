@@ -4,7 +4,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.73.0 is stable (2026-12-27): the desktop is composed at every refresh. Loaded live; first cold boot pending.** 0.0.71.0 is the version proven at boot. [D3D12](informes/GPU_UMD.md) build 14 is test-only: 10 of 12 official DirectX samples run. Next: the two failing samples, other CPU texture formats and shared resources before general installation. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.73.0 is stable (2026-12-27): the desktop is composed at every refresh. Loaded live; first cold boot pending.** 0.0.71.0 is the version proven at boot. [D3D12](informes/GPU_UMD.md) build 14 is test-only: 10 of 12 official DirectX samples run. The other two: one is a bug of the sample, one needs a Vulkan extension Turnip lacks. Next: shared resources and other CPU texture formats before general installation. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
