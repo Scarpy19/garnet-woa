@@ -55,7 +55,7 @@ The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to
 
 ## Reading the log
 
-The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang. One `SHOW_FAILED` during a mode change is known: a freed picture; the next one is fine.
+The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang. Up to 0.0.74.0 a `SHOW_FAILED` right after `DISPLAY 9 0 0` is harmless: Windows hid the source during the copy and the driver refused it. From 0.0.75.0 only a failure while the source is visible is logged.
 
 | `UNEXPECTED` | Meaning |
 |---|---|
