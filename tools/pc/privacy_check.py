@@ -24,8 +24,8 @@ PRIVATE_PATHS = re.compile(r"(?:patches|collect|dumps|sources|downloads|build-lo
 PATTERNS = {
     "home": re.compile("/" + "home/[^/\\s'\\\"<>]+"),
     "email": re.compile(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}"),
-    "mac": re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f:])"),
-    "ip": re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"),
+    "mac": re.compile(r"(?<![0-9A-Fa-f])(?<!\b[0-9A-Fa-f]{2}:)(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f]|:[0-9A-Fa-f]{2}\b)"),
+    "ip": re.compile(r"(?<!\d)(?<!\d\.)(?<!\bv)(?:\d{1,3}\.){3}\d{1,3}(?!\.?\d)"),
 }
 PRIVATE_NETS = tuple(map(ipaddress.ip_network, (
     ".".join(("10", "0", "0", "0")) + "/8",
@@ -126,9 +126,7 @@ def main():
             for kind, pattern in PATTERNS.items():
                 for match in pattern.finditer(line):
                     value = match.group()
-                    if re.search(r"<[^<>]*$", line[:match.start()]) and re.match(r"[^<>]*>", line[match.end():]):
-                        continue
-                    if kind == "email" and value.lower().endswith(("@users.noreply.github.com", "noreply@github.com")):
+                    if kind == "email" and value.lower().endswith(("@users.noreply.github.com", "noreply@github.com", ".invalid")):
                         continue
                     if kind == "mac" and value.upper() in PUBLIC_MACS:
                         continue
