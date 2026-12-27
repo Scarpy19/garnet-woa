@@ -17,7 +17,7 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
 - **UsbTreeView 4.8.0**: official `UsbTreeView_arm64.zip`; freeware, read-only tree plus XML export.
 - **D3DDred.js**: MIT WinDbg JS extension (`!d3ddred`) for D3D12 device-removed DRED; repo archived 2026-06-15, read-only.
 
-## Adopted (7, user, 2026-12-27; OBSERVED on the PC)
+## Adopted (8, user, 2026-12-27; OBSERVED on the PC)
 
 - **`dtc` / `fdtget` / `fdtdump`**: `dtc -q -I dtb -O dts -s FILE` to compare trees, `fdtget FILE NODE PROPERTY` for one value. `fdtget -l` on `garnet.dtb` stopped at `chosen` with exit 1: do not list nodes with it.
 - **ACPICA `acpiexec` 20251212**: `acpiexec -di -b 'find USB0;evaluate \_SB.USB0._STA' FILE.aml` runs AML methods before a boot; correct on the six historical garnet DSDT variants. It exits 0 even when the method does not exist: check the value and `AE_*` in the output. It does not model the hardware. ASLTS not tried.
@@ -26,20 +26,24 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
 - **lychee 0.24.2** (x64 Linux, SHA-256 `1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a`): only for external URLs, before pushing changed links: `lychee --no-progress --format compact $(git ls-files '*.md')`. Everything offline is in `tools/docs_check.py`, which now also checks anchors, reference links, HTML images and `<placeholders>` that GitHub hides.
 - **evtx_dump 0.18.0** (omerbenamram/evtx, x64 Linux, SHA-256 `879e5273ac6c1cba01ef06e81982a0f2bef1894d385d476d02f0323c47b5080f`): `evtx_dump -o jsonl System.evtx`, for the event log of a Windows that does not start (SSD mounted read-only on the PC). 1601 events in 2 ms on a public sample. With Windows running, `Get-WinEvent` over SSH is enough. Not yet used on a log of ours.
 - **minidump-stackwalk 0.28.1** (rust-minidump, x64 Linux, SHA-256 `62711f554c3fb0e4ca553120b64961a0791e6895008f62be9e699929758cabf7`): `minidump-stackwalk --human FILE.dmp` gives reason, address, registers and module + offset per thread of a user-mode dump, offline (OBSERVED on `scene.dmp`, ARM64). Kernel dumps are refused (`Header mismatch`): RAM dumps stay with `tools/whea_from_dump.py`.
+- **Khronos validation layer 1.4.370.0** (from the LunarG ARM64 SDK, SHA-256 `c74289e4589a77b37f3289dca6cda59bfbb1a0af70c359ece14b823653740e3c`, opened with 7z on the PC, nothing installed): names the wrong Vulkan call of a program (OBSERVED on G109 with a deliberate error; `vkcube` is clean). Script and evidence: `collect/gpu/turnip/2026-12-27-validation-layer/README.md`.
+  - Needs `MSVCP140.dll` and `VCRUNTIME140.dll` beside it (Windows does not have them) and a program that is not elevated.
+  - It does not see our OpenGL and Direct3D drivers: they open Turnip without the Vulkan loader. INFERRED: it does see DXVK or vkd3d-proton placed beside a program.
+  - No message proves nothing until `tasklist /m VkLayer_khronos_validation.dll` lists the program.
 
 Ours, extended instead of adding a tool:
 - `tools/pc/xhci_test.sh`: compiles the patched `XhciSched.c` with clang and tests its port logic (routes, retries, pending slot, unplug) with 6 broken copies, 1.2 s. Run it before an image that changes xHCI. Only the slot commands are fake: it proves nothing about the hardware.
 - `.githooks/pre-commit`: also syntax of staged Python and shell, and `tools/docs_check.py` when a document changes.
 
-## SÍ — still to probe (8)
+## SÍ — still to probe (7)
 
 Detailed probe steps and PASS/FAIL criteria live in the Knowledge plan *External tooling: staged evaluation*.
 
 ### Waiting for its case (1)
 `D3DDred.js`: first D3D12 device removed.
 
-### Phase 2 · Windows ARM64, one tool per boot (7)
-PIX · HLK WGF11 · LunarG Validation Layers · PresentMon (ARM64 build from source) · Microsoft `DirectX-Graphics-Samples` · Cinebench 2026 · UsbTreeView (read-only/XML).
+### Phase 2 · Windows ARM64, one tool per boot (6)
+PIX · HLK WGF11 · PresentMon (x64 under emulation first; ARM64 build from source if it fails) · Microsoft `DirectX-Graphics-Samples` · Cinebench 2026 · UsbTreeView (read-only/XML).
 
 ## NO — discarded (23)
 
