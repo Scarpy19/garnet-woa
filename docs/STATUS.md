@@ -4,11 +4,12 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.71.0 is stable (2026-12-26): Windows loads it at boot, and it can be stopped, started and updated without a restart.** [D3D12](informes/GPU_UMD.md) build 11 is test-only. It presents a native ARM64 demo in a window. Next: resolve incorrect CPU texture reads and shared resource support before general installation. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.73.0 is stable (2026-12-27): the desktop is composed at every refresh. Loaded live; first cold boot pending.** 0.0.71.0 is the version proven at boot. [D3D12](informes/GPU_UMD.md) build 14 is test-only: 10 of 12 official DirectX samples run. Next: the two failing samples, other CPU texture formats and shared resources before general installation. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25/26) |
 |---|---|
-| Stable 0.0.71.0 | Boot and live stop/start PASS; full run ALL PASS. The GPU copies into alternating display buffers with the firmware picture as fallback. Accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), brightness, Direct3D 11_0, OpenGL, Vulkan, GPU temperature and shader cache. Transient drawing failures while hidden during mode changes. A brief monitor power cycle recovered; prolonged standby remains unqualified. |
+| Stable 0.0.73.0 | 0.0.71.0 plus one composition per refresh at 60/90/120 Hz (before: every second one). Full run ALL PASS, live stop/start PASS. Windows hears of a picture one refresh before it shows. |
+| Rollback 0.0.71.0 | Boot and live stop/start PASS; full run ALL PASS. The GPU copies into alternating display buffers with the firmware picture as fallback. Accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), brightness, Direct3D 11_0, OpenGL, Vulkan, GPU temperature and shader cache. Transient drawing failures while hidden during mode changes. A brief monitor power cycle recovered; prolonged standby remains unqualified. |
 | Rollback 0.0.70.0 | Previous stable build with a single display target. Same graphics APIs, temperature and shader cache. |
 | Rollback 0.0.62.0 | No GPU temperature or shader cache; it can fail to start at a busy boot (code 43, basic display): restart ([hazards](informes/GPU_WDDM.md#hazards)) |
 | Older rollback 0.0.52.0 | Native size only, no system OpenGL or Vulkan; read faults after a mode change, dwm can crash at a driver stop |
