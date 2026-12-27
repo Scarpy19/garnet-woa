@@ -15,7 +15,7 @@
 
 # Roadmap garnet: Windows 11 en Redmi Note 13 Pro 5G
 
-Actualizado: 2026-12-26 · Detalle técnico: `docs/STATUS.md`
+Actualizado: 2026-12-27 · Detalle técnico: `docs/STATUS.md`
 
 ## Principal
 
@@ -37,11 +37,11 @@ Actualizado: 2026-12-26 · Detalle técnico: `docs/STATUS.md`
 | Brillo ajustable | — | — | — | ✅ El control de brillo de Windows funciona, del mínimo cómodo al máximo normal (0.0.41.0, 2026-12-25). Sin brillo extra, a propósito | — | — |
 | 90 y 120 Hz | — | — | — | ✅ Se eligen desde Windows, que recuerda la elección; prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
 | Driver de pantalla según la documentación | — | — | — | ✅ Correcciones hechas y prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
-| El driver se carga solo al arrancar | — | — | — | ✅ También se para, arranca y actualiza sin reiniciar. Versión estable actual: 0.0.70.0 (2026-12-26) | — | — |
+| El driver se carga solo al arrancar | — | — | — | ✅ También se para, arranca y actualiza sin reiniciar. Versión estable actual: 0.0.71.0 (2026-12-26) | — | — |
 | Resoluciones más bajas (1080×2400 y 720×1600) | — | — | — | ✅ Funcionan a 60, 90 y 120 Hz, con el toque bien alineado (0.0.62.0, 2026-12-25) | — | — |
-| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ OpenGL y Vulkan, instalados con el driver (0.0.62.0, 2026-12-25); D3D12 funciona programa a programa; primer shader de cálculo con nuestro driver D3D12 (2026-12-26) | Dibujar con él e instalarlo con el driver | Medio / media |
+| OpenGL y D3D12 para todos los programas | — | — | — | ⏳ OpenGL y Vulkan, instalados con el driver (0.0.62.0, 2026-12-25); D3D12 funciona programa a programa; nuestro driver D3D12 dibuja un cubo con texturas y pasa 542 de 632 pruebas (2026-12-27) | Mostrar imagen en pantalla e instalarlo con el driver | Medio / media |
 | Imagen directa a la pantalla | — | — | — | ⏳ En curso: la pantalla ya muestra otra imagen de la memoria y vuelve (0.0.67.0, 2026-12-26) | Aviso real de cada fotograma y quitar la copia de 3,7 ms: libera casi la mitad del tiempo de la GPU con movimiento a 120 Hz; en reposo no ahorra | Alto / media |
-| Ahorro de energía de la GPU en reposo | — | — | — | Medido (2026-12-26): con el escritorio quieto la GPU casi no trabaja, pero nunca se apaga. Teléfono, disco y hub gastan unos 2,8 W, igual a 120 que a 60 Hz | Apagar la GPU entre tareas, como Android (diseño revisado, sin probar), y medir cuánto calienta | Alto / — |
+| Ahorro de energía de la GPU en reposo | — | — | — | Medido (2026-12-26): con el escritorio quieto la GPU casi no trabaja, pero nunca se apaga. Teléfono, disco y hub gastan unos 2,8 W; la diferencia entre 60 y 120 Hz está sin medir bien | Apagar la GPU entre tareas, como Android (diseño revisado, sin probar), y medir cuánto calienta | Alto / — |
 | Frecuencias de la GPU | — | — | — | Pendiente; hoy se solicitan 345 MHz. La versión de 500 MHz está escrita, pero su revisión encontró cuatro fallos | Corregirlos y subir por pasos hasta 734 MHz, vigilando la temperatura | Medio / media |
 | Escritorio fluido con un programa pesado | — | — | — | Pendiente | Medir y, si hace falta, interrumpir antes los trabajos largos | Alto / — |
 | Programas x64 y x86 con la GPU | — | — | — | Pendiente | Vulkan, Direct3D y OpenGL para programas emulados | Alto / media |
