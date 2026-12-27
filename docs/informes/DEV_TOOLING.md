@@ -8,16 +8,11 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
 
 ## Verified facts that constrain the choices (OBSERVED at origin, 2026-12-27)
 
-- **PresentMon 2.6.1** release assets: `PresentMon-2.6.1-x64.exe`, `PresentMon-v2.6.1.msi`, symbols, source; **no ARM64 binary**. Build support since v1.6.0; MIT source compilable for ARM64. Needs "Performance Log Users".
 - **Vulkan CTS**: Qualcomm Adreno X1/X2 are listed Vulkan-conformant on Windows arm64 (CTS 1.3.9.1 / 1.4.4.1), but there is **no public Windows ARM64 build documentation**; README documents VS Win64 only. ARM64 buildability UNKNOWN.
-- **HLK 25H2** (Oct 2026): `HLKSetup.exe` or VHLK VHDX; `HLK_GRFX_FOD` unneeded since HLK 2004. `WGF11 D3DWDDM` and `11 on 12` list Arm64; test-signed driver + Test-Signed Mode is supported, `Signed Driver Check` intentionally fails test-signed drivers. Running WGF11 standalone without HLK controller UNKNOWN.
 - **PIX 2612.15**: native ARM64 installer with Qualcomm Adreno plugin; launch GPU list named Adreno 8cx Gen 3 and 630. A710 plugin support UNKNOWN; standard D3D12 capture may still work.
-- **LunarG Vulkan SDK for Windows 11 ARM64**: ARM64x loader and validation layers; 1.4.363.x matrix lists Windows-ARM for validation, GPU-assisted validation, debug printf and sync validation. Delivery format UNKNOWN.
-- **Cinebench 2026**: native Windows arm64 build. Delivery format UNKNOWN.
-- **UsbTreeView 4.8.0**: official `UsbTreeView_arm64.zip`; freeware, read-only tree plus XML export.
 - **D3DDred.js**: MIT WinDbg JS extension (`!d3ddred`) for D3D12 device-removed DRED; repo archived 2026-06-15, read-only.
 
-## Adopted (8, user, 2026-12-27; OBSERVED on the PC)
+## Adopted (9, user, 2026-12-27; OBSERVED on the PC)
 
 - **`dtc` / `fdtget` / `fdtdump`**: `dtc -q -I dtb -O dts -s FILE` to compare trees, `fdtget FILE NODE PROPERTY` for one value. `fdtget -l` on `garnet.dtb` stopped at `chosen` with exit 1: do not list nodes with it.
 - **ACPICA `acpiexec` 20251212**: `acpiexec -di -b 'find USB0;evaluate \_SB.USB0._STA' FILE.aml` runs AML methods before a boot; correct on the six historical garnet DSDT variants. It exits 0 even when the method does not exist: check the value and `AE_*` in the output. It does not model the hardware. ASLTS not tried.
@@ -30,23 +25,23 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
   - Needs `MSVCP140.dll` and `VCRUNTIME140.dll` beside it (Windows does not have them) and a program that is not elevated.
   - It does not see our OpenGL and Direct3D drivers: they open Turnip without the Vulkan loader. INFERRED: it does see DXVK or vkd3d-proton placed beside a program.
   - No message proves nothing until `tasklist /m VkLayer_khronos_validation.dll` lists the program.
+- **PresentMon 2.6.1** (x64 console, SHA-256 `809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a`; no ARM64 binary, runs emulated): frame times per program and what reaches the screen, as CSV, elevated over SSH. Agrees with our D3D11 test (298 of 300 frames, 8.30 ms). Does not see our OpenGL programs. Script and first finding: `collect/gpu/wddm/2026-12-27-presentmon/README.md`.
 
 Ours, extended instead of adding a tool:
 - `tools/pc/xhci_test.sh`: compiles the patched `XhciSched.c` with clang and tests its port logic (routes, retries, pending slot, unplug) with 6 broken copies, 1.2 s. Run it before an image that changes xHCI. Only the slot commands are fake: it proves nothing about the hardware.
+- `tools/win/usb_tree.ps1`: USB tree over SSH with hub, port, state, speed, VID:PID and problem code; marks a device that could run at SuperSpeed but does not. Read only.
 - `.githooks/pre-commit`: also syntax of staged Python and shell, and `tools/docs_check.py` when a document changes.
 
-## SÍ — still to probe (7)
+## Waiting for its case (3)
 
-Detailed probe steps and PASS/FAIL criteria live in the Knowledge plan *External tooling: staged evaluation*.
+- Microsoft `DirectX-Graphics-Samples` and **PIX** (native ARM64; A710 not in its GPU list, UNKNOWN): when our D3D12 driver is installed for normal programs.
+- `D3DDred.js`: first D3D12 device removed.
 
-### Waiting for its case (1)
-`D3DDred.js`: first D3D12 device removed.
+## NO — discarded (26)
 
-### Phase 2 · Windows ARM64, one tool per boot (6)
-PIX · HLK WGF11 · PresentMon (x64 under emulation first; ARM64 build from source if it fails) · Microsoft `DirectX-Graphics-Samples` · Cinebench 2026 · UsbTreeView (read-only/XML).
-
-## NO — discarded (23)
-
+Not chosen: HLK — needs a second computer with Windows Server as controller.
+Not chosen: Cinebench 2026 — `tools/win/cpu_freq_bench.ps1` already gives the clock of each core in 20 s. Not run.
+Not chosen: UsbTreeView — reports only through its window; `tools/win/usb_tree.ps1` gives the same over SSH. Not run.
 Not chosen: EDK2 `UnitTestFrameworkPkg` — needs its own DSC, INF and `stuart` build; clang compiles our file directly (`tools/pc/xhci_test.sh`). Framework not built.
 Not chosen: CodeQL — its licence only allows analysis of code released under an open licence; the WDDM driver is not published. `clang --analyze` on the WDDM and touch drivers: no real defect, and only 1 of 4 injected index errors found; the mutant tests of the drivers do better.
 Not chosen: WinDbg `cdb`, `dumpchk` — need Windows; `minidump-stackwalk` and `tools/whea_from_dump.py` cover user-mode and RAM dumps. Reconsider for a small kernel dump (`PAGEDU64`), which neither reads.
