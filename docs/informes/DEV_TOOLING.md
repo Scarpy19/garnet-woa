@@ -4,9 +4,9 @@ Root invariant: the phone must always be able to return to Android (`AGENTS.md` 
 
 ## Adoption rule (user, 2026-12-27)
 
-A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers an open plan question (D3D12, display, clocks, USB, boot), saves boots or measurable manual time, starts on ARM64 with interpretable output, is approved by the user, and is token-efficient (short PASS/FAIL or CSV, not GUI or huge dumps). If a tool of ours already covers nearly everything and is more efficient, extend it with the missing part instead of adding the external one (user, 2026-12-27). Order: PC first, boots after; in phase 2 one new tool per boot. Downloads: own `0700` dir; review origin and hash and approve each installer before running it; `python3 -I` (`AGENTS.md` §Safety).
+A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers an open plan question (D3D12, display, clocks, USB, boot), saves boots or measurable manual time, starts on ARM64 with interpretable output, is approved by the user, and is token-efficient (short PASS/FAIL or CSV, not GUI or huge dumps). If a tool of ours already covers nearly everything and is more efficient, extend it with the missing part instead of adding the external one (user, 2026-12-27). Order: PC first, boots after; several tools may share one boot, and no restart only for a trial (user, 2026-12-27). Downloads: own `0700` dir; review origin and hash and approve each installer before running it; `python3 -I` (`AGENTS.md` §Safety).
 
-## Adopted (15, user, 2026-12-27; OBSERVED on the PC)
+## Adopted (15, user, 2026-12-27; OBSERVED on the PC or the phone)
 
 - **`dtc` / `fdtget` / `fdtdump`**: `dtc -q -I dtb -O dts -s FILE` to compare trees, `fdtget FILE NODE PROPERTY` for one value. `fdtget -l` on `garnet.dtb` stopped at `chosen` with exit 1: do not list nodes with it.
 - **ACPICA `acpiexec` 20251212**: `acpiexec -di -b 'find USB0;evaluate \_SB.USB0._STA' FILE.aml` runs AML methods before a boot; correct on the six historical garnet DSDT variants. It exits 0 even when the method does not exist: check the value and `AE_*` in the output. It does not model the hardware. ASLTS not tried.
@@ -25,7 +25,7 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
 - **PIX 2612.15** ARM64 (SHA-256 of the installer `8235a30edc3161262f9cb246855465c081e9e53846aed45eea3eb7a7784ccad2`, signed by Microsoft, opened on the PC, not installed): `pixtool` captures a D3D12 frame, lists its commands and saves its image; works on our driver, also with a 3179-event scene (34 MB), without Adreno counters. Developer Mode only while it runs. `collect/gpu/d3d12/2026-12-27-pix/README.md`.
 - **cdb** of WinDbg 1.2612 ARM64: runs on the phone from a folder, with Microsoft symbols. `collect/gpu/d3d12/2026-12-27-dred/README.md`.
 - **Crash Diagnostic Layer 1.4.370** (same LunarG SDK): after a GPU hang names the Vulkan command that did not finish. OBSERVED with a real endless shader: `vkCmdDispatch INCOMPLETE`, report 2.3 s after the start. Refuses programs with classic render passes; same loader limit as the validation layer. Its `CDL_*` variables are ignored; it reads `vk_layer_settings.txt`. `collect/gpu/d3d12/2026-12-27-dred/README.md`.
-- **DirectX-Graphics-Samples** (12, MIT, `6cbc15a09be3`): programs of others for our D3D12 driver, compared with the software adapter. First run found that only BGRA8 could be shown. `collect/gpu/d3d12/2026-12-27-dxsamples/README.md`.
+- **DirectX-Graphics-Samples** (12, MIT, `6cbc15a09be3`): programs of others for our D3D12 driver, compared with the software adapter. The first run found that only BGRA8 could be shown (fixed in build 14). `collect/gpu/d3d12/2026-12-27-dxsamples/README.md`.
 
 The phone tools live in `C:\garnet-tools`; `tools/pc/devtool.sh` runs them with one command and a short summary (`setup` refreshes the folder). They need the Visual C++ libraries, absent in this Windows: `vc/` in that folder.
 
@@ -57,7 +57,7 @@ Not chosen: 3DMark — only some benchmarks support Windows-on-Arm; Arm-native c
 Not chosen: KDNET-EEM-USB — modifies BCD, EEM support on the patched xHCI unproven; no current debugging blocker.
 Not chosen: CHIPSEC — loads a kernel driver and reads protected MMIO (WHEA/hang risk).
 Not chosen: USB-IF XHCICV/USB3CV — takes control of xHCI and cuts off the USB boot SSD; needs external SuperMUTT hardware.
-Not chosen: USBPcap — installs a filter driver and requires reboot; ARM64 unconfirmed; UsbTreeView covers most diagnosis.
+Not chosen: USBPcap — installs a filter driver and requires reboot; ARM64 unconfirmed; `tools/win/usb_tree.ps1` covers most diagnosis.
 Not chosen: Driver Verifier — prohibited by `AGENTS.md` (boot hang).
 Not chosen: Basemark GPU — always uploads results to Powerboard, no breakdown, ARM64 unconfirmed.
 Not chosen: MVT — surveillance-forensics scope, sensitive personal artifacts, excessive for bring-up.

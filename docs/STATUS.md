@@ -6,7 +6,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 **0.0.73.0 is stable (2026-12-27): the desktop is composed at every refresh. Loaded live; first cold boot pending.** 0.0.71.0 is the version proven at boot. [D3D12](informes/GPU_UMD.md) build 14 is test-only: 10 of 12 official DirectX samples run. The other two: one is a bug of the sample, one needs a Vulkan extension Turnip lacks. Next: shared resources and other CPU texture formats before general installation. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
-| Display | Evidence (G109, 2026-12-25/26) |
+| Display | Evidence (G109, 2026-12-25 to 27) |
 |---|---|
 | Stable 0.0.73.0 | 0.0.71.0 plus one composition per refresh at 60/90/120 Hz (before: every second one). Full run ALL PASS, live stop/start PASS. Windows hears of a picture one refresh before it shows. |
 | Rollback 0.0.71.0 | Boot and live stop/start PASS; full run ALL PASS. The GPU copies into alternating display buffers with the firmware picture as fallback. Accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), brightness, Direct3D 11_0, OpenGL, Vulkan, GPU temperature and shader cache. Transient drawing failures while hidden during mode changes. A brief monitor power cycle recovered; prolonged standby remains unqualified. |
