@@ -98,7 +98,7 @@ class DocumentChecks(unittest.TestCase):
             Path(root, "README.md").write_text(
                 "[a](docs/B.md#two-words-x) [b](docs/B.md#same-1) [c](https://example.com/#z) `<quoted>` <br> \\<escaped>\n"
                 "```\n<fenced> [x](gone.md)\n```\n"
-                "[d](docs/B.md#no) [e](#gone)\n[f]: docs/C.md\n<img src=\"no.png\">\nuse <serial>\n")
+                "[d](docs/B.md#no) [e](#gone)\n[f]: docs/C.md\n<img src=\"no.png\">\nuse <serial>\n`two\n<lines>` ok\n")
             out = io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 self.assertTrue(docs_check.main())

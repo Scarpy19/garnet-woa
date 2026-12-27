@@ -34,7 +34,7 @@ tools/kmdf_toolchain/setup.sh
 
 ## Verified build (`tools/kmdf_toolchain/build.sh`)
 Compile: `clang-cl --target=aarch64-pc-windows-msvc -m64 /kernel /nologo /c /Od /Z7 /D_ARM64_
-/D_WIN64 ... /I`<wdk includes>` /Fohello.obj hello.c` — `/kernel` alone sufficient, no
+/D_WIN64 ... /I<wdk includes> /Fohello.obj hello.c` — `/kernel` alone sufficient, no
 `-mno-red-zone` needed. 59 SAL/intrinsic warnings, 0 errors.
 Link: `lld-link /nologo /dll /driver /machine:arm64 /subsystem:native /entry:FxDriverEntry
 /nodefaultlib /out:hello.sys hello.obj <ntoskrnl,hal,bufferoverflowfastfailk>.lib

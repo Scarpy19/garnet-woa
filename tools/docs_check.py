@@ -18,7 +18,8 @@ PRIVATE = ("collect", "dumps", "sources", "patches", "downloads", "docs/archive"
 # Size targets in KiB, from docs/DOCS_PROCESS.md section 1.
 LIMITS = {"AGENTS.md": 8, "docs/INDEX.md": 8, "docs/STATUS.md": 5}
 LINK = re.compile(r"\]\(([^)\s]+)|^ {0,3}\[[^\]^]+\]:\s+(\S+)|<(?:img|a)\b[^>]*?\b(?:src|href)=[\"']([^\"']+)")
-CODE = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")
+# A code span may continue on the next line, but not after a blank one.
+CODE = re.compile(r"(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.S)
 # GitHub drops unknown tags, so an unquoted <placeholder> is invisible to the reader.
 HIDDEN = re.compile(r"(?<!\\)<(?!/?(?:a|b|br|code|details|div|em|h[1-6]|hr|i|img|kbd|li|ol|p|picture|source|strong|sub|summary|sup|table|tbody|td|th|thead|tr|ul)\b)[A-Za-z][\w -]*>")
 CITED = re.compile(r"`((?:docs|tools|uefi|drivers(?!/(?:gpu/drm|hwspinlock))|collect|dumps|sources|patches|downloads)/[\w./-]+)`(\s*\((?:archived|deleted))?")
@@ -87,8 +88,9 @@ def main():
                     known += 1
                     continue
                 problems.append(f"{name}:{number} path {target}")
-        for number, line in prose(doc):
-            line = CODE.sub("``", line)
+        text = dict(prose(doc))
+        text = "\n".join(text.get(n, "") for n in range(1, max(text, default=0) + 1))
+        for number, line in enumerate(CODE.sub(lambda m: "``" + "\n" * m[0].count("\n"), text).splitlines(), 1):
             for hidden in HIDDEN.findall(line):
                 problems.append(f"{name}:{number} hidden {hidden}, quote it with backticks")
             for target in map("".join, LINK.findall(line)):
