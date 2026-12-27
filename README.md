@@ -5,8 +5,8 @@ Experimental Windows 11 ARM64 (25H2) port for the Xiaomi Redmi Note 13 Pro 5G
 loaded into RAM with `fastboot boot` and is never flashed.
 
 Touch, buttons, battery, Bluetooth and Wi-Fi work with the drivers in this
-repository. GPU acceleration, brightness and 120 Hz also work on the test phone, with
-a driver that is not published yet.
+repository. GPU acceleration (Direct3D 11 and 12, Vulkan, OpenGL), brightness and
+120 Hz also work on the test phone, with a driver that is not published yet.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ the project's test-signed drivers, reducing system security.
 
 ## Status
 
-Updated 2026-12-25, tested on one phone with Windows 11 25H2.
+Updated 2026-12-27, tested on one phone with Windows 11 25H2.
 
 - ✅ works by following the guide
 - 🔒 works on the test phone; its driver is **not published yet**
@@ -89,7 +89,9 @@ Contributors: activate the publication hook with `git config core.hooksPath .git
   for upstream driver sources used in this work.
 - [ximiyad123](https://github.com/ximiyad123) for the xHCI hub enumeration
   fixes (PR #1).
-- [Mesa](https://www.mesa3d.org/) (Turnip) and [DXVK](https://github.com/doitsujin/dxvk),
+- [Mesa](https://www.mesa3d.org/) (Turnip, Zink), [DXVK](https://github.com/doitsujin/dxvk),
+  [vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton) through the
+  [D-Ogi fork](https://github.com/D-Ogi/vkd3d-proton), and Triton (Turing Software),
   the base of the user-mode part of the unpublished GPU driver.
 - [qdl](https://github.com/linux-msm/qdl) contributors for the diagnostic
   capture tool; this project uses an audited local build.
