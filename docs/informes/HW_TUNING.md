@@ -10,7 +10,7 @@ Offline study 2026-12-22 unless a boot tag is given. Evidence (private): `collec
 - Open: why gold EPSS is disabled and what sets its clock. First test if resumed: read-only silver EPSS snapshot before EBS.
 - Older studies: `CPU_FREQ_FEASIBILITY.md`, `CPPC_DVFS_STUDY.md` (private archive). `_LPI`/C3 idle: discarded (watchdogs).
 - OBSERVED (G109, 2026-12-26): Windows knows no idle and no performance state for any core (Kernel-Processor-Power event 55), so an idle core only waits. The "C2" counter of parked gold cores is a Windows label (INFERRED). At rest each core is at most 3.2 % busy: a lower fixed clock would save little (INFERRED).
-- Only idea left, after the GPU work: a retention state (`0x2`, declared but off in similar laptops, unverified on this chip). `collect/windows/2026-12-26-cpu-heat/`.
+- Retention state `0x2`, on hold: the hypervisor of this phone has it (OBSERVED in a dump), but an ordinary interrupt probably cannot wake the core from it, and a refused request would crash the phone (both INFERRED). Do not try it, not even once. `collect/windows/2026-12-26-cpu-heat/revision-pc/REVISION.md`.
 
 ## Hidden RAM
 

@@ -53,9 +53,9 @@ DT values (OBSERVED `garnet.dts`): SMEM `0x80900000/0x200000`; ADSP GLINK remote
 ## 7. Values Windows gives
 
 - OBSERVED (25H2, boot 2026-12-26 02:25:05, on battery): `root\wmi` `BatteryStatus.DischargeRate` is always 0; `PowerOnline` and `RemainingCapacity` are right. Measure drain by capacity over minutes (`collect/gpu/power/2026-12-26-heat/heat.ps1`). The phone also feeds the USB SSD and the hub: the figure includes them.
-- Static: the miniclass copies state, capacity, voltage and rate unchanged from opcode `0x01`. INFERRED: the ADSP leaves the rate at 0 there, because Android reads current, temperature and cycles one by one with opcode `0x30`, which the Windows driver does not appear to send.
-- Next: `batprobe.ps1` (read only, on battery, 5 min, not run yet) shows the raw rate, voltage, temperature and the step of the capacity. Study: `collect/windows/2026-12-26-battery-values/REPORT.md`.
-- Not chosen: fuel gauge over SPMI (protected read, WHEA risk). Sending `0x30` ourselves needs a change in `qcpmicglink`: user decision.
+- Static: the miniclass copies state, capacity, voltage and rate unchanged from opcode `0x01`. The ADSP does compute a rate for that opcode (OBSERVED in its code), positive while discharging; Windows expects a negative one, so the value may show up in `ChargeRate` instead of `DischargeRate` (INFERRED). Capacity probably moves in 1 % steps, about 189 mWh (INFERRED): short measurements by capacity prove little.
+- Not run yet: `paired-probe.ps1` (read only, on battery) compares the raw rate with both Windows fields; `check_rate.py` judges it. Study: `collect/windows/2026-12-26-battery-values/adsp-pc/ADSP.md`, which supersedes the zero-rate explanation of `REPORT.md` beside it.
+- Not chosen: fuel gauge over SPMI (protected read, WHEA risk). Sending `0x30` ourselves: needs a change in `qcpmicglink`, and is not needed if the probe passes.
 
 ## 8. Protocol notes and closed questions
 
