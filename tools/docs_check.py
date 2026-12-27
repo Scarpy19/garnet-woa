@@ -10,11 +10,12 @@ is followed by "(archived ..." or "(deleted ...".
 import hashlib
 from pathlib import Path
 import re
+import subprocess
 import sys
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = ("collect", "dumps", "sources", "patches", "downloads", "docs/archive")
+PRIVATE = ("collect", "dumps", "sources", "patches", "downloads", "docs/archive", "docs/refs")
 # Size targets in KiB, from docs/DOCS_PROCESS.md section 1.
 LIMITS = {"AGENTS.md": 8, "docs/INDEX.md": 8, "docs/STATUS.md": 5}
 LINK = re.compile(r"\]\(([^)\s]+)|^ {0,3}\[[^\]^]+\]:\s+(\S+)|<(?:img|a)\b[^>]*?\b(?:src|href)=[\"']([^\"']+)")
@@ -80,8 +81,12 @@ def main():
                     problems.append(f"{name}:{number} {prefix} moved to {moved[prefix]}")
             for target, noted in CITED.findall(line):
                 target = target.rstrip("/.")
-                top = next((p for p in PRIVATE if target.startswith(p + "/")), None)
+                top = next((p for p in PRIVATE if (target + "/").startswith(p + "/")), None)
                 if (ROOT / target).exists() or (top and not (ROOT / top).exists()):
+                    continue
+                # A public clone lacks what git ignores: private or generated files.
+                if not (ROOT / "collect").exists() and not subprocess.run(
+                        ["git", "-C", str(ROOT), "check-ignore", target, target + "/"], capture_output=True).returncode:
                     continue
                 if noted or any(f"{part}`" in removed or f"{part}/`" in removed
                        for part in ("/".join(target.split("/")[:n]) for n in range(2, target.count("/") + 2))):

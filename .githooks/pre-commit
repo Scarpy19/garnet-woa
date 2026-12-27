@@ -1,2 +1,19 @@
 #!/bin/sh
-exec python3 -I tools/pc/privacy_check.py
+# Privacy always; syntax of staged scripts; docs check and its tests only when they can change the result.
+python3 -I tools/pc/privacy_check.py || exit 1
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+bad=0
+for f in $(printf '%s\n' "$staged" | grep -E '\.(py|sh)$'); do
+  case $f in
+    *.py) git show ":$f" | python3 -I -c 'import ast, sys; ast.parse(sys.stdin.buffer.read(), sys.argv[1])' "$f" || bad=1 ;;
+    *.sh) git show ":$f" | bash -n || { echo "$f: syntax"; bad=1; } ;;
+  esac
+done
+if printf '%s\n' "$staged" | grep -qE '\.md$|^tools/(test_)?docs_check\.py$'; then
+  python3 -I tools/docs_check.py 2>/dev/null || { echo 'docs_check failed'; bad=1; }
+  python3 -I -B tools/test_docs_check.py 2>/dev/null || { echo 'test_docs_check failed'; bad=1; }
+fi
+if printf '%s\n' "$staged" | grep -qE '^tools/(test_|pc/)privacy_check\.py$'; then
+  python3 -I -B tools/test_privacy_check.py 2>/dev/null || { echo 'test_privacy_check failed'; bad=1; }
+fi
+exit $bad
