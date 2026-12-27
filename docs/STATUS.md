@@ -4,11 +4,11 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.74.0 is stable (2026-12-27): Direct3D 12 at level 11_0 for every ARM64 program.** Full run ALL PASS live; first cold boot pending. 0.0.73.0 is the version proven at boot. 0.0.75.0 (a false failure line in the log) is packaged, not yet run. Next: Direct3D 12 level 11_1 and cheap optional features. Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Direct3D 12](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**Stable: 0.0.74.0 (Direct3D 12 at level 11_0 for every ARM64 program).** Its first cold boot worked but had one GPU reset 77 s after the start ([hazard](informes/GPU_DISPLAY.md#contracts-with-windows)). In test: 0.0.78.0 = the fix of that reset, Mesa's Direct3D settings and a Direct3D 12 driver with shader model 6.5, variable rate shading and view instancing. Next: its full run, then a cold boot without a reset. Direct3D stays at 11_0 (user, 2026-12-27). Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Direct3D 12](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25 to 27) |
 |---|---|
-| Stable 0.0.74.0 | 0.0.73.0 plus the Direct3D 12 driver. Full run ALL PASS. |
+| Stable 0.0.74.0 | 0.0.73.0 plus the Direct3D 12 driver. Full run ALL PASS live. Cold boot: loads by itself, WHEA 0, one GPU reset. |
 | Rollback 0.0.73.0 | 0.0.71.0 plus one composition per refresh at 60/90/120 Hz (before: every second one). Full run ALL PASS, live stop/start PASS, cold boot PASS. Windows hears of a picture one refresh before it shows. |
 | Rollback 0.0.71.0 | Boot and live stop/start PASS; full run ALL PASS. The GPU copies into alternating display buffers with the firmware picture as fallback. Accelerated desktop at 60/90/120 Hz and three sizes (1220x2712, 1080x2400, 720x1600), brightness, Direct3D 11_0, OpenGL, Vulkan, GPU temperature and shader cache. Transient drawing failures while hidden during mode changes. A brief monitor power cycle recovered; prolonged standby remains unqualified. |
 | Rollback 0.0.70.0 | Previous stable build with a single display target. Same graphics APIs, temperature and shader cache. |

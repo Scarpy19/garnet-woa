@@ -12,7 +12,7 @@ The GPU copies every picture into the display buffers. VSync is a software timer
 - A primary must not be `Cached`. VidMm refuses it, the mode is never set and the screen stays black.
 - The segment must be `LocalBudgetGroup`. With only `NonLocalBudgetGroup` dxgmms2 divides by zero (0x7E) after a paging operation over 100 ms. Render-only build 21 has that declaration, so the same risk (INFERRED).
 - `DxgkCbGetHandleData` returns NULL to a WDDM 2 driver. Use `DxgkCbAcquireHandleData` and `DxgkCbReleaseHandleData`.
-- Never flush the registry inside a callback: it stalls paging. The log is saved once per second, so a crash can lose the last second.
+- Never flush the registry inside a callback (it stalls paging) or on the display thread: without VSync for 2 s Windows resets the GPU. OBSERVED once, first cold boot of 0.0.74.0: TDR 0x117 with no GPU job pending, while the real flip started. INFERRED cause: a slow flush there, removed in 0.0.77.0. The log is saved once per second, so a crash can lose the last second.
 - Read registry defaults with the type in `DefaultType`, not in `Flags` (c0000024).
 - No CPU frame copy may run between a GPU reset and its end.
 
