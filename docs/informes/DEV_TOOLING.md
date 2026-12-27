@@ -17,18 +17,21 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
 - **UsbTreeView 4.8.0**: official `UsbTreeView_arm64.zip`; freeware, read-only tree plus XML export.
 - **D3DDred.js**: MIT WinDbg JS extension (`!d3ddred`) for D3D12 device-removed DRED; repo archived 2026-06-15, read-only.
 
-## Adopted (3, user, 2026-12-27; OBSERVED on the PC)
+## Adopted (4, user, 2026-12-27; OBSERVED on the PC)
 
 - **`dtc` / `fdtget` / `fdtdump`**: `dtc -q -I dtb -O dts -s FILE` to compare trees, `fdtget FILE NODE PROPERTY` for one value. `fdtget -l` on `garnet.dtb` stopped at `chosen` with exit 1: do not list nodes with it.
 - **ACPICA `acpiexec` 20251212**: `acpiexec -di -b 'find USB0;evaluate \_SB.USB0._STA' FILE.aml` runs AML methods before a boot; correct on the six historical garnet DSDT variants. It exits 0 even when the method does not exist: check the value and `AE_*` in the output. It does not model the hardware. ASLTS not tried.
 - **UEFIExtract 0.40.0** (LongSoft, x64 Linux ZIP, SHA-256 `ca2e48d3040b315cafbc593410dc9d142870a453a2909f097ec42834d557cb73`): `python3 -I tools/pc/uefi_diff.py UEFIEXTRACT OLD.img NEW.img` lists the modules that differ. G107 to G108: 45 of 102; G108 to G109: only `AcpiTables`. A changed binary does not prove a changed function. UEFIFind and the UEFITool GUI not tried.
+- **Hypothesis 6.151.5** (Ubuntu `python3-hypothesis`; runs from plain Python or `unittest`): only when code that reads external data is written or changed. It found identifiers that `tools/pc/privacy_check.py` missed next to punctuation or inside `<>`; fixed, regression in `tools/test_privacy_check.py`. Serial framing and `tools/bsrc_dump.py` passed 3000 cases each.
 
-## SÍ — still to probe (20)
+## SÍ — still to probe (18)
+
+Tried 2026-12-27, user decision pending: Pester 6.3.0, lychee 0.24.2, markdownlint-cli2 0.25.0.
 
 Detailed probe steps and PASS/FAIL criteria live in the Knowledge plan *External tooling: staged evaluation*.
 
-### Phase 0 · offline PC, no boot (11)
-EDK2 `UnitTestFrameworkPkg` · CodeQL + `mustrun.qls` · WinDbg `cdb` + SymSrv/`symchk` + `dumpchk.exe` · `python-evtx` · Hypothesis · Pester · lychee + markdownlint-cli2 · pre-commit · `edk2-msm` (read code only, never flash) · `D3DDred.js` (deferred to first D3D12 device removed) · FWTS 26.11 (**read-only on dumped tables or QEMU only**; never `uefirtvariable`/`uefisetvar`, never on the phone).
+### Phase 0 · offline PC, no boot (9)
+EDK2 `UnitTestFrameworkPkg` · CodeQL + `mustrun.qls` · WinDbg `cdb` + SymSrv/`symchk` + `dumpchk.exe` · `python-evtx` · Pester · lychee + markdownlint-cli2 · pre-commit · `edk2-msm` (read code only, never flash) · `D3DDred.js` (deferred to first D3D12 device removed).
 
 ### Phase 1 · running Windows or read-only adb (2)
 DriverStore Explorer (list/export only; never delete) · `adbutils` (read-only `pull`/`logcat`/`dmesg` only).
@@ -36,8 +39,9 @@ DriverStore Explorer (list/export only; never delete) · `adbutils` (read-only `
 ### Phase 2 · Windows ARM64, one tool per boot (7)
 PIX · HLK WGF11 · LunarG Validation Layers · PresentMon (ARM64 build from source) · Microsoft `DirectX-Graphics-Samples` · Cinebench 2026 · UsbTreeView (read-only/XML).
 
-## NO — discarded (12)
+## NO — discarded (13)
 
+Not chosen: FWTS 26.03 — on the G109 tables it found two details `iasl` does not (PPTT revision 1 with a revision 2 flag; 25-byte GICD entry inherited from Qualcomm Kona), harmless so far; the `madt` test aborts with our FADT 5.0; it missed an injected duplicate CPU UID, a broken PPTT parent and GTDT reserved bits.
 Not chosen: pytest — same 6/6 result as `unittest` on `tools/test_docs_check.py`, slower start (289 vs 48 ms, one run), no shorter output.
 Not chosen: 3DMark — only some benchmarks support Windows-on-Arm; Arm-native custom runs need Enterprise/Reviewers licence.
 Not chosen: KDNET-EEM-USB — modifies BCD, EEM support on the patched xHCI unproven; no current debugging blocker.
