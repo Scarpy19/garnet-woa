@@ -4,7 +4,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**Stable: 0.0.74.0 (Direct3D 12 at level 11_0 for every ARM64 program).** Its first cold boot worked but had one GPU reset 77 s after the start ([hazard](informes/GPU_DISPLAY.md#contracts-with-windows)). In test: 0.0.78.0 = the fix of that reset, Mesa's Direct3D settings and a Direct3D 12 driver with shader model 6.5, variable rate shading and view instancing. Next: its full run, then a cold boot without a reset. Direct3D stays at 11_0 (user, 2026-12-27). Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Direct3D 12](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**Stable: 0.0.74.0 (Direct3D 12 at level 11_0 for every ARM64 program).** Its first cold boot worked but had one GPU reset 77 s after the start ([hazard](informes/GPU_DISPLAY.md#contracts-with-windows)). In test: 0.0.78.0 = the fix of that reset, Mesa's Direct3D settings and a Direct3D 12 driver with shader model 6.5, variable rate shading and view instancing. Full run ALL PASS live. Next: a cold boot without a reset. Direct3D stays at 11_0 (user, 2026-12-27). Later: idle power saving, scanout without a copy, automatic GPU clocks. See Knowledge → GPU → Continue. [Direct3D 12](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25 to 27) |
 |---|---|

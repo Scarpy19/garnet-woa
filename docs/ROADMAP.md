@@ -37,15 +37,15 @@ Actualizado: 2026-12-27 · Detalle técnico: `docs/STATUS.md`
 | Brillo ajustable | — | — | — | ✅ El control de brillo de Windows funciona, del mínimo cómodo al máximo normal (0.0.41.0, 2026-12-25). Sin brillo extra, a propósito | — | — |
 | 90 y 120 Hz | — | — | — | ✅ Se eligen desde Windows, que recuerda la elección; prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
 | Driver de pantalla según la documentación | — | — | — | ✅ Correcciones hechas y prueba completa correcta (0.0.47.0, 2026-12-25) | — | — |
-| El driver se carga solo al arrancar | — | — | — | ✅ También se para, arranca y actualiza sin reiniciar. Versión estable actual: 0.0.74.0 (2026-12-27); falta su primer arranque en frío | — | — |
+| El driver se carga solo al arrancar | — | — | — | ✅ También se para, arranca y actualiza sin reiniciar. Versión estable actual: 0.0.74.0 (2026-12-27); arranca en frío, con un reinicio de la GPU cuyo arreglo está en pruebas | — | — |
 | Resoluciones más bajas (1080×2400 y 720×1600) | — | — | — | ✅ Funcionan a 60, 90 y 120 Hz, con el toque bien alineado (0.0.62.0, 2026-12-25) | — | — |
-| OpenGL y D3D12 para todos los programas | — | — | — | ✅ OpenGL y Vulkan (0.0.62.0, 2026-12-25) y Direct3D 12 en nivel 11_0 (0.0.74.0, 2026-12-27), instalados con el driver para programas ARM64; 566 de 632 pruebas sin fallos | Nivel 11_1 | Medio / media |
+| OpenGL y D3D12 para todos los programas | — | — | — | ✅ OpenGL y Vulkan (0.0.62.0, 2026-12-25) y Direct3D 12 en nivel 11_0 (0.0.74.0, 2026-12-27), instalados con el driver para programas ARM64; 566 de 632 pruebas sin fallos | Shader model 6.5, VRS y view instancing (en pruebas) | Medio / media |
 | Imagen directa a la pantalla | — | — | — | ⏳ En curso: la pantalla ya muestra otra imagen de la memoria y vuelve (0.0.67.0, 2026-12-26) | Aviso real de cada fotograma y quitar la copia de 3,7 ms: libera casi la mitad del tiempo de la GPU con movimiento a 120 Hz; en reposo no ahorra | Alto / media |
 | Ahorro de energía de la GPU en reposo | — | — | — | Medido (2026-12-26): con el escritorio quieto la GPU casi no trabaja, pero nunca se apaga. Teléfono, disco y hub gastan unos 2,8 W; la diferencia entre 60 y 120 Hz está sin medir bien | Apagar la GPU entre tareas, como Android (diseño revisado, sin probar), y medir cuánto calienta | Alto / — |
 | Frecuencias de la GPU | — | — | — | Pendiente; hoy se solicitan 345 MHz. La versión de 500 MHz está escrita, pero su revisión encontró cuatro fallos | Corregirlos y subir por pasos hasta 734 MHz, vigilando la temperatura | Medio / media |
 | Escritorio fluido con un programa pesado | — | — | — | Pendiente | Medir y, si hace falta, interrumpir antes los trabajos largos | Alto / — |
 | Programas x64 y x86 con la GPU | — | — | — | Pendiente | Vulkan, Direct3D y OpenGL para programas emulados | Alto / media |
-| Nivel de Direct3D | — | — | — | Objetivo: el nivel más alto que admita el hardware, idealmente 12_1 | Validar cada función de 11_1, 12_0 y 12_1 antes de anunciar el nivel | — |
+| Nivel de Direct3D | — | — | — | Se queda en 11_0; se añaden funciones sueltas de niveles superiores cuando salgan baratas | Validar cada función antes de ofrecerla | — |
 | HDR, vídeo y frecuencia variable (VRR) | — | — | — | Pendiente | Comprobar el panel, la decodificación y la sincronización real | — |
 | Documentar y cerrar | 8 | 0 | ~1 h | ✅ Guía, índice y revisión antes de publicar | — | Bajo / alta |
 | Publicación | 9 | G82 | ~1 día | ✅ v1 en GitHub (`garnet-woa`); UEFI reproducible (G82 = G80); serie actual = G107; kit de drivers Qualcomm sin binarios | Releases y PR a Project-Silicium (al final) | Bajo / alta |
