@@ -5,11 +5,13 @@ Maintainer-only, untracked (skip if absent): `patches/`, `collect/`, `dumps/`, `
 
 ## Safety
 
+Root invariant: the phone must always be able to return to Android; every rule below protects stock UFS/Android and the ability to boot back into it.
+
 - **UFS:** firmware runs from RAM only, with stock-like UEFI writes only; Android must remain intact. Never write Android partitions, GPT, RPMB, persistent NV/UEFI variables; never flash, change recovery/bootloader, or write with EDL/Firehose/QFIL (`rawprogram`, `erase*`). Keep `PcdEmuVariableNvModeEnable=TRUE`; no Qualcomm VariableDxe. Details: `docs/informes/NOUFS_WRITE_RISK.md`.
 - **Android:** read-only adb (`adb pull`, `logcat`, `dmesg`); no writes or `adb push`; mounts need approval. Scripts via stdin to `adb -s "$GARNET_ADB_SERIAL" shell -T "su -c sh"`. Never read `/sys/bus/nvmem/devices/qfprom0/nvmem` (reboot risk).
 - **Windows USB:** modify only from running Windows, for approved work (includes the driver work in **Workflow**); on the PC mount read-only. No offline DISM, restore points or Driver Verifier (boot hang). Hibernation and automatic sleep stay off; develop with the screen on. Never connect the SSD and the 23H2 fallback stick together; before using the stick read `docs/informes/WIN_CLEANUP.md`. Other Windows versions: separate disk, when the user asks.
 - **Publishing:** never Qualcomm binaries, firmware or INF text (`docs/adr/0003-reproducible-driver-kit.md`); never the test-signing PFX, its password or the maintainer SSH key; never MACs, IPs, serials, home paths, personal email, the per-boot log or `.opencode/`.
-- **Downloads:** own new `0700` directory; never run installers; `python3 -I`.
+- **Downloads:** own new `0700` directory; review origin and hash and approve each installer before running it; `python3 -I`.
 - **Captures:** never reset, reboot or unplug while capturing or a dump is pending. Read-only, only with the audited `sources/qdl/build/qdl`; before every capture read `docs/informes/INFORME_RECOLECCION_LOGS.md` (SHA256 check, directory, command). Dumps never upload.
 - No second ARM64 device; QEMU user-mode only for offline harness checks.
 

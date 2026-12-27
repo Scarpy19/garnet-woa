@@ -60,5 +60,6 @@ Development: `docs/STATUS.md` (state + next step). Rules: `AGENTS.md`. Doc proce
 | `INFORME_RECOLECCION_LOGS.md` | dump capture/validation, reset reason |
 | `WHEA_DUMP_METHOD.md` | Windows forensics from dumps (bugcheck, WHEA, PDBs) |
 | `KMDF_TOOLCHAIN.md` | driver build toolchain |
+| `DEV_TOOLING.md` | external dev tools: verified ARM64/licence facts, 3 adopted, 20 to probe, 12 discarded; staged plan in Knowledge |
 | `QC_DRIVER_PROVENANCE.md` | How each Qualcomm source was identified, rejected alternates; URLs and hashes: `tools/qc-drivers/sources.json` |
 | `NOUFS_WRITE_RISK.md` | UFS write-risk rationale |
