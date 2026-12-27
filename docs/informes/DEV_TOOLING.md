@@ -6,13 +6,7 @@ Root invariant: the phone must always be able to return to Android (`AGENTS.md` 
 
 A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers an open plan question (D3D12, display, clocks, USB, boot), saves boots or measurable manual time, starts on ARM64 with interpretable output, is approved by the user, and is token-efficient (short PASS/FAIL or CSV, not GUI or huge dumps). If a tool of ours already covers nearly everything and is more efficient, extend it with the missing part instead of adding the external one (user, 2026-12-27). Order: PC first, boots after; in phase 2 one new tool per boot. Downloads: own `0700` dir; review origin and hash and approve each installer before running it; `python3 -I` (`AGENTS.md` §Safety).
 
-## Verified facts that constrain the choices (OBSERVED at origin, 2026-12-27)
-
-- **Vulkan CTS**: Qualcomm Adreno X1/X2 are listed Vulkan-conformant on Windows arm64 (CTS 1.3.9.1 / 1.4.4.1), but there is **no public Windows ARM64 build documentation**; README documents VS Win64 only. ARM64 buildability UNKNOWN.
-- **PIX 2612.15**: native ARM64 installer with Qualcomm Adreno plugin; launch GPU list named Adreno 8cx Gen 3 and 630. A710 plugin support UNKNOWN; standard D3D12 capture may still work.
-- **D3DDred.js**: MIT WinDbg JS extension (`!d3ddred`) for D3D12 device-removed DRED; repo archived 2026-06-15, read-only.
-
-## Adopted (9, user, 2026-12-27; OBSERVED on the PC)
+## Adopted (15, user, 2026-12-27; OBSERVED on the PC)
 
 - **`dtc` / `fdtget` / `fdtdump`**: `dtc -q -I dtb -O dts -s FILE` to compare trees, `fdtget FILE NODE PROPERTY` for one value. `fdtget -l` on `garnet.dtb` stopped at `chosen` with exit 1: do not list nodes with it.
 - **ACPICA `acpiexec` 20251212**: `acpiexec -di -b 'find USB0;evaluate \_SB.USB0._STA' FILE.aml` runs AML methods before a boot; correct on the six historical garnet DSDT variants. It exits 0 even when the method does not exist: check the value and `AE_*` in the output. It does not model the hardware. ASLTS not tried.
@@ -26,25 +20,30 @@ A "SÍ" is a candidate to probe, not an adoption. Keep a tool only if it answers
   - It does not see our OpenGL and Direct3D drivers: they open Turnip without the Vulkan loader. INFERRED: it does see DXVK or vkd3d-proton placed beside a program.
   - No message proves nothing until `tasklist /m VkLayer_khronos_validation.dll` lists the program.
 - **PresentMon 2.6.1** (x64 console, SHA-256 `809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a`; no ARM64 binary, runs emulated): frame times per program and what reaches the screen, as CSV, elevated over SSH. Agrees with our D3D11 test (298 of 300 frames, 8.30 ms). Does not see our OpenGL programs. Script and first finding: `collect/gpu/wddm/2026-12-27-presentmon/README.md`.
+- **Vulkan CTS 1.4.7.2**: no public instructions for Windows ARM64, but it builds with llvm-mingw and five small source changes. 2180 cases in 32 s on G109; 6 failures, all small f16 inputs of `log`, `log2` and `inversesqrt`. Short run after EVERY Turnip change (user, 2026-12-27). Build, lists and evidence: `collect/gpu/turnip/2026-12-27-vkcts/README.md`.
+- **GFXReconstruct 1.0.5** (same LunarG SDK): captures a Vulkan program; two replays gave the same image bit for bit. Takes the place of RenderDoc, which has no Windows ARM64 build. Same loader limit as the validation layer. `collect/gpu/turnip/2026-12-27-gfxrecon/README.md`.
+- **PIX 2612.15** ARM64 (SHA-256 of the installer `8235a30edc3161262f9cb246855465c081e9e53846aed45eea3eb7a7784ccad2`, signed by Microsoft, opened on the PC, not installed): `pixtool` captures a D3D12 frame, lists its commands and saves its image; works on our driver, also with a 3179-event scene (34 MB), without Adreno counters. Developer Mode only while it runs. `collect/gpu/d3d12/2026-12-27-pix/README.md`.
+- **cdb** of WinDbg 1.2612 ARM64: runs on the phone from a folder, with Microsoft symbols. `collect/gpu/d3d12/2026-12-27-dred/README.md`.
+- **Crash Diagnostic Layer 1.4.370** (same LunarG SDK): after a GPU hang names the Vulkan command that did not finish. OBSERVED with a real endless shader: `vkCmdDispatch INCOMPLETE`, report 2.3 s after the start. Refuses programs with classic render passes; same loader limit as the validation layer. Its `CDL_*` variables are ignored; it reads `vk_layer_settings.txt`. `collect/gpu/d3d12/2026-12-27-dred/README.md`.
+- **DirectX-Graphics-Samples** (12, MIT, `6cbc15a09be3`): programs of others for our D3D12 driver, compared with the software adapter. First run found that only BGRA8 could be shown. `collect/gpu/d3d12/2026-12-27-dxsamples/README.md`.
+
+The phone tools live in `C:\garnet-tools`; `tools/pc/devtool.sh` runs them with one command and a short summary (`setup` refreshes the folder). They need the Visual C++ libraries, absent in this Windows: `vc/` in that folder.
 
 Ours, extended instead of adding a tool:
 - `tools/pc/xhci_test.sh`: compiles the patched `XhciSched.c` with clang and tests its port logic (routes, retries, pending slot, unplug) with 6 broken copies, 1.2 s. Run it before an image that changes xHCI. Only the slot commands are fake: it proves nothing about the hardware.
 - `tools/win/usb_tree.ps1`: USB tree over SSH with hub, port, state, speed, VID:PID and problem code; marks a device that could run at SuperSpeed but does not. Read only.
 - `.githooks/pre-commit`: also syntax of staged Python and shell, and `tools/docs_check.py` when a document changes.
 
-## Waiting for its case (3)
+## NO — discarded (27)
 
-- Microsoft `DirectX-Graphics-Samples` and **PIX** (native ARM64; A710 not in its GPU list, UNKNOWN): when our D3D12 driver is installed for normal programs.
-- `D3DDred.js`: first D3D12 device removed.
-
-## NO — discarded (26)
-
+Not chosen: RenderDoc — no Windows ARM64 build; GFXReconstruct and PIX cover it.
+Not chosen: `D3DDred.js` — archived; `collect/gpu/d3d12/2026-12-27-dred/dred.cpp` reads the same data through the API. Both were empty after a provoked removal, and the API also after a real GPU hang on our driver.
 Not chosen: HLK — needs a second computer with Windows Server as controller.
 Not chosen: Cinebench 2026 — `tools/win/cpu_freq_bench.ps1` already gives the clock of each core in 20 s. Not run.
 Not chosen: UsbTreeView — reports only through its window; `tools/win/usb_tree.ps1` gives the same over SSH. Not run.
 Not chosen: EDK2 `UnitTestFrameworkPkg` — needs its own DSC, INF and `stuart` build; clang compiles our file directly (`tools/pc/xhci_test.sh`). Framework not built.
 Not chosen: CodeQL — its licence only allows analysis of code released under an open licence; the WDDM driver is not published. `clang --analyze` on the WDDM and touch drivers: no real defect, and only 1 of 4 injected index errors found; the mutant tests of the drivers do better.
-Not chosen: WinDbg `cdb`, `dumpchk` — need Windows; `minidump-stackwalk` and `tools/whea_from_dump.py` cover user-mode and RAM dumps. Reconsider for a small kernel dump (`PAGEDU64`), which neither reads.
+Not chosen: WinDbg `cdb`, `dumpchk` for dumps on the PC (`cdb` is adopted on the phone) — need Windows; `minidump-stackwalk` and `tools/whea_from_dump.py` cover user-mode and RAM dumps. Reconsider for a small kernel dump (`PAGEDU64`), which neither reads.
 Not chosen: `python-evtx` — same 1601 events as `evtx_dump` in 4.6 s, needs extra modules.
 Not chosen: pre-commit — two hooks of one or a few lines do not need a framework.
 Not chosen: `edk2-msm` (read at `e1952621f419`) — no SM7435 or SM7450; its kernel patcher does less than the Mu-Silicium one we use (286 lines against 1065); USB is binary only.
@@ -61,7 +60,6 @@ Not chosen: USB-IF XHCICV/USB3CV — takes control of xHCI and cuts off the USB 
 Not chosen: USBPcap — installs a filter driver and requires reboot; ARM64 unconfirmed; UsbTreeView covers most diagnosis.
 Not chosen: Driver Verifier — prohibited by `AGENTS.md` (boot hang).
 Not chosen: Basemark GPU — always uploads results to Powerboard, no breakdown, ARM64 unconfirmed.
-Not chosen: Vulkan CTS — no public ARM64 Windows build docs, heavy dependency tree, large failure backlog at this stage.
 Not chosen: MVT — surveillance-forensics scope, sensitive personal artifacts, excessive for bring-up.
 Not chosen: UEFI-SCT — writes UEFI variables and boot entries; only admissible in QEMU, which does not model SM7435.
 Not chosen: SQLite CLI — `patches/result.py` covers the current per-boot log scale; no schema migration justified.
