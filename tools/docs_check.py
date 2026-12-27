@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check live docs: links, cited repo paths, and image hashes in docs/STATUS.md.
+"""Check live docs: links, anchors, cited repo paths, hidden <placeholders>, and image hashes in docs/STATUS.md.
 
 Usage: python3 -I tools/docs_check.py
-Prints one line per problem; exit 1 if any. Docs over their size target only warn. Missing maintainer-only evidence
+Prints one line per problem; exit 1 if any. External URLs: lychee (docs/informes/DEV_TOOLING.md). Docs over their size target only warn. Missing maintainer-only evidence
 (collect/, dumps/, ...) is a problem only when that directory exists here. It is
 counted as removed on purpose when docs/archive/REMOVED.md names it or the citation
 is followed by "(archived ..." or "(deleted ...".
@@ -11,20 +11,54 @@ import hashlib
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ("collect", "dumps", "sources", "patches", "downloads", "docs/archive")
 # Size targets in KiB, from docs/DOCS_PROCESS.md section 1.
 LIMITS = {"AGENTS.md": 8, "docs/INDEX.md": 8, "docs/STATUS.md": 5}
-LINK = re.compile(r"\]\(([^)#\s]+)")
-CITED = re.compile(r"`((?:docs|tools|uefi|drivers(?!/gpu/drm)|collect|dumps|sources|patches|downloads)/[\w./-]+)`(\s*\((?:archived|deleted))?")
+LINK = re.compile(r"\]\(([^)\s]+)|^ {0,3}\[[^\]^]+\]:\s+(\S+)|<(?:img|a)\b[^>]*?\b(?:src|href)=[\"']([^\"']+)")
+CODE = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")
+# GitHub drops unknown tags, so an unquoted <placeholder> is invisible to the reader.
+HIDDEN = re.compile(r"(?<!\\)<(?!/?(?:a|b|br|code|details|div|em|h[1-6]|hr|i|img|kbd|li|ol|p|picture|source|strong|sub|summary|sup|table|tbody|td|th|thead|tr|ul)\b)[A-Za-z][\w -]*>")
+CITED = re.compile(r"`((?:docs|tools|uefi|drivers(?!/(?:gpu/drm|hwspinlock))|collect|dumps|sources|patches|downloads)/[\w./-]+)`(\s*\((?:archived|deleted))?")
 IMAGE = re.compile(r"^\| `(g\w+)` \| `([0-9a-f]{64})`", re.M)
+
+
+def prose(doc):
+    """Yield (number, line) outside fenced code blocks."""
+    fence = None
+    for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
+        mark = re.match(r"\s*(?:[-*>]\s+|\d+\.\s+)?(`{3,}|~{3,})", line)
+        if fence:
+            if mark and mark[1].startswith(fence) and not line.strip().strip(fence[0]):
+                fence = None
+        elif mark:
+            fence = mark[1]
+        else:
+            yield number, line
+
+
+def anchors(doc, cache={}):
+    """GitHub heading ids and explicit HTML ids of a document."""
+    if doc not in cache:
+        cache[doc], seen = set(), {}
+        for _, line in prose(doc):
+            cache[doc].update(re.findall(r"<[^>]+\b(?:id|name)=[\"']([^\"']+)", line))
+            if heading := re.match(r" {0,3}#{1,6}\s+(.+?)(?:\s+#+)?\s*$", line):
+                text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", heading[1])
+                slug = re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-")
+                count = seen[slug] = seen.get(slug, -1) + 1
+                cache[doc].add(f"{slug}-{count}" if count else slug)
+    return cache[doc]
 
 
 def main():
     docs = [ROOT / n for n in ("AGENTS.md", "README.md", "GLOSSARY.md", "uefi/README.md")]
     for folder in ("docs", "docs/informes", "docs/adr"):
         docs += sorted((ROOT / folder).glob("*.md"))
+    for folder in ("drivers", "tools"):
+        docs += sorted((ROOT / folder).glob("**/*.md"))
     manifest = ROOT / "docs/archive/REMOVED.md"
     removed = manifest.read_text(encoding="utf-8") if manifest.exists() else ""
     problems, known = [], 0
@@ -43,9 +77,6 @@ def main():
             for prefix in re.findall(r"collect/[\w.-]+", line):
                 if prefix in moved and not re.search(r"\((?:archived|deleted)", line):
                     problems.append(f"{name}:{number} {prefix} moved to {moved[prefix]}")
-            for target in LINK.findall(line):
-                if "://" not in target and not target.startswith("mailto:") and not (doc.parent / target).exists():
-                    problems.append(f"{name}:{number} link {target}")
             for target, noted in CITED.findall(line):
                 target = target.rstrip("/.")
                 top = next((p for p in PRIVATE if target.startswith(p + "/")), None)
@@ -56,6 +87,19 @@ def main():
                     known += 1
                     continue
                 problems.append(f"{name}:{number} path {target}")
+        for number, line in prose(doc):
+            line = CODE.sub("``", line)
+            for hidden in HIDDEN.findall(line):
+                problems.append(f"{name}:{number} hidden {hidden}, quote it with backticks")
+            for target in map("".join, LINK.findall(line)):
+                if re.match(r"[a-zA-Z][\w+.-]*:", target):
+                    continue
+                path, _, anchor = unquote(target).partition("#")
+                linked = doc.parent / path if path else doc
+                if not linked.exists():
+                    problems.append(f"{name}:{number} link {target}")
+                elif anchor and linked.suffix == ".md" and anchor not in anchors(linked):
+                    problems.append(f"{name}:{number} anchor {target}")
     images = ROOT / "sources/Mu-Silicium-v4.1"
     if images.exists():
         status = (ROOT / "docs/STATUS.md").read_text(encoding="utf-8")

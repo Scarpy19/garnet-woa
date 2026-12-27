@@ -90,6 +90,22 @@ class DocumentChecks(unittest.TestCase):
         self.assertEqual(warned, ["docs/STATUS.md", "docs/informes/BIG.md"])
         self.assertFalse(failed)
 
+    def test_links_anchors_and_hidden_placeholders(self):
+        with tempfile.TemporaryDirectory() as root:
+            docs_check.ROOT = Path(root)
+            Path(root, "docs").mkdir()
+            Path(root, "docs/B.md").write_text("# B\n## Two *words*, `x`\n## Same\n## Same\n```\n# no\n```\n")
+            Path(root, "README.md").write_text(
+                "[a](docs/B.md#two-words-x) [b](docs/B.md#same-1) [c](https://example.com/#z) `<quoted>` <br> \\<escaped>\n"
+                "```\n<fenced> [x](gone.md)\n```\n"
+                "[d](docs/B.md#no) [e](#gone)\n[f]: docs/C.md\n<img src=\"no.png\">\nuse <serial>\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertTrue(docs_check.main())
+            self.assertEqual(out.getvalue().splitlines(), [
+                "README.md:5 anchor docs/B.md#no", "README.md:5 anchor #gone", "README.md:6 link docs/C.md",
+                "README.md:7 link no.png", "README.md:8 hidden <serial>, quote it with backticks"])
+
 
 if __name__ == "__main__":
     unittest.main()
