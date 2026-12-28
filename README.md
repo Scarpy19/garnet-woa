@@ -51,7 +51,7 @@ Updated 2026-12-27, tested on one phone with Windows 11 25H2.
 | Brightness, night light | 🔒 | From Windows settings |
 | 60, 90 and 120 Hz | 🔒 | From Windows settings |
 | Direct3D 12 | 🔒 | Installed with the driver, for ARM64 programs; feature level 11_0 |
-| OpenGL | 🔒 | Installed with the driver, for ARM64 programs; test programs pass |
+| OpenGL | 🔒 | Version 4.6, installed with the driver, for ARM64 programs; test programs pass, conformance tests in progress |
 | Lower resolutions | 🔒 | 1080x2400 and 720x1600, from Windows settings |
 | GPU power saving, higher clocks, x86/x64 programs | 🚧 | Power saving in development; the rest not started |
 | Internal speakers | ❌ | Bluetooth audio works |
