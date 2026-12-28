@@ -1,4 +1,4 @@
-# Docs index (2026-12-26)
+# Docs index (2026-12-28)
 
 **[Start here: install Windows on a USB SSD](INSTALL.md)** — Linux setup, first boot, settings, driver limits and return to Android.
 

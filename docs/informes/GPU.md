@@ -4,7 +4,7 @@ OBSERVED: the A710 drives the Windows desktop through our miniport and installed
 
 **Goal (user, 2026-12-23):** accelerated desktop (DWM) and native DirectX, or the closest achievable.
 
-**Images:** G108 for the KMDF driver, G109 for the WDDM trial (`STATUS.md`). A loaded driver is not GPU function.
+**Images:** G108 for the KMDF driver, G112 for the WDDM driver, G109 for its older versions (`STATUS.md`). A loaded driver is not GPU function.
 
 Read on demand: [kernel and recovery](GPU_WDDM.md), [display](GPU_DISPLAY.md), [clients](GPU_UMD.md), [power](GPU_POWER.md), [bring-up and SMMU](GPU_BRINGUP.md), [firmware](GPU_FIRMWARE.md).
 
@@ -34,11 +34,10 @@ Moved to `GPU_BRINGUP.md`. Short form: GMU, HFI, CP and zap start from Windows; 
 
 1. WDDM: GPU interrupt (GSIV 332, never connected; the driver polls).
 2. Power ownership: CX/MX/ICC votes without the APPS TCS.
-3. Display: we draw into the UEFI framebuffer, so a real flip and the hardware VSync interrupt are missing.
 
 ## Variants
 
 1. Display (`full`): see `GPU_DISPLAY.md` and `GPU_WDDM.md`.
 2. Render-only build 21 is the fallback with a full run PASS: page faults, endless redraw and GPU hangs solved (`GPU_WDDM.md`). Reset design and evidence: `collect/gpu/wddm/2026-12-24-wddm-a710/RESET.md`. Improvements: `collect/gpu/wddm/2026-12-24-improvements/`.
 3. **KMDF driver** (`drivers/garnet-gpu/`, G108): regression and tests E1, E3a, E3b PASS (2026-12-24, `collect/gpu/bringup/2026-12-23-gpu-e1e3/README.md`): interrupt mask and status 0; CB4 is 32-bit LPAE (TCR `0x80800000`, CBA2R 0); driver window at `0xc0000000` works; writes below 512 KiB reach memory, not GMEM (UNKNOWN while a job draws through GMEM). Runners `tools/win/gpu_m2.ps1`, then `tools/win/gpu_client.ps1`. It replaced the DIAG pair `drivers/garnet-gmuboot` + `drivers/garnet-scm`.
-4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Standby loses the GPU until reboot.
+4. GPU work toward the goal is approved in general (user, 2026-12-23); `AGENTS.md` prohibitions still apply. Device power-down (D3) loses the GPU until reboot; the driver's power request prevents it in standby (OBSERVED up to 27 min, on USB power).

@@ -38,7 +38,7 @@ Updated 2026-12-28, tested on one phone with Windows 11 25H2.
 | Feature | | Details |
 |---|---|---|
 | Desktop, restart, shutdown | ✅ | Every start needs a PC (`fastboot boot`) |
-| Sleep | ✅ | Modern Standby enters and resumes; no deep CPU idle. Not with the GPU driver, which keeps the phone awake |
+| Sleep | ✅ | Modern Standby enters and resumes; no deep CPU idle. With the GPU driver only the screen goes off (tested up to 27 minutes); battery use then is not measured |
 | CPU | ✅ | 8 cores at fixed clocks, big cores at 1.9 GHz (Android reaches 2.4 GHz); no frequency scaling |
 | RAM | ✅ | Windows sees 6953 MB; about 1 GB stays reserved |
 | Touch | ✅ | 10 points; no tap to wake |
@@ -48,7 +48,7 @@ Updated 2026-12-28, tested on one phone with Windows 11 25H2.
 | Wi-Fi | ✅ | 2.4 and 5 GHz |
 | USB | ✅ | USB 2.0: storage, input, hubs, passive USB-C to USB adapter |
 | GPU: desktop, Direct3D 11, Vulkan | 🔒 | Own WDDM driver for the Adreno 710, loaded by Windows at boot; Direct3D feature level 11_0; recovers when a GPU job hangs |
-| Brightness, night light | 🔒 | From Windows settings |
+| Brightness | 🔒 | From Windows settings. Night light has no effect with the current driver |
 | 60, 90 and 120 Hz | 🔒 | From Windows settings |
 | Direct3D 12 | 🔒 | Installed with the driver, for ARM64 programs; feature level 11_0 |
 | OpenGL | 🔒 | Version 4.6 for ARM64 programs; Khronos sample: 1,752 passed, 298 unsupported, 0 failed. Full conformance untested |

@@ -1,6 +1,6 @@
 # GPU: WDDM miniport
 
-The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to recover. OBSERVED unless marked: G109, Windows 11 25H2, 2026-12-24 to 27, WHEA 0. Evidence paths are private. See also [display](GPU_DISPLAY.md), [clients](GPU_UMD.md), [power](GPU_POWER.md) and [versions](../STATUS.md).
+The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to recover. OBSERVED unless marked: G109, Windows 11 25H2, 2026-12-24 to 28, WHEA 0. Evidence paths are private. See also [display](GPU_DISPLAY.md), [clients](GPU_UMD.md), [power](GPU_POWER.md) and [versions](../STATUS.md).
 
 **Read every hazard before loading the driver.**
 
@@ -20,7 +20,7 @@ The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to
 
 - The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). At 3, PnP loads the driver at every boot; Start=4 before a restart keeps it unloaded.
 - Never make the start depend on a registry flush: that early it fails (c000014d, problem 31).
-- **Busy boot:** code 43 once with the 64-interruption limit through 0.0.64.0. Limit 2000 since 0.0.65.0; retry busy replies since 0.0.69.0. 11 starts through 0.0.90.0; recurrence still possible.
+- **Busy boot:** code 43 once with the 64-interruption limit through 0.0.64.0. Limit 2000 since 0.0.65.0; retry busy replies since 0.0.69.0. 12 starts through 0.0.95.0; recurrence still possible.
 - **Stop, start and update without a restart, from 0.0.51.0.** The GMU and the GPU tables stay alive in RAM the UEFI already hides (`KEEP_PA` `0xb7000000`, 2 MB). The next start checks them read-only, resets the GPU and takes it over in about 1.5 s. A failed check refuses the start and leaves the basic display. Raise `KEEP_MAGIC` with any change of that layout. Older builds: one bring-up per boot.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
 - Render-only needs `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic). Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
@@ -35,7 +35,7 @@ The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to
 
 - `ResetEngine` must exist although `SupportPerEngineTDR` stays 0: dxgmms2 calls it for every hang without a NULL check (0x7E). Ours returns STATUS_UNSUCCESSFUL. Windows then calls `ResetFromTimeout`, which resets the GX logic (`hw_recover`), and completes all pending work itself.
 - Not chosen: per-engine reset, which would spare the other programs — needs an exact aborted fence, else bugcheck 0x119.
-- A hung job is reset in 2.4 to 3.4 s. Every program loses its device; dwm and explorer recover. Windows stops on purpose after more than 5 resets in 60 s. Sleep loses the GPU: keep the phone awake (`GPU.md`).
+- A hung job is reset in 2.4 to 3.4 s. Every program loses its device; dwm and explorer recover. Windows stops on purpose after more than 5 resets in 60 s. Losing adapter power ends the GPU until reboot; the driver keeps it powered in standby (`GPU.md`).
 - **After a GPU hang, look at the small dump first** (from 0.0.85.0, OBSERVED): Windows writes `C:\Windows\LiveKernelReports\WATCHDOG\*.dmp` (0x117, about 310 KB) before the reset, also when 0x116 follows; later moved to `C:\ProgramData\Microsoft\Windows\WER\ReportQueue\Kernel_117_*`. It holds the hung job, buffers and log tail: `drivers/garnet-wddm/phone/dbginfo.py`. Check `LogPrev` and `TracePrev` with `wddm_log.ps1` and `tools/win/gpu_reset_trace.ps1` (`-Previous`). Both matched byte for byte after a real 0.0.90.0 reboot. `collect/gpu/wddm/2026-12-28-fault-dump/`.
 - **Map start and length in 64 KiB steps.** A clear through the resolve block (CCU) reads the whole 64 KiB block around its target. An unmapped part faults and, with CB4 SCTLR HUPCF 0, the job never ends; HUPCF 1 keeps it alive. UNKNOWN: how the CCU reads outside resolve clears. `dumps/ramdump_wddm15_f0e61a0a_20261224_033536/ANALYSIS.md`.
 - Internal buffers are privileged pages (`GG_PRIV`=3 in `hw_a710.c`): SQE `0x4c3`, ring `0x483`, scratch `0x403`, as KGSL. A client that reads them gets nothing and hangs its own job. `collect/gpu/wddm/2026-12-24-gpu-privilege/`.
