@@ -4,7 +4,7 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.90.0 is stable (2026-12-28).** Fewer display copies during off-screen GPU work ([evidence](informes/GPU_DISPLAY.md#picture)). Next: prepare the first idle power test on this baseline. 0.0.88.0 is packaged, never loaded. Remote Desktop stays blank (`dwm.exe` closes; cause UNKNOWN, parked). Direct3D stays at 11_0. See Knowledge → GPU → Continue. [Graphics APIs](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.90.0 is stable (2026-12-28).** Fewer display copies during off-screen GPU work ([evidence](informes/GPU_DISPLAY.md#picture)). Next: verify paging and residency for direct scanout at native resolution, then hardware VSync. GPU acceleration for x64 and x86 is parked. Remote Desktop stays blank (`dwm.exe` closes; cause UNKNOWN, parked). Direct3D stays at 11_0. See Knowledge → GPU → Continue. [Graphics APIs](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25 to 28) |
 |---|---|
