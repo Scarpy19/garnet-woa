@@ -37,11 +37,14 @@ Windows calls them without a NULL check, against its own documentation: `SetVidP
 
 ## Picture
 
+- **No copy at native size (from 0.0.95.0):** when Windows maps a primary of dwm, the driver writes the pages of its own contiguous buffer into the page table, and the pipe reads that buffer. Three buffers below 4 GB, about 40 MB. Lower sizes, a colour ramp, primaries of Windows itself and the first minute after a start keep the copy below. OBSERVED: 2,386 copies in a full run, 11,641 in 0.0.90.0. `collect/gpu/display/2026-12-26-zero-copy/redirect-pc/REDIRECT.md`.
+- **Hazard, telling Windows late:** a picture reported only once it is on the screen leaves dwm about 6.8 ms and drops refreshes (0.0.94.0, visible to the user; medians did not show it, the 95th percentile did). It is reported one refresh early while dwm's three primaries rotate and the next one is not on the screen.
+- **Hazard, unfinished picture:** Windows can signal a job of dwm before the GPU ends it. The driver waits for the jobs queued before the flip.
 - **Copy of a 13 MB frame:** 3.3 to 3.5 ms on the GPU; mean 4.5 ms and longest 16.6 ms in mixed desktop use. The CPU copy is the fallback: about 8 ms (`phone/copycost.ps1`), and about 90 ms on a slow core (INFERRED). `ForceCpuCopy`=1 selects it; `HKLM\SOFTWARE\GarnetWddm\Copies` counts both.
 - **When it copies:** job completion normally requests a copy at the next refresh. From 0.0.90.0, unflagged progress jobs from the 256th onward can skip it if the signal was not early and the process opened no primary and had no unresolved open. The driver rechecks at completion. The periodic refresh stays. OBSERVED, one 30 s run each of an off-screen D3D11 load: 120.7 copies/s and 34,748 frames (0.0.89.0) against 4.75 and 58,567; not visible FPS. UNKNOWN: a program that writes a primary without opening it (old picture until the next refresh), heat saved. `collect/gpu/power/2026-12-28-v90-offscreen/README.md`.
 - **Lower sizes:** 1080x2400 and 720x1600 at every rate. The copy stretches them to native; touch stays aligned. `collect/gpu/display/2026-12-25-scaled/NOTES.md`.
 - **Under load (0.0.90.0, 120 Hz):** PresentMon recorded a median 111.9 displayed frames/s in a D3D11 window alone and 85.9/s alongside an offscreen blending test (five runs each). Limiting the background program to one outstanding frame did not restore cadence. Cause UNKNOWN. `collect/gpu/wddm/2026-12-28-v90-latency/`.
-- **Night light:** `SetTargetGamma` and the path gamma ramp, applied by the copy shader (`colour.asm`; CPU fallback `colour.c`).
+- **Night light:** does nothing on 0.0.95.0: Windows sends only the default ramp (OBSERVED 2026-12-28, cause and first version UNKNOWN, parked by the user). The code: `SetTargetGamma` and the path gamma ramp, applied by the copy shader (`colour.asm`; CPU fallback `colour.c`).
 - **EDID:** `QueryDeviceDescriptor` returns 128 bytes, `TianMa N16` (maker INFERRED from the touch firmware). Registry `DisableEdid`=1 turns it off.
 
 ## Display hardware

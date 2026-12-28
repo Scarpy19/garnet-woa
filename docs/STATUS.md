@@ -4,12 +4,13 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**Stable 0.0.90.0** ([fewer copies](informes/GPU_DISPLAY.md#picture)). Next on PC: check paging and residency for native direct scanout, then hardware VSync. See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**Stable 0.0.95.0** ([no copy at native size](informes/GPU_DISPLAY.md#picture)). Next: hardware VSync. See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25 to 28) |
 |---|---|
-| Stable 0.0.90.0 | Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Both previous-boot logs verified byte for byte. |
-| Testing 0.0.91.0 | [IFPC A](informes/GPU_POWER.md) on 0.0.90.0. PC checks only; never installed. Deferred. Next free build: 0.0.92.0. |
+| Stable 0.0.95.0 | dwm's pictures live in three buffers of the driver and go to the screen without a copy. Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Screen off and on with the button PASS (up to 36 s). Night light does nothing (parked). Next free build: 0.0.96.0. |
+| Rollback 0.0.90.0 | Copies every picture. Full run ALL PASS, cold boot PASS at 120 Hz. Both previous-boot logs verified byte for byte. |
+| Testing 0.0.91.0 | [IFPC A](informes/GPU_POWER.md) on 0.0.90.0. PC checks only; never installed. Deferred. |
 | Rollback 0.0.87.0 | Full run ALL PASS live. Small dump diagnostics, border colours, fp16 fixes, GPU timestamps and OpenGL 4.6. Cold boot waived for this version only. |
 | Rollback 0.0.83.0 | Turnip a7xx gen1 scalar predicates off (5/5 CTS failures → 0), D3D12 `ExecuteIndirect` and all view instancing, reset clears faults at any address (0x116 in 0.0.79.0), Vulkan hang notice at 2.5 s. Full ALL PASS, cold boot without reset. |
 | Rollback 0.0.78.0 | 0.0.74.0 plus Mesa's Direct3D settings, the new Direct3D 12 driver and the fix of the GPU reset below. Full run ALL PASS, cold boot PASS. |
