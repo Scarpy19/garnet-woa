@@ -3,7 +3,7 @@
 # Usage: tools/pc/xhci_test.sh [Mu-Silicium checkout]
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
-X=$(cd "${1:-$D/../../sources/g85-clean}" && pwd)/Mu_Basecore
+X=$(cd "${1:-$D/../../sources/g109-clean}" && pwd)/Mu_Basecore
 S=$X/MdeModulePkg/Bus/Pci/XhciDxe
 O=$(mktemp -d "${TMPDIR:-/tmp}/xhcitest.XXXXXX")
 trap 'rm -rf "$O"' EXIT
