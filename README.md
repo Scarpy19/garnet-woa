@@ -28,7 +28,7 @@ the project's test-signed drivers, reducing system security.
 
 ## Status
 
-Updated 2026-12-27, tested on one phone with Windows 11 25H2.
+Updated 2026-12-28, tested on one phone with Windows 11 25H2.
 
 - ✅ works by following the guide
 - 🔒 works on the test phone; its driver is **not published yet**

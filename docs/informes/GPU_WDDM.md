@@ -20,7 +20,7 @@ The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to
 
 - The service must be Start=3 until `AddDevice`: `dxgkrnl!DpiAddDevice` refuses any other value with c00000bb (problem 31). At 3, PnP loads the driver at every boot; Start=4 before a restart keeps it unloaded.
 - Never make the start depend on a registry flush: that early it fails (c000014d, problem 31).
-- **Busy boot:** up to 0.0.64.0 the start gives up after 64 interrupted secure calls: code 43, basic display (seen once). The limit is 2000 from 0.0.65.0; 0.0.69.0 also repeats a busy answer. 3 good boots since; not proven.
+- **Busy boot:** up to 0.0.64.0 the start gives up after 64 interrupted secure calls: code 43 (seen once). The limit is 2000 from 0.0.65.0; 0.0.69.0 also repeats a busy answer. The 10 recorded boots since, up to 0.0.83.0, started; not proven.
 - **Stop, start and update without a restart, from 0.0.51.0.** The GMU and the GPU tables stay alive in RAM the UEFI already hides (`KEEP_PA` `0xb7000000`, 2 MB). The next start checks them read-only, resets the GPU and takes it over in about 1.5 s. A failed check refuses the start and leaves the basic display. Raise `KEEP_MAGIC` with any change of that layout. Older builds: one bring-up per boot.
 - `PHYSICALADAPTERCAPS` must return `DxgkPhysicalAdapterHandle` = `DXGKRNL_INTERFACE.DeviceHandle`. NULL is bugcheck 0x7E in `dxgkrnl!DpiGetPnpRegistryKeyName` (`dumps/ramdump_wddmnone2_49ca26c9_20261224_004318/ANALYSIS.md`).
 - Render-only needs `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\DisableAutoAcpiPostDeivce`=1 (sic). Without it dxgkrnl takes our ACPI adapter for the boot display (`DpiFdoDetectPostDevice`): event 549 `StartAdapter_PostDeviceIsRenderOnly`, code 43, black screen, Windows alive.
@@ -56,7 +56,7 @@ The kernel driver `drivers/garnet-wddm/`: what it is, what crashes it and how to
 
 ## Reading the log
 
-The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang. Up to 0.0.74.0 a `SHOW_FAILED` right after `DISPLAY 9 0 0` is harmless: Windows hid the source during the copy and the driver refused it. From 0.0.75.0 only a failure while the source is visible is logged.
+The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no longer grows is not a hang. Up to 0.0.74.0 a `SHOW_FAILED` right after `DISPLAY 9 0 0` is harmless; from 0.0.75.0 any is real.
 
 | `UNEXPECTED` | Meaning |
 |---|---|
