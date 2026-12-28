@@ -4,11 +4,12 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G109)
 
-**0.0.87.0 is stable (2026-12-28). Cold boot waived by the user for this build; previous-boot logs verified only in simulation.** In test: 0.0.90.0, far fewer display copies beside off-screen GPU work ([evidence](informes/GPU_DISPLAY.md#picture)); QUICK and full live run passed. Next: cold boot and previous-boot log check. 0.0.88.0 (GPU idle power, first step) is packaged, never loaded. Remote Desktop stays blank (`dwm.exe` closes; cause UNKNOWN, parked). Direct3D stays at 11_0. See Knowledge → GPU → Continue. [Graphics APIs](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**0.0.90.0 is stable (2026-12-28).** Fewer display copies during off-screen GPU work ([evidence](informes/GPU_DISPLAY.md#picture)). Next: prepare the first idle power test on this baseline. 0.0.88.0 is packaged, never loaded. Remote Desktop stays blank (`dwm.exe` closes; cause UNKNOWN, parked). Direct3D stays at 11_0. See Knowledge → GPU → Continue. [Graphics APIs](informes/GPU_UMD.md) · [Kernel and recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, 2026-12-25 to 28) |
 |---|---|
-| Stable 0.0.87.0 | Full run ALL PASS live, WHEA 0, crashes 0 during the run. Small dump diagnostics, border colours, fp16 fixes, GPU timestamps and OpenGL 4.6. Cold boot untested. |
+| Stable 0.0.90.0 | Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Both previous-boot logs verified byte for byte. |
+| Rollback 0.0.87.0 | Full run ALL PASS live. Small dump diagnostics, border colours, fp16 fixes, GPU timestamps and OpenGL 4.6. Cold boot waived for this version only. |
 | Rollback 0.0.83.0 | 0.0.78.0 plus: Turnip without scalar predicates on a7xx gen1 (5 of 5 CTS cases failed before, 0 now), Direct3D 12 `ExecuteIndirect` and all view instancing, GPU reset that clears a fault at any address (bugcheck 0x116 of 0.0.79.0), Vulkan told of a hang after 2.5 s. Full run ALL PASS, cold boot without a GPU reset. |
 | Rollback 0.0.78.0 | 0.0.74.0 plus Mesa's Direct3D settings, the new Direct3D 12 driver and the fix of the GPU reset below. Full run ALL PASS, cold boot PASS. |
 | Rollback 0.0.74.0 | 0.0.73.0 plus the Direct3D 12 driver. Full run ALL PASS live. Cold boot: loads by itself, WHEA 0, one GPU reset 77 s after the start ([hazard](informes/GPU_DISPLAY.md#contracts-with-windows)). |
