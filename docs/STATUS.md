@@ -4,11 +4,11 @@ Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching 
 
 ## Now working on: WDDM as a normal Windows display driver (G112)
 
-**Stable 0.0.102.0** ([hardware VSync](informes/GPU_DISPLAY.md#display-hardware)), boot image G112. Next: performance under load. See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**Stable 0.0.102.0** ([hardware VSync](informes/GPU_DISPLAY.md#display-hardware)), boot image G112. Next: performance under load (cpu case solved in 0.0.103.0, Testing; memory case open). See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
 | Display | Evidence (G109, from 0.0.100.0 G112; 2026-12-25 to 28) |
 |---|---|
-| Stable 0.0.102.0 | **Hardware VSync** with image G112: one interrupt per refresh (34,836 of 34,836), refreshes lost at rest from 166 to 301 per 100 s to 0 to 2 per 92 s. Display thread at high priority. On G109 the same driver uses the timer. Rates, sizes and three standbys PASS, full run ALL PASS, WHEA 0. Stable by decision of the user before a cold boot that loads it by itself; hours of use not covered. Next free build: 0.0.103.0. |
+| Stable 0.0.102.0 | **Hardware VSync** with image G112: one interrupt per refresh (34,836 of 34,836), refreshes lost at rest from 166 to 301 per 100 s to 0 to 2 per 92 s. Display thread at high priority. On G109 the same driver uses the timer. Rates, sizes and three standbys PASS, full run ALL PASS, WHEA 0. Stable by decision of the user before a cold boot that loads it by itself; hours of use not covered. Next free build: 0.0.105.0. |
 | Rollback 0.0.95.0 | dwm's pictures live in three buffers of the driver and go to the screen without a copy. Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Screen off and on with the button PASS (up to 36 s). Night light does nothing (parked). |
 | Rollback 0.0.90.0 | Copies every picture. Full run ALL PASS, cold boot PASS at 120 Hz. Both previous-boot logs verified byte for byte. |
 | Testing 0.0.91.0 | [IFPC A](informes/GPU_POWER.md) on 0.0.90.0. PC checks only; never installed. Deferred. |
