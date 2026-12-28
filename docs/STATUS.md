@@ -2,13 +2,14 @@
 
 Goal: Windows 11 ARM64 fully usable on garnet, booted from USB without touching Android: stable and fast first, then every peripheral including the GPU, then publish.
 
-## Now working on: WDDM as a normal Windows display driver (G109)
+## Now working on: WDDM as a normal Windows display driver (G112)
 
-**Stable 0.0.95.0** ([no copy at native size](informes/GPU_DISPLAY.md#picture)). Next: hardware VSync. See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
+**Stable 0.0.102.0** ([hardware VSync](informes/GPU_DISPLAY.md#display-hardware)), boot image G112. Next: performance under load. See Knowledge → GPU → Continue. Parked: x64/x86 GPU, blank Remote Desktop (`dwm.exe` exits; cause UNKNOWN). Direct3D stays at 11_0. [APIs](informes/GPU_UMD.md) · [Recovery](informes/GPU_WDDM.md) · [Display](informes/GPU_DISPLAY.md) · [Map](INDEX.md).
 
-| Display | Evidence (G109, 2026-12-25 to 28) |
+| Display | Evidence (G109, from 0.0.100.0 G112; 2026-12-25 to 28) |
 |---|---|
-| Stable 0.0.95.0 | dwm's pictures live in three buffers of the driver and go to the screen without a copy. Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Screen off and on with the button PASS (up to 36 s). Night light does nothing (parked). Next free build: 0.0.96.0. |
+| Stable 0.0.102.0 | **Hardware VSync** with image G112: one interrupt per refresh (34,836 of 34,836), refreshes lost at rest from 166 to 301 per 100 s to 0 to 2 per 92 s. Display thread at high priority. On G109 the same driver uses the timer. Rates, sizes and three standbys PASS, full run ALL PASS, WHEA 0. Stable by decision of the user before a cold boot that loads it by itself; hours of use not covered. Next free build: 0.0.103.0. |
+| Rollback 0.0.95.0 | dwm's pictures live in three buffers of the driver and go to the screen without a copy. Full run ALL PASS, cold boot PASS at 120 Hz, WHEA 0, crashes 0. Screen off and on with the button PASS (up to 36 s). Night light does nothing (parked). |
 | Rollback 0.0.90.0 | Copies every picture. Full run ALL PASS, cold boot PASS at 120 Hz. Both previous-boot logs verified byte for byte. |
 | Testing 0.0.91.0 | [IFPC A](informes/GPU_POWER.md) on 0.0.90.0. PC checks only; never installed. Deferred. |
 | Rollback 0.0.87.0 | Full run ALL PASS live. Small dump diagnostics, border colours, fp16 fixes, GPU timestamps and OpenGL 4.6. Cold boot waived for this version only. |
@@ -29,11 +30,12 @@ If a build stops Windows at boot: start G108 (no `GRNT0710`), set the service `g
 |---|---|---|
 | `g107` | `cdaece77c10529562420a0c1c786fe3bb2ed011cc8594df76ce520d3c77319dd` | **public recipe**, PASS on 23H2 and 25H2 (`USB_HOST_UEFI.md`) |
 | `g108` | `76d1f4ba38252a43a52e71f3973a29b341fbcbc02b4cbf1fd000611baa1f7ef9` | **KMDF tests** (DIAG): G102 + USB fixes of G107; Windows PASS; KMDF GPU driver, Vulkan and Direct3D 11 app PASS (2026-12-23) |
-| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | **WDDM development**: G108 + ACPI device `GRNT0710`; render-only rollback 21; display versions above |
+| `g109` | `6fcbb485ba133538dcffaae175ede93138cdb83db6795e72d0dc82ff1ebbe0c2` | G108 + ACPI device `GRNT0710`; for rollback drivers and if G112 fails; render-only rollback 21 |
+| `g112` | `1ef4ff2785f997f2662c45c37cac98092f0df0e0941b1f3dd11fbf276ee7162f` | **normal use**: G109 with the display interrupt (line 115) instead of the GPU line 332; needs 0.0.100.0 or later, older drivers: G109 |
 | `g111` | `000c00eeb8332e9b1678052d7826ad24e46585b3c335c2f63c14f03a270c7a24` | diagnosis only: G109 + one read of the display SMMU, PASS 2026-12-25; not needed for normal use |
 | `g48` | `d54d3751537fbcc07f9cfeaa69e9c225359cc6f5c805d188ef2eae9e884323fa` | rollback without ADSP, when Windows does not start because of the battery drivers (`WIN_BATTERY.md`) |
 
-`Mu-garnet.img` = last build output; use numbered images. Trees: `sources/Mu-Silicium-v4.1` = G107 (= `uefi/`), `sources/g85-clean` = G109. Publishing with `uefi/export.sh` needs user approval.
+`Mu-garnet.img` = last build output; use numbered images. Trees: `sources/Mu-Silicium-v4.1` = G107 (= `uefi/`), `sources/g109-clean` = G109, never written: each image is built in its own copy with `patches/image.sh`. `sources/g85-clean` holds G111, not a base. Publishing with `uefi/export.sh` needs user approval.
 
 ## Working (OBSERVED 2026-12-22, G107)
 

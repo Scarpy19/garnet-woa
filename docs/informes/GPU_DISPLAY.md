@@ -4,7 +4,7 @@ The display half of our miniport: contracts with Windows, refresh, picture and b
 
 Read [miniport hazards and rollback](GPU_WDDM.md) first. Screen recovery: `collect/gpu/display/2026-12-24-wddm-display/INSTALL_FULL.md`. Shared layout: `struct gw_surface` in `garnet_wddm_abi.h`.
 
-The GPU copies every picture into the display buffers. VSync is a software timer; the display interrupt is not used yet.
+At native size the pipe shows dwm's own buffers; otherwise the GPU copies. VSync comes from the display interrupt on image G112 (from 0.0.100.0), with a software timer always behind it; on G109 the timer alone.
 
 ## Contracts with Windows
 
@@ -49,7 +49,9 @@ Windows calls them without a NULL check, against its own documentation: `SetVidP
 
 ## Display hardware
 
-- Readable from Windows with the panel on: clocks, DSI0, INTF1, CTL0, the interrupt registers and VIG0 `0x0ae05000` up to +0xa4. All interrupts are disabled; the VSync of INTF1 latches in the status (`collect/gpu/display/2026-12-24-refresh/probe2/run1/`).
+- Readable from Windows with the panel on: clocks, DSI0, INTF1, CTL0, the interrupt registers and VIG0 `0x0ae05000` up to +0xa4. The firmware leaves all interrupts disabled; the VSync of INTF1 latches in the status (`collect/gpu/display/2026-12-24-refresh/probe2/run1/`).
+- **VSync interrupt:** line 115 (SPI 83), bit 27 of the TOP enable, status and clear registers. The ISR only acknowledges and wakes the display thread (priority 16), which reports and flips. Only 115 is armed; 332 does nothing; any other line must be quiet or the start is refused. Before clocks, rate or power change it is masked and proven quiet. Eight interrupts at most without the thread. A line nobody can silence for 200 ms: bugcheck `0x47570115`. Off: DWORD `VsyncIrq`=0 in `HKLM\SOFTWARE\GarnetWddm\Irq`.
+- The line counter runs from 1 to the frame height (2752 at 120 Hz), so the last value is valid.
 - **The pipe can show another buffer.** The display stream is not translated, so address = physical and a buffer must be contiguous. Writing VIG0 `SRC0` and flushing moved the picture to `b8ca0000` and back in one frame each; +0xa4 is the address in use. UNKNOWN: ordinary RAM as source, addresses past the 13 MB shown. `collect/gpu/display/2026-12-26-flip-trial/`.
 
 ## Brightness
