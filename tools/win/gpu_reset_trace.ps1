@@ -1,5 +1,7 @@
 # garnet-gpu reset trial: prints the reset part of HKLM\SOFTWARE\GarnetGpu\Trace (written by hw_a710.c built with GG_RESET). Read only.
-$t = (Get-ItemProperty HKLM:\SOFTWARE\GarnetGpu -ErrorAction SilentlyContinue).Trace
+# -Previous: the trace of the Windows boot before this one (TracePrev, from 0.0.84.0): why the reset before a blue screen 0x116 failed.
+param([switch]$Previous)
+$t = (Get-ItemProperty HKLM:\SOFTWARE\GarnetGpu -ErrorAction SilentlyContinue).$(if ($Previous) { 'TracePrev' } else { 'Trace' })
 if (-not $t -or $t.Length -lt 484) { "no reset trace (length $($t.Length))"; exit 1 }
 function U([int]$at) { [BitConverter]::ToUInt32($t, $at) }
 $steps = 'none', 'checks and oob', 'bus halt', 'sqe and bus halt', 'reset pulse', 'checks after', 'registers', 'me_init', 'cp_test', 'secure_exit', 'oob drop and gate', 'done'
@@ -16,5 +18,5 @@ if ($t.Length -ge 628) {
 if ($t.Length -ge 644) { "clock gating before $('{0:x}' -f (U 632)) after $('{0:x}' -f (U 636)) different $(U 640)" }
 # From 0.0.27.0 on: CP state and command words of the first and the last hang (hang_look in hw_a710.c).
 $k = Get-ItemProperty HKLM:\SOFTWARE\GarnetGpu
-foreach ($n in 'HangFirst', 'HangLast') { if ($k.$n) { "$n $([Convert]::ToBase64String($k.$n))" } }
+if (-not $Previous) { foreach ($n in 'HangFirst', 'HangLast') { if ($k.$n) { "$n $([Convert]::ToBase64String($k.$n))" } } }
 for ($i = 0; $i -lt 21; $i++) { '{0,-12}{1,10:x}{2,10:x}{3,10:x}' -f $names[$i], (U (232 + 4 * $i)), (U (316 + 4 * $i)), (U (400 + 4 * $i)) }
