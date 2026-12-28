@@ -69,7 +69,7 @@ The log stops taking routine entries at 3840: a FLIP or SUBMIT count that no lon
 ## Procedure
 
 - Install, rescue restart and rollback: `collect/gpu/wddm/2026-12-23-wddm-inf/ROLLBACK.md`. Render-only fallback: build 21 (`91943144…`).
-- New build, from the PC and live: `drivers/garnet-wddm/phone/go.sh -q <package dir>` (quick), without `-q` the full run, `-n` dry run. Over a build older than 0.0.50.0: Start=4, then restart into G109.
+- New build, from the PC and live: `drivers/garnet-wddm/phone/go.sh -q <package dir>` (quick; the parts it needs: `python3 patches/phone_tests.py plan <package dir>`), `WHY="reason"` and no `-q` for the full run, `-n` dry run. Over a build older than 0.0.50.0: Start=4, then restart into G109.
 - A build under test stays at Start=4: the next boot shows the basic display.
 - Any failure: first `phone/triage.sh <new dir>`.
 - Hang trace: `pm4.py` (`collect/gpu/wddm/2026-12-24-wddm-a710/`). Reproducer: `collect/gpu/wddm/2026-12-24-hang-repro/desk.ps1 -Seconds 120`. Frame rate: `phases.ps1`, `load.ps1` in `C:\drivers\garnet-fps`.
